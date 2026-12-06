@@ -37,7 +37,13 @@ function setTab(tab) {
     b.setAttribute('aria-selected', active ? 'true' : 'false');
   });
   document.querySelectorAll('#tracker [data-tab-section]').forEach((sec) => {
-    sec.style.display = sec.dataset.tabSection === tab ? '' : 'none';
+    let show = sec.dataset.tabSection === tab;
+    // O formulário e o cartão da rotina têm visibilidade própria (aberto /
+    // fechado): trocar de aba não pode ressuscitar o formulário depois de
+    // "Preencher depois", nem sumir com o cartão-resumo.
+    if (sec.id === 'routine-form-card') show = show && routineFormOpen;
+    if (sec.id === 'routine-card') show = show && routineCardVisible;
+    sec.style.display = show ? '' : 'none';
   });
 }
 document.querySelectorAll('#tabs .tab').forEach((b) => {
@@ -47,7 +53,9 @@ document.querySelectorAll('#tabs .tab').forEach((b) => {
 // Segunda a domingo da semana atual (preenchido por loadToday).
 let weekStart = null;
 let weekEnd = null;
-let todayStr = null;
+let todayStr = null; // o dia de hoje de verdade — âncora da sequência (não muda ao navegar)
+let realToday = null; // YYYY-MM-DD de hoje, vindo do servidor
+let viewDate = null; // dia que está na tela (navegação HOJE ← →)
 let todayLog = null; // registro do dia (para o aviso do simulado)
 let lastHistory = [];
 
@@ -62,6 +70,8 @@ const DAY_FULL = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'q
 let myRoutine = { ...DEFAULT_ROUTINE };
 let routinePending = false; // onboarding aberto: a tabela só aparece depois de salvar (ou de "Preencher depois")
 let routineFormBuilt = false;
+let routineFormOpen = false; // o formulário está aberto na tela
+let routineCardVisible = false; // o cartão-resumo/convite está visível
 let subjectsList = []; // nomes das matérias vindos de /api/subjects
 
 function normalizeRoutine(r) {
@@ -114,11 +124,26 @@ function routineDaysText(days) {
 function renderRoutineCard() {
   const card = document.getElementById('routine-card');
   const r = myRoutine;
-  document.getElementById('routine-summary').innerHTML =
-    `<strong>${escapeHtml(routineDaysText(r.studyDays))}</strong> · começa às <strong>${escapeHtml(fmtTimeShort(r.studyStartTime))}</strong>` +
-    (r.age !== null && r.age !== undefined ? ` · ${escapeHtml(String(r.age))} anos` : '') +
-    `<br><span class="muted">Interesses: ${r.interests.length ? escapeHtml(r.interests.join(', ')) : '—'}</span>`;
-  card.style.display = r.hasRoutine ? 'block' : 'none';
+  const editBtn = document.getElementById('routine-edit');
+  const openBtn = document.getElementById('routine-open');
+  if (r.hasRoutine) {
+    document.getElementById('routine-summary').innerHTML =
+      `<strong>${escapeHtml(routineDaysText(r.studyDays))}</strong> · começa às <strong>${escapeHtml(fmtTimeShort(r.studyStartTime))}</strong>` +
+      (r.age !== null && r.age !== undefined ? ` · ${escapeHtml(String(r.age))} anos` : '') +
+      `<br><span class="muted">Interesses: ${r.interests.length ? escapeHtml(r.interests.join(', ')) : '—'}</span>`;
+    editBtn.style.display = '';
+    openBtn.style.display = 'none';
+  } else {
+    // Sem rotina salva: cartão pequeno com o convite para montar a rotina.
+    // O formulário aparece logo abaixo da missão; este cartão fica no lugar
+    // dele quando o aluno toca em "Preencher depois".
+    document.getElementById('routine-summary').innerHTML =
+      'Você ainda não montou sua rotina — a plataforma se adapta a você: só mostra missão nos seus dias e no seu horário.';
+    editBtn.style.display = 'none';
+    openBtn.style.display = '';
+  }
+  card.style.display = 'block';
+  routineCardVisible = true;
 }
 
 function subjectNamesForForm() {
@@ -142,13 +167,19 @@ function showRoutineForm(editing) {
   buildRoutineForm();
   document.getElementById('routine-form-title').textContent = editing ? 'Editar minha rotina' : 'Minha rotina';
   document.getElementById('routine-form-card').style.display = 'block';
+  routineFormOpen = true;
+  // O formulário fica logo abaixo da missão — o cartão-resumo some enquanto
+  // ele está aberto, e a missão continua visível acima dele (nada de rolar
+  // a tela para baixo na abertura).
+  document.getElementById('routine-card').style.display = 'none';
+  routineCardVisible = false;
   document.getElementById('routine-cancel').style.display = editing ? '' : 'none';
   document.getElementById('routine-later').style.display = editing ? 'none' : '';
   document.getElementById('routine-error').style.display = 'none';
-  if (!editing) document.getElementById('routine-form-card').scrollIntoView?.({ behavior: 'smooth' });
 }
 function hideRoutineForm() {
   document.getElementById('routine-form-card').style.display = 'none';
+  routineFormOpen = false;
 }
 
 document.getElementById('routine-form').addEventListener('submit', async (e) => {
@@ -196,26 +227,24 @@ document.getElementById('routine-form').addEventListener('submit', async (e) => 
     hideRoutineForm();
     renderRoutineCard();
     renderStepTimes(myRoutine.studyStartTime);
-    document.getElementById('tracker').style.display = 'block';
-    showTabs();
-    setTab('tabela');
     showSuccess('Rotina salva! A plataforma agora segue os seus dias e horários.');
-    loadToday();
+    loadToday(viewDate);
   } finally {
     btn.disabled = false;
     btn.textContent = 'Salvar minha rotina';
   }
 });
 document.getElementById('routine-edit').addEventListener('click', () => showRoutineForm(true));
+document.getElementById('routine-open').addEventListener('click', () => showRoutineForm(false));
 document.getElementById('routine-cancel').addEventListener('click', () => {
   hideRoutineForm();
   renderRoutineCard();
 });
 document.getElementById('routine-later').addEventListener('click', () => {
+  // "Preencher depois": o formulário some e fica só o cartão pequeno com o
+  // convite para montar a rotina — a missão e a tabela continuam na tela.
   hideRoutineForm();
-  document.getElementById('tracker').style.display = 'block';
-  showTabs();
-  setTab('tabela');
+  renderRoutineCard();
 });
 
 document.getElementById('logout-link').addEventListener('click', async (e) => {
@@ -273,22 +302,56 @@ async function loadMe() {
   if (user.isAdmin) {
     document.getElementById('admin-link').style.display = '';
   }
-  // Minha rotina: valores do aluno; sem rotina salva, abre o formulário
-  // primeiro e a tabela só aparece depois de salvar (ou de "Preencher depois").
+  // Minha rotina: valores do aluno. Sem rotina salva, o formulário abre
+  // logo abaixo da missão — a missão, as abas e a tabela aparecem na abertura
+  // do mesmo jeito (nada fica escondido atrás do formulário).
   myRoutine = normalizeRoutine(user.routine);
   renderStepTimes(myRoutine.studyStartTime);
-  if (user.accessActive && !myRoutine.hasRoutine) {
-    routinePending = true;
-    showRoutineForm(false);
+  if (user.accessActive) {
+    showTabs();
+    setTab('tabela');
+    if (!myRoutine.hasRoutine) {
+      routinePending = true;
+      showRoutineForm(false);
+    } else {
+      renderRoutineCard();
+    }
   } else {
     renderRoutineCard();
-    if (user.accessActive) { showTabs(); setTab('tabela'); }
   }
   return user;
 }
 
-async function loadToday() {
-  const res = await fetch('/api/today');
+// Navegação de data — igual à tabela: HOJE (← Hoje →). O dia na tela pode
+// ser outro dia (até 30 dias para cada lado); a missão, as etapas, os
+// cronômetros e o registro são daquele dia. A sequência continua contando
+// a partir do dia de hoje de verdade.
+function addDaysStr(dateStr, n) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + n);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+function updateDayNav() {
+  if (!realToday || !viewDate) return;
+  document.getElementById('day-prev').disabled = viewDate <= addDaysStr(realToday, -30);
+  document.getElementById('day-next').disabled = viewDate >= addDaysStr(realToday, 30);
+  document.getElementById('day-today').disabled = viewDate === realToday;
+  const title = document.getElementById('day-nav-title');
+  if (viewDate === realToday) {
+    title.textContent = 'Hoje';
+  } else {
+    const [y, m, d] = viewDate.split('-').map(Number);
+    title.textContent = new Date(y, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+}
+document.getElementById('day-prev').addEventListener('click', () => { if (viewDate) loadToday(addDaysStr(viewDate, -1)); });
+document.getElementById('day-next').addEventListener('click', () => { if (viewDate) loadToday(addDaysStr(viewDate, 1)); });
+document.getElementById('day-today').addEventListener('click', () => loadToday());
+
+async function loadToday(dateStr) {
+  const url = dateStr ? `/api/today?date=${encodeURIComponent(dateStr)}` : '/api/today';
+  const res = await fetch(url);
   if (res.status === 403) {
     document.getElementById('expired-card').style.display = 'block';
     return;
@@ -296,8 +359,12 @@ async function loadToday() {
   if (!res.ok) { showError('Não foi possível carregar o direcionamento de hoje.'); return; }
   const data = await res.json();
   document.getElementById('tracker').style.display = 'block';
-  todayStr = data.date;
+  if (!dateStr) realToday = data.date;
+  if (!realToday) realToday = data.date;
+  viewDate = data.date;
+  todayStr = realToday; // a sequência conta a partir de hoje, não do dia navegado
   todayLog = data.log || null;
+  updateDayNav();
   // Dia de descanso: vem do servidor (restDay); se ele ainda não mandar,
   // vale a rotina do aluno (hoje não está entre os dias de estudo).
   const restDay = typeof data.restDay === 'boolean'
@@ -324,10 +391,15 @@ async function loadToday() {
   initTimers(data.date);
   renderStepTimes(myRoutine.studyStartTime);
 
-  // No sábado, a revisão de erros aparece em primeiro.
+  // No sábado, a revisão de erros aparece em primeiro (logo após a
+  // navegação de data); nos outros dias ela volta para o lugar dela,
+  // antes do registro do dia.
+  const reviewCard = document.getElementById('review-card');
+  const trackerEl = document.getElementById('tracker');
   if (data.isSaturday) {
-    const tracker = document.getElementById('tracker');
-    tracker.insertBefore(document.getElementById('review-card'), tracker.firstChild);
+    trackerEl.insertBefore(reviewCard, document.getElementById('day-nav').nextSibling);
+  } else {
+    trackerEl.insertBefore(reviewCard, document.getElementById('log-card'));
   }
 
   const dir = document.getElementById('direction');
@@ -371,7 +443,7 @@ async function loadToday() {
       showSuccess(result.cycled
         ? `Você completou todos os tópicos de ${btn.dataset.subject}! Voltando ao início da lista.`
         : `Registrado: ${result.studied}. Próximo: ${result.next}.`);
-      loadToday();
+      loadToday(viewDate);
     });
   });
 
@@ -382,6 +454,13 @@ async function loadToday() {
     document.getElementById('errors-note').value = data.log.errorsNote || '';
     updateLive();
   }
+
+  // Título do registro e botão de salvar acompanham o dia na tela: dia
+  // futuro não pode ser registrado — volte para Hoje.
+  const isFuture = !!(realToday && viewDate > realToday);
+  document.getElementById('log-card-title').textContent = viewDate === realToday ? 'Registro de hoje' : 'Registro do dia';
+  document.getElementById('log-future-note').style.display = isFuture ? 'block' : 'none';
+  document.getElementById('log-save-btn').disabled = isFuture;
 
   const w = data.week;
   weekStart = w.start;
@@ -913,10 +992,11 @@ async function saveSimuladoLog() {
     showSuccess('Simulado encerrado sem respostas — nada para salvar.');
     return;
   }
-  // Um registro por dia: se já existe um registro de estudo hoje, avisar e
-  // pedir confirmação antes de substituir.
+  // Um registro por dia: se já existe um registro de estudo nesse dia,
+  // avisar e pedir confirmação antes de substituir.
   if (todayLog && todayLog.kind !== 'simulado') {
-    const ok = confirm(`Já existe um registro de estudo hoje (${todayLog.topic || 'sem tópico'}). Salvar o simulado vai substituir o registro do dia. Continuar?`);
+    const dayWord = viewDate === realToday ? 'hoje' : 'nesse dia';
+    const ok = confirm(`Já existe um registro de estudo ${dayWord} (${todayLog.topic || 'sem tópico'}). Salvar o simulado vai substituir o registro do dia. Continuar?`);
     if (!ok) return;
   }
   hideMessages();
@@ -924,6 +1004,7 @@ async function saveSimuladoLog() {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
+      date: viewDate,
       topic: 'Simulado de sábado',
       questionsDone: done,
       questionsCorrect: correct,
@@ -938,7 +1019,7 @@ async function saveSimuladoLog() {
   saveSimulado();
   renderSimulado();
   showSuccess(`Simulado salvo! ${done} feitas, ${correct} certas (${data.pct}%).`);
-  loadToday();
+  loadToday(viewDate);
   loadHistory();
   loadErrors();
 }
@@ -1093,6 +1174,7 @@ document.getElementById('log-form').addEventListener('submit', async (e) => {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
+      date: viewDate,
       topic: document.getElementById('topic').value.trim(),
       questionsDone: document.getElementById('done').value,
       questionsCorrect: document.getElementById('correct').value,
@@ -1102,7 +1184,7 @@ document.getElementById('log-form').addEventListener('submit', async (e) => {
   const data = await res.json();
   if (!res.ok) { showError(data.error || 'Não foi possível salvar o registro.'); return; }
   showSuccess(`Registro salvo! Erros: ${data.errors} • Acerto: ${data.pct}%.`);
-  loadToday();
+  loadToday(viewDate);
   loadHistory();
   loadErrors();
 });
@@ -1265,10 +1347,8 @@ document.getElementById('q-errors-link').addEventListener('click', () => {
     await loadSubjects();
     await loadQuestionsMeta();
     await loadQuestionStats();
-    // Onboarding aberto: o formulário fica no topo e a tabela só aparece
-    // depois de salvar a rotina (ou de "Preencher depois").
-    if (routinePending && !myRoutine.hasRoutine) {
-      document.getElementById('tracker').style.display = 'none';
-    }
+    // A abertura é igual à tabela: saudação, abas, navegação HOJE e missão
+    // aparecem sempre — o formulário da rotina fica logo abaixo da missão
+    // e nunca esconde a tabela.
   }
 })();

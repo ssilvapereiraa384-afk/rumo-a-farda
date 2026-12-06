@@ -65,6 +65,17 @@ function addDays(dateStr, n) {
   return d.toISOString().slice(0, 10);
 }
 
+// Data de visualização (?date=YYYY-MM-DD na navegação HOJE): tem que ser uma
+// data real e estar até 60 dias de hoje. Devolve null quando inválida.
+function parseViewDate(q, todayStr) {
+  if (typeof q !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(q)) return null;
+  const d = new Date(`${q}T12:00:00Z`);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== q) return null;
+  const diff = Math.round((d - new Date(`${todayStr}T12:00:00Z`)) / 86400000);
+  if (Math.abs(diff) > 60) return null;
+  return { date: q, weekday: d.getUTCDay() };
+}
+
 // Sequência atual de dias de estudo — mesma regra do app do aluno
 // (public/app.js computeStreak): conta para trás a partir de hoje;
 // domingo nunca quebra a sequência; um dia de segunda a sábado sem
@@ -250,7 +261,9 @@ app.post('/api/routine', requireAuth, async (req, res) => {
 // Rastreador: direcionamento do dia, registro diário, resumo semanal
 // ---------------------------------------------------------------------------
 app.get('/api/today', requireAuth, requireActiveAccess, async (req, res) => {
-  const { date, weekday } = spParts();
+  const today = spParts();
+  const view = parseViewDate(req.query.date, today.date) || today;
+  const { date, weekday } = view;
   const routine = parseRoutine(req.user);
   const isStudyDay = routine.studyDays.includes(weekday);
   const subjects = isStudyDay ? (WEEK_PLAN[weekday] || []) : [];
@@ -321,9 +334,17 @@ app.post('/api/topic/done', requireAuth, requireActiveAccess, async (req, res) =
   res.json(result);
 });
 
-// Salva/atualiza o registro do dia.
+// Salva/atualiza o registro do dia (o dia pode vir da navegação HOJE;
+// sem data, vale hoje; dia futuro não pode ser registrado).
 app.post('/api/log', requireAuth, requireActiveAccess, async (req, res) => {
-  const { date } = spParts();
+  const today = spParts();
+  let date = today.date;
+  if (req.body.date !== undefined && req.body.date !== null && req.body.date !== '') {
+    const view = parseViewDate(String(req.body.date), today.date);
+    if (!view) return res.status(400).json({ error: 'Data inválida.' });
+    if (view.date > today.date) return res.status(400).json({ error: 'Não dá para registrar um dia futuro.' });
+    date = view.date;
+  }
   const questionsDone = Math.max(0, parseInt(req.body.questionsDone, 10) || 0);
   const questionsCorrect = Math.max(0, Math.min(questionsDone, parseInt(req.body.questionsCorrect, 10) || 0));
   const topic = String(req.body.topic || '').slice(0, 200);

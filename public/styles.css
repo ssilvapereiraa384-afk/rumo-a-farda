@@ -29,20 +29,6 @@
     --green: #3fbf7f;
     --red: #e06a5f;
   }
-  /* Texto escuro sobre fundo escuro: no modo escuro os títulos das seções,
-     os números dos cronômetros e os números de desempenho usam a cor do
-     texto claro (na tabela é sempre texto claro sobre o marinho). */
-  h2 { color: var(--text); }
-  .timer-display { color: var(--text); }
-  .perf-num { color: var(--text); }
-  .stat { color: var(--text); }
-  .q-option .q-letter { color: #9fc0ff; }
-  a { color: #9fc0ff; }
-  #menu-modal-close { color: var(--text); }
-  .btn.secondary { background: transparent; color: var(--on-navy); border-color: var(--accent); }
-  select, .q-option { background: var(--card); color: var(--text); }
-  input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="time"], textarea { background: var(--card); color: var(--text); }
-  .q-option:hover:not(:disabled) { border-color: var(--accent); }
 }
 * { box-sizing: border-box; }
 body {
@@ -165,13 +151,23 @@ textarea { min-height: 70px; resize: vertical; }
 .topic .s { color: var(--muted); font-size: 0.9rem; }
 
 /* Abertura — igual à tabela: rótulo pequeno, "Olá, [nome]", frase pessoal
-   e selo dourado com o acesso. */
+   e selo dourado com o acesso. Tudo grande e chamativo, como na tabela:
+   a primeira tela tem que chamar a atenção na hora. */
 .welcome { margin-bottom: 18px; }
 .welcome-eyebrow { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
-.welcome h1 { font-size: 1.5rem; font-weight: 800; margin: 4px 0 0; }
-.welcome-phrase { font-size: 0.875rem; color: var(--muted); margin: 4px 0 0; }
-.welcome-seal { margin: 8px 0 0; }
+.welcome h1 { font-size: 2.25rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; margin: 4px 0 0; }
+.welcome-phrase { font-size: 1rem; color: var(--muted); margin: 6px 0 0; }
+.welcome-seal { margin: 10px 0 0; }
+.welcome-seal .badge { font-size: 0.95rem; padding: 6px 14px; }
 .welcome-help { margin: 8px 0 0; font-size: 0.9rem; }
+
+/* Navegação de data — igual à tabela: "HOJE" grande à esquerda e os
+   botões ← Hoje → à direita. */
+.day-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+.day-nav-title { font-size: 1.5rem; font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.2; }
+.day-nav-btns { display: flex; gap: 8px; }
+.day-nav-btns .btn { min-width: 46px; }
+.day-nav-btns .btn:disabled { opacity: 0.45; cursor: default; }
 
 /* Seletor de abas — igual ao da tabela: quadro com duas abas grandes, a
    ativa com fundo marinho e texto branco, a inativa só com texto apagado. */
@@ -184,7 +180,7 @@ textarea { min-height: 70px; resize: vertical; }
 .mission-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .mission-head-main { min-width: 0; }
 .mission-seal { display: inline-flex; border-radius: 999px; background: var(--accent); color: var(--accent-text); padding: 4px 12px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; margin: 0; }
-.mission-weekday { font-size: 1.875rem; font-weight: 800; text-transform: uppercase; line-height: 1; letter-spacing: -0.01em; color: var(--on-navy); margin: 8px 0 0; }
+.mission-weekday { font-size: 2.25rem; font-weight: 800; text-transform: uppercase; line-height: 1; letter-spacing: -0.01em; color: var(--on-navy); margin: 8px 0 0; }
 .mission-line { font-size: 0.875rem; color: var(--on-navy-dim); margin: 4px 0 0; }
 .mission-date { border-radius: 8px; background: var(--navy-deep); color: var(--on-navy); padding: 8px 12px; font-size: 0.875rem; font-weight: 600; margin: 0; white-space: nowrap; }
 .direction-heading { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--navy); margin: 10px 0 0; }
@@ -364,3 +360,33 @@ header.top nav { display: flex; align-items: center; gap: 4px; margin-left: auto
 footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 24px; }
 ul.features { padding-left: 20px; }
 ul.features li { margin-bottom: 6px; }
+
+/* Modo escuro — ESTE BLOCO FICA NO FIM DO ARQUIVO DE PROPÓSITO: as regras
+   dele têm a mesma especificidade das regras-base, então só valem se
+   vierem depois delas. (Antes ele ficava no topo e as regras-base — h2
+   marinho, .perf-num marinho etc. — venciam, deixando os títulos quase
+   invisíveis sobre os cartões escuros.)
+   Texto escuro sobre fundo escuro: no modo escuro os títulos das seções,
+   os números dos cronômetros e os números de desempenho usam a cor do
+   texto claro. E os avisos de fundo claro (erro/acerto) usam texto escuro,
+   porque o fundo deles continua claro. */
+@media (prefers-color-scheme: dark) {
+  h2, h3 { color: var(--text); }
+  .timer-display { color: var(--text); }
+  .perf-num { color: var(--text); }
+  .stat { color: var(--text); }
+  .q-option .q-letter { color: #9fc0ff; }
+  a { color: #9fc0ff; }
+  .articles-list a { color: #9fc0ff; }
+  #menu-modal-close { color: var(--text); }
+  .btn.secondary { background: transparent; color: var(--on-navy); border-color: var(--accent); }
+  select, .q-option { background: var(--card); color: var(--text); }
+  input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="time"], textarea { background: var(--card); color: var(--text); }
+  .q-option:hover:not(:disabled) { border-color: var(--accent); }
+  .error { color: #b3372f; }
+  .success { color: #1b7a4d; }
+  .q-feedback.ok { color: #1b7a4d; }
+  .q-feedback.bad { color: #b3372f; }
+  .q-option.correct { color: #1b7a4d; }
+  .q-option.wrong { color: #b3372f; }
+}
