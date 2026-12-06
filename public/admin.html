@@ -16,6 +16,12 @@
   <section class="card">
     <h2>Usuários da plataforma</h2>
     <p class="muted">Lista de contas, validade do acesso e quem é administrador.</p>
+    <div id="reset-box" style="display:none;margin-bottom:16px;padding:14px;background:#fff8e1;border:1px solid var(--accent);border-radius:8px;">
+      <p style="margin:0 0 8px;"><strong>Nova senha temporária de <span id="reset-email"></span>:</strong></p>
+      <p style="margin:0 0 8px;font-size:1.25rem;"><code id="reset-password" style="background:#fff;padding:4px 8px;border:1px solid var(--border);border-radius:4px;"></code>
+      <button class="btn small" id="copy-reset" type="button">Copiar</button></p>
+      <p class="muted" style="margin:0;">Envie ao aluno no WhatsApp. Ele entra com essa senha e depois pode trocar a senha dentro da plataforma.</p>
+    </div>
     <table>
       <thead>
         <tr><th>Nome</th><th>Email</th><th>Admin</th><th>Acesso até</th><th>Status</th><th>Ação</th></tr>
@@ -52,7 +58,7 @@ document.getElementById('logout-link').addEventListener('click', async (e) => {
       <td>${u.isAdmin ? 'Sim' : 'Não'}</td>
       <td>${exp} <span class="muted">(desde ${created})</span></td>
       <td>${u.accessActive ? '<span class="badge">Ativo</span>' : '<span class="badge red">Expirado</span>'}</td>
-      <td><button class="btn small" data-grant="${u.id}">Liberar 1 ano</button></td>
+      <td><button class="btn small" data-grant="${u.id}">Liberar 1 ano</button> <button class="btn small secondary" data-reset="${u.id}" data-email="${escapeHtml(u.email)}">Redefinir senha</button></td>
     </tr>`;
   }).join('');
   body.querySelectorAll('[data-grant]').forEach((btn) => {
@@ -71,7 +77,49 @@ document.getElementById('logout-link').addEventListener('click', async (e) => {
       loadUsers();
     });
   });
+  body.querySelectorAll('[data-reset]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm(`Redefinir a senha de ${btn.dataset.email}? A senha atual vai parar de funcionar.`)) return;
+      btn.disabled = true;
+      btn.textContent = 'Redefinindo…';
+      const r = await fetch(`/api/admin/users/${btn.dataset.reset}/reset-password`, { method: 'POST' });
+      const d = await r.json();
+      if (!r.ok) {
+        errorBox.textContent = d.error || 'Não foi possível redefinir a senha.';
+        errorBox.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Redefinir senha';
+        return;
+      }
+      // Mostra a senha temporária UMA vez; a caixa fica visível até o admin
+      // redefinir outra senha (recarregar a lista não a apaga).
+      document.getElementById('reset-email').textContent = btn.dataset.email;
+      document.getElementById('reset-password').textContent = d.tempPassword;
+      document.getElementById('reset-box').style.display = 'block';
+      errorBox.style.display = 'none';
+      btn.disabled = false;
+      btn.textContent = 'Redefinir senha';
+    });
+  });
 })();
+
+// Copia a senha temporária mostrada na caixa.
+document.getElementById('copy-reset').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  const text = document.getElementById('reset-password').textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = 'Copiado!';
+  } catch {
+    const sel = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(document.getElementById('reset-password'));
+    sel.removeAllRanges();
+    sel.addRange(range);
+    btn.textContent = 'Selecione e copie';
+  }
+  setTimeout(() => { btn.textContent = 'Copiar'; }, 2000);
+});
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

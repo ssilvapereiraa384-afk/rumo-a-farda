@@ -16,6 +16,7 @@
 const express = require('express');
 const session = require('express-session');
 const bcrypt = require('bcryptjs');
+const crypto = require('node:crypto');
 const path = require('node:path');
 const { db, WEEK_PLAN, WEEKLY_QUESTION_GOAL, nextTopicFor, topicLinksFor, advanceTopic, ready } = require('./db');
 
@@ -417,6 +418,24 @@ app.post('/api/admin/users/:id/grant', requireAuth, requireAdmin, async (req, re
   const accessExpiresAt = new Date(base + 365 * 24 * 60 * 60 * 1000).toISOString();
   await db.run('UPDATE users SET access_expires_at = $1 WHERE id = $2', [accessExpiresAt, id]);
   res.json({ ok: true, accessExpiresAt });
+});
+
+// Redefinir a senha de um usuário — só o admin. Gera uma senha temporária
+// legível de 8 caracteres (sem caracteres ambíguos: 0/O, 1/l/I) e a devolve
+// UMA vez na resposta; o admin repassa ao aluno (ex.: no WhatsApp) e o
+// aluno troca a senha depois de entrar. A senha temporária nunca é gravada
+// em log — só o hash vai para o banco.
+app.post('/api/admin/users/:id/reset-password', requireAuth, requireAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+  const row = await db.get('SELECT id FROM users WHERE id = $1', [id]);
+  if (!row) return res.status(404).json({ error: 'Usuário não encontrado.' });
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+  const bytes = crypto.randomBytes(8);
+  let tempPassword = '';
+  for (const b of bytes) tempPassword += alphabet[b % alphabet.length];
+  const hash = bcrypt.hashSync(tempPassword, 10);
+  await db.run('UPDATE users SET password_hash = $1 WHERE id = $2', [hash, id]);
+  res.json({ ok: true, tempPassword });
 });
 
 // Páginas
