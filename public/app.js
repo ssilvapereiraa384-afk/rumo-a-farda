@@ -29,6 +29,169 @@ let todayStr = null;
 let todayLog = null; // registro do dia (para o aviso do simulado)
 let lastHistory = [];
 
+// ---------------------------------------------------------------------------
+// Minha rotina — dias, horário, idade e interesses do aluno (de /api/me).
+// Padrões do plano quando o aluno ainda não salvou a rotina.
+// ---------------------------------------------------------------------------
+const DEFAULT_ROUTINE = { studyDays: [1, 2, 3, 4, 5, 6], studyStartTime: '21:30', age: null, interests: [], hasRoutine: false };
+const FALLBACK_SUBJECTS = ['Português', 'Atualidades', 'Constitucional', 'Direitos Humanos', 'Raciocínio Lógico', 'Informática', 'Administrativo', 'Conhecimentos sobre Fortaleza', 'Penal', 'Processo Penal', 'Legislação Específica'];
+const DAY_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const DAY_FULL = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+let myRoutine = { ...DEFAULT_ROUTINE };
+let routinePending = false; // onboarding aberto: a tabela só aparece depois de salvar (ou de "Preencher depois")
+let routineFormBuilt = false;
+let subjectsList = []; // nomes das matérias vindos de /api/subjects
+
+function normalizeRoutine(r) {
+  const base = { ...DEFAULT_ROUTINE, studyDays: [...DEFAULT_ROUTINE.studyDays], interests: [] };
+  if (!r || typeof r !== 'object') return base;
+  if (Array.isArray(r.studyDays) && r.studyDays.length) {
+    base.studyDays = [...new Set(r.studyDays.map(Number))].filter((d) => d >= 0 && d <= 6);
+    if (base.studyDays.length === 0) base.studyDays = [...DEFAULT_ROUTINE.studyDays];
+  }
+  if (typeof r.studyStartTime === 'string' && /^\d{2}:\d{2}$/.test(r.studyStartTime)) base.studyStartTime = r.studyStartTime;
+  if (r.age === null || r.age === undefined || r.age === '') base.age = null;
+  else { const a = Number(r.age); if (Number.isFinite(a)) base.age = a; }
+  if (Array.isArray(r.interests)) base.interests = r.interests.map(String);
+  base.hasRoutine = r.hasRoutine === true;
+  return base;
+}
+
+function fmtTimeShort(hhmm) {
+  const [h, m] = String(hhmm).split(':');
+  return `${Number(h)}h${m}`;
+}
+function addMinutes(hhmm, mins) {
+  const [h, m] = String(hhmm).split(':').map(Number);
+  const total = ((h * 60 + m + mins) % (24 * 60) + (24 * 60)) % (24 * 60);
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+// Etapas da noite a partir do horário inicial da rotina:
+// Teoria 40 min, pausa 10 min, Questões 40 min, Correção 30 min.
+function renderStepTimes(start) {
+  const teoria = document.getElementById('step-time-teoria');
+  if (!teoria) return;
+  teoria.textContent = `${fmtTimeShort(start)} – ${fmtTimeShort(addMinutes(start, 40))}`;
+  document.getElementById('step-time-questoes').textContent = `${fmtTimeShort(addMinutes(start, 50))} – ${fmtTimeShort(addMinutes(start, 90))}`;
+  document.getElementById('step-time-correcao').textContent = `até ${fmtTimeShort(addMinutes(start, 120))}`;
+}
+function nextStudyDay(fromWeekday) {
+  const days = myRoutine.studyDays.length ? myRoutine.studyDays : DEFAULT_ROUTINE.studyDays;
+  for (let i = 1; i <= 7; i++) {
+    const d = (fromWeekday + i) % 7;
+    if (days.includes(d)) return d;
+  }
+  return 1;
+}
+function routineDaysText(days) {
+  const sorted = [...days].sort((a, b) => a - b);
+  if (sorted.length === 6 && sorted.join() === '1,2,3,4,5,6') return 'Segunda a sábado';
+  if (sorted.length === 7) return 'Todos os dias';
+  return sorted.map((d) => DAY_SHORT[d]).join(', ');
+}
+function renderRoutineCard() {
+  const card = document.getElementById('routine-card');
+  const r = myRoutine;
+  document.getElementById('routine-summary').innerHTML =
+    `<strong>${escapeHtml(routineDaysText(r.studyDays))}</strong> · começa às <strong>${escapeHtml(fmtTimeShort(r.studyStartTime))}</strong>` +
+    (r.age !== null && r.age !== undefined ? ` · ${escapeHtml(String(r.age))} anos` : '') +
+    `<br><span class="muted">Interesses: ${r.interests.length ? escapeHtml(r.interests.join(', ')) : '—'}</span>`;
+  card.style.display = r.hasRoutine ? 'block' : 'none';
+}
+
+function subjectNamesForForm() {
+  return subjectsList.length ? subjectsList : FALLBACK_SUBJECTS;
+}
+function buildRoutineInterests(names) {
+  const box = document.getElementById('routine-interests');
+  const checked = new Set([...box.querySelectorAll('input:checked')].map((i) => i.value));
+  box.innerHTML = names.map((n) => `<label><input type="checkbox" value="${escapeHtml(n)}" ${checked.has(n) || myRoutine.interests.includes(n) ? 'checked' : ''}> ${escapeHtml(n)}</label>`).join('');
+}
+function buildRoutineForm() {
+  const daysBox = document.getElementById('routine-days');
+  const order = [1, 2, 3, 4, 5, 6, 0]; // seg a dom
+  daysBox.innerHTML = order.map((d) => `<label><input type="checkbox" value="${d}" ${myRoutine.studyDays.includes(d) ? 'checked' : ''}> ${DAY_SHORT[d]}</label>`).join('');
+  buildRoutineInterests(subjectNamesForForm());
+  document.getElementById('routine-start').value = myRoutine.studyStartTime;
+  document.getElementById('routine-age').value = myRoutine.age ?? '';
+  routineFormBuilt = true;
+}
+function showRoutineForm(editing) {
+  buildRoutineForm();
+  document.getElementById('routine-form-title').textContent = editing ? 'Editar minha rotina' : 'Minha rotina';
+  document.getElementById('routine-form-card').style.display = 'block';
+  document.getElementById('routine-cancel').style.display = editing ? '' : 'none';
+  document.getElementById('routine-later').style.display = editing ? 'none' : '';
+  document.getElementById('routine-error').style.display = 'none';
+  if (!editing) document.getElementById('routine-form-card').scrollIntoView?.({ behavior: 'smooth' });
+}
+function hideRoutineForm() {
+  document.getElementById('routine-form-card').style.display = 'none';
+}
+
+document.getElementById('routine-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('routine-error');
+  err.style.display = 'none';
+  const studyDays = [...document.querySelectorAll('#routine-days input:checked')].map((i) => Number(i.value));
+  const studyStartTime = document.getElementById('routine-start').value;
+  const ageRaw = document.getElementById('routine-age').value.trim();
+  const age = ageRaw === '' ? null : Number(ageRaw);
+  const interests = [...document.querySelectorAll('#routine-interests input:checked')].map((i) => i.value);
+  if (studyDays.length === 0) {
+    err.textContent = 'Escolha pelo menos 1 dia da semana para estudar.';
+    err.style.display = 'block';
+    return;
+  }
+  if (!/^\d{2}:\d{2}$/.test(studyStartTime)) {
+    err.textContent = 'Escolha o horário em que você começa a estudar.';
+    err.style.display = 'block';
+    return;
+  }
+  if (age !== null && (!Number.isFinite(age) || age < 0 || age > 120)) {
+    err.textContent = 'A idade precisa estar entre 0 e 120 anos — ou deixe em branco.';
+    err.style.display = 'block';
+    return;
+  }
+  const btn = document.getElementById('routine-save');
+  btn.disabled = true;
+  btn.textContent = 'Salvando…';
+  try {
+    const res = await fetch('/api/routine', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ studyDays, studyStartTime, age, interests }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      err.textContent = data.error || 'Não consegui salvar sua rotina. Tente de novo.';
+      err.style.display = 'block';
+      return;
+    }
+    myRoutine = normalizeRoutine(data.routine || { studyDays, studyStartTime, age, interests, hasRoutine: true });
+    myRoutine.hasRoutine = true;
+    routinePending = false;
+    hideRoutineForm();
+    renderRoutineCard();
+    renderStepTimes(myRoutine.studyStartTime);
+    document.getElementById('tracker').style.display = 'block';
+    showSuccess('Rotina salva! A plataforma agora segue os seus dias e horários.');
+    loadToday();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Salvar minha rotina';
+  }
+});
+document.getElementById('routine-edit').addEventListener('click', () => showRoutineForm(true));
+document.getElementById('routine-cancel').addEventListener('click', () => {
+  hideRoutineForm();
+  renderRoutineCard();
+});
+document.getElementById('routine-later').addEventListener('click', () => {
+  hideRoutineForm();
+  document.getElementById('tracker').style.display = 'block';
+});
+
 document.getElementById('logout-link').addEventListener('click', async (e) => {
   e.preventDefault();
   await fetch('/api/auth/logout', { method: 'POST' });
@@ -76,6 +239,16 @@ async function loadMe() {
   if (user.isAdmin) {
     document.getElementById('admin-link').style.display = '';
   }
+  // Minha rotina: valores do aluno; sem rotina salva, abre o formulário
+  // primeiro e a tabela só aparece depois de salvar (ou de "Preencher depois").
+  myRoutine = normalizeRoutine(user.routine);
+  renderStepTimes(myRoutine.studyStartTime);
+  if (user.accessActive && !myRoutine.hasRoutine) {
+    routinePending = true;
+    showRoutineForm(false);
+  } else {
+    renderRoutineCard();
+  }
   return user;
 }
 
@@ -90,13 +263,19 @@ async function loadToday() {
   document.getElementById('tracker').style.display = 'block';
   todayStr = data.date;
   todayLog = data.log || null;
-  if (data.isSaturday) initSimulado(data.date);
+  // Dia de descanso: vem do servidor (restDay); se ele ainda não mandar,
+  // vale a rotina do aluno (hoje não está entre os dias de estudo).
+  const restDay = typeof data.restDay === 'boolean'
+    ? data.restDay
+    : !myRoutine.studyDays.includes(data.weekday);
+  if (data.isSaturday && !restDay) initSimulado(data.date);
 
   const [y, m, d] = data.date.split('-').map(Number);
   const dateStr = new Date(y, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
   document.getElementById('today-date').textContent = `— ${dateStr}`;
   initSteps(data.date);
   initTimers(data.date);
+  renderStepTimes(myRoutine.studyStartTime);
 
   // No sábado, a revisão de erros aparece em primeiro.
   if (data.isSaturday) {
@@ -105,10 +284,19 @@ async function loadToday() {
   }
 
   const dir = document.getElementById('direction');
-  if (data.isSunday) {
-    document.getElementById('sunday-note').style.display = 'block';
+  const note = document.getElementById('sunday-note');
+  if (restDay) {
+    const nextDay = nextStudyDay(data.weekday);
+    if (data.weekday === 0) {
+      note.textContent = `Hoje é domingo — descanso com a família. Nos vemos ${DAY_FULL[nextDay]} às ${fmtTimeShort(myRoutine.studyStartTime)}.`;
+    } else {
+      note.textContent = `Hoje é dia de descanso — não é dia de estudo na sua rotina. Nos vemos ${DAY_FULL[nextDay]} às ${fmtTimeShort(myRoutine.studyStartTime)}.`;
+    }
+    note.style.display = 'block';
     dir.innerHTML = '';
+    document.getElementById('saturday-note').style.display = 'none';
   } else {
+    note.style.display = 'none';
     dir.innerHTML = data.direction.map((item) => `
       <div class="topic">
         <div>
@@ -121,7 +309,7 @@ async function loadToday() {
       </div>`).join('');
     if (data.isSaturday) document.getElementById('saturday-note').style.display = 'block';
   }
-  document.getElementById('start-row').style.display = data.isSunday ? 'none' : 'flex';
+  document.getElementById('start-row').style.display = restDay ? 'none' : 'flex';
 
   dir.querySelectorAll('button[data-subject]').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -159,7 +347,11 @@ async function loadToday() {
   document.getElementById('week-correct').textContent = w.correct;
   document.getElementById('week-errors').textContent = w.errors;
   document.getElementById('week-pct').textContent = w.done > 0 ? `${w.pct}%` : '—';
-  document.getElementById('week-bar').style.width = `${Math.min(100, Math.round((w.done / w.goal) * 100))}%`;
+  // Meta da semana: vem do servidor (20 × dias de estudo); se ele ainda não
+  // mandar, calcula da rotina do aluno.
+  const goal = (w.goal && w.goal > 0) ? w.goal : 20 * myRoutine.studyDays.length;
+  document.getElementById('week-goal').textContent = goal;
+  document.getElementById('week-bar').style.width = `${Math.min(100, Math.round((w.done / goal) * 100))}%`;
 }
 
 async function loadHistory() {
@@ -251,6 +443,8 @@ async function loadSubjects() {
   const res = await fetch('/api/subjects');
   if (!res.ok) { box.innerHTML = '<p class="muted">Não foi possível carregar o progresso das matérias.</p>'; return; }
   const { subjects } = await res.json();
+  subjectsList = subjects.map((s) => s.subject);
+  if (routineFormBuilt) buildRoutineInterests(subjectNamesForForm());
   box.innerHTML = subjects.map((s) => {
     const pct = s.total > 0 ? Math.round((s.studied / s.total) * 100) : 0;
     return `<div class="subject-card">
@@ -702,15 +896,17 @@ function fmtYMD(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function computeStreak(dates) {
+function computeStreak(dates, studyDays) {
   const set = new Set(dates);
+  const days = Array.isArray(studyDays) && studyDays.length ? studyDays : [1, 2, 3, 4, 5, 6];
   if (!todayStr) return 0;
   const cursor = parseYMD(todayStr);
   // Se hoje é dia de estudo e ainda não tem registro, a sequência conta até ontem.
-  if (cursor.getDay() !== 0 && !set.has(todayStr)) cursor.setDate(cursor.getDate() - 1);
+  // Se hoje é dia de descanso, a sequência conta até o último dia de estudo.
+  if (days.includes(cursor.getDay()) && !set.has(todayStr)) cursor.setDate(cursor.getDate() - 1);
   let streak = 0;
   for (let i = 0; i < 400; i++) {
-    if (cursor.getDay() === 0) { cursor.setDate(cursor.getDate() - 1); continue; } // domingo não quebra
+    if (!days.includes(cursor.getDay())) { cursor.setDate(cursor.getDate() - 1); continue; } // dia sem estudo não quebra
     if (set.has(fmtYMD(cursor))) { streak++; cursor.setDate(cursor.getDate() - 1); }
     else break;
   }
@@ -718,12 +914,13 @@ function computeStreak(dates) {
 }
 
 function renderDesempenho(history) {
-  // Sequência (selo) — mesma regra de antes: domingo não quebra.
+  // Sequência (selo) — só os dias de estudo da rotina contam; os outros não quebram.
   const dates = history.map((h) => h.date);
-  const streak = computeStreak(dates);
+  const streak = computeStreak(dates, myRoutine.studyDays);
   document.getElementById('streak-badge').textContent = streak === 1 ? '1 dia seguido' : `${streak} dias seguidos`;
+  const defaultDays = myRoutine.studyDays.join() === '1,2,3,4,5,6';
   document.getElementById('streak-note').textContent = streak > 0
-    ? 'Sem falhar de segunda a sábado.'
+    ? (defaultDays ? 'Sem falhar de segunda a sábado.' : 'Sem falhar nos seus dias de estudo.')
     : 'Registre hoje para começar a sequência.';
 
   // (a) Resumo: total de questões + % de acertos.
@@ -1007,5 +1204,10 @@ document.getElementById('q-errors-link').addEventListener('click', () => {
     await loadSubjects();
     await loadQuestionsMeta();
     await loadQuestionStats();
+    // Onboarding aberto: o formulário fica no topo e a tabela só aparece
+    // depois de salvar a rotina (ou de "Preencher depois").
+    if (routinePending && !myRoutine.hasRoutine) {
+      document.getElementById('tracker').style.display = 'none';
+    }
   }
 })();

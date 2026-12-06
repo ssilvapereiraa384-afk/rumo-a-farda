@@ -31,7 +31,7 @@
   }
   .btn.secondary { background: transparent; color: var(--on-navy); border-color: var(--accent); }
   select, .q-option { background: var(--card); color: var(--text); }
-  input[type="text"], input[type="email"], input[type="password"], input[type="number"], textarea { background: var(--card); color: var(--text); }
+  input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="time"], textarea { background: var(--card); color: var(--text); }
   .q-option:hover:not(:disabled) { border-color: var(--accent); }
 }
 * { box-sizing: border-box; }
@@ -272,6 +272,51 @@ select {
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
 th { color: var(--muted); }
+input[type="time"] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  background: var(--card);
+  color: var(--text);
+}
+
+/* Minha rotina — formulário e resumo. */
+.check-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.check-grid label { display: flex; align-items: center; gap: 8px; font-weight: 600; margin: 0; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; cursor: pointer; }
+.check-grid input { width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: var(--accent); }
+fieldset { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+fieldset legend { font-weight: 700; padding: 0 6px; }
+
+/* Menu ☰ da prova — no canto superior do cabeçalho. O margin-left:auto
+   mantém o nav (e o botão ☰) sempre encostado na borda direita — mesmo
+   quando o cabeçalho quebra em duas linhas no celular — para o painel
+   abrir alinhado ao botão sem sair da tela. */
+header.top nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.menu-wrap { position: relative; }
+.menu-btn { background: transparent; color: var(--on-navy); border: 1px solid rgba(247, 243, 234, 0.5); border-radius: 8px; padding: 6px 12px; font-size: 1.25rem; font-weight: 800; line-height: 1; cursor: pointer; }
+.menu-btn:hover { background: rgba(247, 243, 234, 0.15); }
+.menu-drop { position: absolute; right: 0; left: auto; top: calc(100% + 8px); z-index: 40; width: 320px; max-width: calc(100vw - 24px); background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 8px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25); }
+.menu-drop button { display: block; width: 100%; text-align: left; background: none; border: none; border-radius: 8px; padding: 12px; cursor: pointer; font-family: inherit; color: var(--text); }
+.menu-drop button:hover { background: var(--surface-alt); }
+.menu-item-title { display: block; font-weight: 800; font-size: 1rem; }
+.menu-item-sub { display: block; margin-top: 2px; font-size: 0.85rem; color: var(--muted); }
+.menu-modal { position: fixed; inset: 0; z-index: 50; display: none; align-items: flex-start; justify-content: center; overflow-y: auto; background: rgba(0, 0, 0, 0.6); padding: 16px; }
+.menu-modal-card { margin-top: 24px; width: 100%; max-width: 560px; background: var(--card); color: var(--text); border-radius: 14px; padding: 20px; }
+.menu-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.menu-modal-head h2 { margin: 0; }
+#menu-modal-close { flex-shrink: 0; background: var(--card); color: var(--navy); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+#menu-modal-body h3 { margin: 16px 0 4px; }
+.weights-list, .articles-list { list-style: none; padding: 0; margin: 12px 0; }
+.weights-list li { background: var(--surface-alt); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.weights-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.articles-list li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+.articles-list li:last-child { border-bottom: none; }
+.articles-list a { color: var(--navy); font-weight: 700; white-space: nowrap; }
+.menu-notice { margin-top: 16px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; font-weight: 600; }
+
 footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 24px; }
 ul.features { padding-left: 20px; }
 ul.features li { margin-bottom: 6px; }

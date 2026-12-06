@@ -378,6 +378,10 @@ const SCHEMA_PG = `
     password_hash TEXT NOT NULL,
     is_admin INTEGER NOT NULL DEFAULT 0,
     access_expires_at TEXT NOT NULL,
+    study_days TEXT,
+    study_start_time TEXT,
+    age INTEGER,
+    interests TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   );
   CREATE TABLE IF NOT EXISTS topics (
@@ -445,6 +449,10 @@ const SCHEMA_SQLITE = `
     password_hash TEXT NOT NULL,
     is_admin INTEGER NOT NULL DEFAULT 0,
     access_expires_at TEXT NOT NULL,
+    study_days TEXT,
+    study_start_time TEXT,
+    age INTEGER,
+    interests TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   CREATE TABLE IF NOT EXISTS topics (
@@ -696,6 +704,27 @@ async function init() {
       sqliteDb.exec(`ALTER TABLE study_logs ADD COLUMN kind TEXT NOT NULL DEFAULT 'estudo'`);
     }
   }
+  // Migração leve: bancos criados antes da rotina ("Minha rotina") ganham
+  // as colunas novas em users, sem apagar nada. As colunas nascem NULL:
+  // NULL = rotina nunca salva (o app usa os padrões seg–sáb, 21h30).
+  const ROUTINE_COLUMNS = [
+    { name: 'study_days', type: 'TEXT' },
+    { name: 'study_start_time', type: 'TEXT' },
+    { name: 'age', type: 'INTEGER' },
+    { name: 'interests', type: 'TEXT' },
+  ];
+  if (USE_PG) {
+    for (const col of ROUTINE_COLUMNS) {
+      await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS ${col.name} ${col.type}`);
+    }
+  } else {
+    const userCols = sqliteDb.prepare('PRAGMA table_info(users)').all();
+    for (const col of ROUTINE_COLUMNS) {
+      if (!userCols.some((c) => c.name === col.name)) {
+        sqliteDb.exec(`ALTER TABLE users ADD COLUMN ${col.name} ${col.type}`);
+      }
+    }
+  }
   await syncTopics();
   await syncQuestions();
 }
@@ -703,6 +732,43 @@ async function init() {
 // Pronto quando o schema existe e os 51 tópicos estão sincronizados.
 // O servidor só começa a ouvir depois disso (server.js aguarda `ready`).
 const ready = init();
+
+// ---------------------------------------------------------------------------
+// "Minha rotina" — rotina de estudo de cada aluno (dias, horário, idade,
+// matérias de interesse). As colunas nascem NULL no banco: NULL em
+// study_days = rotina nunca salva. parseRoutine devolve os padrões nesses
+// casos (seg–sáb, 21h30) e hasRoutine = false.
+// ---------------------------------------------------------------------------
+const DEFAULT_STUDY_DAYS = [1, 2, 3, 4, 5, 6];
+const DEFAULT_STUDY_START_TIME = '21:30';
+
+function parseJsonArray(value, fallback) {
+  if (value == null) return fallback;
+  if (Array.isArray(value)) return value;
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function parseRoutine(row) {
+  const r = row || {};
+  const hasRoutine = r.study_days != null;
+  const studyDays = hasRoutine
+    ? parseJsonArray(r.study_days, DEFAULT_STUDY_DAYS).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)
+    : DEFAULT_STUDY_DAYS;
+  return {
+    studyDays: studyDays.length > 0 ? studyDays : DEFAULT_STUDY_DAYS,
+    studyStartTime: typeof r.study_start_time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(r.study_start_time)
+      ? r.study_start_time
+      : DEFAULT_STUDY_START_TIME,
+    age: r.age == null ? null : Number(r.age),
+    interests: parseJsonArray(r.interests, []).filter((s) => typeof s === 'string'),
+    hasRoutine,
+  };
+}
 
 async function topicsFor(subject) {
   const rows = await all('SELECT title FROM topics WHERE subject = $1 ORDER BY order_index ASC', [subject]);
@@ -756,6 +822,9 @@ module.exports = {
   TOPIC_LINKS,
   WEEK_PLAN,
   WEEKLY_QUESTION_GOAL,
+  parseRoutine,
+  DEFAULT_STUDY_DAYS,
+  DEFAULT_STUDY_START_TIME,
   topicsFor,
   topicLinksFor,
   nextTopicFor,

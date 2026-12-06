@@ -16,8 +16,30 @@
   <nav>
     <a href="/auth">Entrar</a>
     <a href="/auth#cadastro">Criar conta</a>
+    <div class="menu-wrap">
+      <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menu da prova: matérias de peso e artigos importantes" aria-expanded="false">☰</button>
+      <div class="menu-drop" id="menu-drop" style="display:none;">
+        <button type="button" data-menu-panel="pesos">
+          <span class="menu-item-title">Matérias que mais caem na prova</span>
+          <span class="menu-item-sub">Os pesos de cada matéria no Edital 01/2023</span>
+        </button>
+        <button type="button" data-menu-panel="artigos">
+          <span class="menu-item-title">Artigos mais importantes para estudar</span>
+          <span class="menu-item-sub">Os artigos que mais caem, com link pro texto oficial no Planalto</span>
+        </button>
+      </div>
+    </div>
   </nav>
 </header>
+<div class="menu-modal" id="menu-modal" style="display:none;" role="dialog" aria-modal="true">
+  <div class="menu-modal-card">
+    <div class="menu-modal-head">
+      <h2 id="menu-modal-title">Matérias que mais caem na prova</h2>
+      <button type="button" id="menu-modal-close" aria-label="Fechar">Fechar ✕</button>
+    </div>
+    <div id="menu-modal-body"></div>
+  </div>
+</div>
 <main class="container">
   <section class="hero">
     <h1>Rumo à <span>Farda</span></h1>
@@ -82,5 +104,6 @@
   </section>
 </main>
 <footer>Rumo à Farda — Guarda Municipal de Fortaleza</footer>
+<script src="/menu.js"></script>
 </body>
 </html>

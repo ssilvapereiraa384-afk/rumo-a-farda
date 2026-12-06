@@ -1,0 +1,238 @@
+{
+  "notice": "Base: Edital 01/2023 (IDECAN). O edital de 2027 pode mudar a banca e a distribuição.",
+  "exam": {
+    "totalQuestions": 80,
+    "totalPoints": 100
+  },
+  "heavy": [
+    {
+      "name": "Direito Administrativo",
+      "table": "na tabela: Administrativo",
+      "weight": 1.5,
+      "questions": 10,
+      "points": 15
+    },
+    {
+      "name": "Direito Constitucional e Direitos Humanos",
+      "table": "na tabela: Constitucional + Direitos Humanos",
+      "weight": 1.5,
+      "questions": 10,
+      "points": 15
+    },
+    {
+      "name": "Direito Penal e Processo Penal",
+      "table": "na tabela: Penal + Processo Penal",
+      "weight": 1.5,
+      "questions": 10,
+      "points": 15
+    },
+    {
+      "name": "Legislação Extravagante",
+      "table": "na tabela: Legislação Específica",
+      "weight": 1.5,
+      "questions": 10,
+      "points": 15
+    }
+  ],
+  "heavySummary": "Juntas, as 4 específicas são 40 questões e 60 pontos — 60% da prova.",
+  "portuguese": {
+    "name": "Língua Portuguesa",
+    "weight": 1,
+    "questions": 10,
+    "note": "entre as comuns, é a que mais pesa no resultado: vale como critério de desempate"
+  },
+  "otherCommon": {
+    "name": "Demais matérias comuns",
+    "subjects": [
+      "Atualidades",
+      "Raciocínio Lógico",
+      "Informática",
+      "Conhecimentos sobre Fortaleza"
+    ],
+    "weight": 1,
+    "note": "peso 1 cada questão"
+  },
+  "articlesIntro": "Os artigos que mais caem nas matérias de peso, conferidos no texto oficial de cada lei. Toca no nome da lei pra ler no Planalto.",
+  "articles": {
+    "Administrativo": [
+      {
+        "ref": "CF, art. 37",
+        "note": "princípios da Administração Pública (legalidade, impessoalidade, moralidade, publicidade e eficiência) e as regras dos servidores",
+        "law": "Constituição Federal",
+        "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+      },
+      {
+        "ref": "Lei 8.429/1992, arts. 9º, 10 e 11",
+        "note": "improbidade administrativa: enriquecimento ilícito, prejuízo ao erário e atentado aos princípios da Administração",
+        "law": "Lei 8.429/1992",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/l8429.htm"
+      },
+      {
+        "ref": "Lei 14.133/2021, art. 5º",
+        "note": "princípios das licitações e dos contratos administrativos",
+        "law": "Lei 14.133/2021",
+        "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+      },
+      {
+        "ref": "Lei 9.784/1999, art. 2º",
+        "note": "princípios do processo administrativo",
+        "law": "Lei 9.784/1999",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm"
+      },
+      {
+        "ref": "Lei 8.112/1990, arts. 116 e 117",
+        "note": "deveres e proibições do servidor público",
+        "law": "Lei 8.112/1990",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm"
+      }
+    ],
+    "Constitucional": [
+      {
+        "ref": "CF, art. 5º",
+        "note": "direitos e garantias fundamentais — o artigo que mais cai na prova",
+        "law": "Constituição Federal",
+        "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+      },
+      {
+        "ref": "CF, art. 6º",
+        "note": "direitos sociais: educação, saúde, alimentação, trabalho, moradia, segurança e outros",
+        "law": "Constituição Federal",
+        "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+      },
+      {
+        "ref": "CF, art. 144",
+        "note": "segurança pública — e o § 8º trata das guardas municipais",
+        "law": "Constituição Federal",
+        "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+      },
+      {
+        "ref": "CF, arts. 18 a 43",
+        "note": "organização do Estado: União, estados, Distrito Federal e municípios",
+        "law": "Constituição Federal",
+        "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+      }
+    ],
+    "Direitos Humanos": [
+      {
+        "ref": "CF, art. 5º",
+        "note": "direitos fundamentais: vida, liberdade, igualdade, segurança e propriedade",
+        "law": "Constituição Federal",
+        "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+      },
+      {
+        "ref": "CF, art. 1º, III",
+        "note": "dignidade da pessoa humana — fundamento da República",
+        "law": "Constituição Federal",
+        "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+      },
+      {
+        "ref": "CF, art. 4º, II",
+        "note": "prevalência dos direitos humanos nas relações internacionais do Brasil",
+        "law": "Constituição Federal",
+        "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+      },
+      {
+        "ref": "CF, art. 5º, §§ 2º e 3º",
+        "note": "os tratados internacionais de direitos humanos dentro da Constituição",
+        "law": "Constituição Federal",
+        "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+      }
+    ],
+    "Penal": [
+      {
+        "ref": "CP, arts. 13, 14 e 18",
+        "note": "relação de causalidade, crime consumado e tentado, dolo e culpa",
+        "law": "Código Penal",
+        "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm"
+      },
+      {
+        "ref": "CP, arts. 23 e 25",
+        "note": "excludentes de ilicitude (estado de necessidade, legítima defesa, estrito cumprimento do dever legal) e a legítima defesa",
+        "law": "Código Penal",
+        "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm"
+      },
+      {
+        "ref": "CP, arts. 121 e 129",
+        "note": "homicídio e lesão corporal",
+        "law": "Código Penal",
+        "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm"
+      },
+      {
+        "ref": "CP, arts. 155, 157 e 171",
+        "note": "furto, roubo e estelionato",
+        "law": "Código Penal",
+        "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm"
+      },
+      {
+        "ref": "CP, art. 312",
+        "note": "peculato — crime praticado por funcionário público",
+        "law": "Código Penal",
+        "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm"
+      }
+    ],
+    "Processo Penal": [
+      {
+        "ref": "CPP, arts. 4º a 23",
+        "note": "inquérito policial: como começa, prazos e conclusão",
+        "law": "Código de Processo Penal",
+        "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm"
+      },
+      {
+        "ref": "CPP, arts. 301 e 302",
+        "note": "prisão em flagrante: quem pode prender e as situações de flagrante",
+        "law": "Código de Processo Penal",
+        "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm"
+      },
+      {
+        "ref": "CPP, arts. 240 e 244",
+        "note": "busca domiciliar e busca pessoal",
+        "law": "Código de Processo Penal",
+        "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm"
+      },
+      {
+        "ref": "CPP, art. 312",
+        "note": "prisão preventiva: quando ela pode ser decretada",
+        "law": "Código de Processo Penal",
+        "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm"
+      }
+    ],
+    "Legislação Específica": [
+      {
+        "ref": "Lei 13.022/2014, arts. 2º, 4º e 5º",
+        "note": "Estatuto das Guardas Municipais: finalidade (proteção municipal preventiva), princípios de atuação e atribuições da Guarda",
+        "law": "Lei 13.022/2014",
+        "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l13022.htm"
+      },
+      {
+        "ref": "Lei 13.675/2018, art. 9º",
+        "note": "SUSP: os órgãos que integram o Sistema Único de Segurança Pública — as guardas municipais fazem parte",
+        "law": "Lei 13.675/2018",
+        "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13675.htm"
+      },
+      {
+        "ref": "Lei 11.343/2006, arts. 28 e 33",
+        "note": "Lei de Drogas: porte para consumo pessoal (art. 28) × tráfico de drogas (art. 33)",
+        "law": "Lei 11.343/2006",
+        "url": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11343.htm"
+      },
+      {
+        "ref": "Lei 11.340/2006, arts. 5º, 7º e 22",
+        "note": "Maria da Penha: o que é violência doméstica, as formas de violência e as medidas protetivas de urgência",
+        "law": "Lei 11.340/2006",
+        "url": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11340.htm"
+      },
+      {
+        "ref": "Lei 8.069/1990, arts. 2º, 103 e 112",
+        "note": "ECA: quem é criança e quem é adolescente, o ato infracional e as medidas socioeducativas",
+        "law": "Lei 8.069/1990 (ECA)",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/l8069.htm"
+      },
+      {
+        "ref": "CTB, arts. 24, 165 e 306",
+        "note": "competências dos órgãos municipais de trânsito e embriaguez ao volante (infração no art. 165, crime no art. 306)",
+        "law": "Lei 9.503/1997 (CTB)",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/l9503compilado.htm"
+      }
+    ]
+  }
+}

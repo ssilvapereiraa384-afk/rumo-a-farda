@@ -9,8 +9,32 @@
 <body>
 <header class="top">
   <div class="brand">Rumo à <span>Farda</span> — Admin</div>
-  <nav><a href="/app">Minha tabela</a> <a href="#" id="logout-link">Sair</a></nav>
+  <nav>
+    <a href="/app">Minha tabela</a> <a href="#" id="logout-link">Sair</a>
+    <div class="menu-wrap">
+      <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menu da prova: matérias de peso e artigos importantes" aria-expanded="false">☰</button>
+      <div class="menu-drop" id="menu-drop" style="display:none;">
+        <button type="button" data-menu-panel="pesos">
+          <span class="menu-item-title">Matérias que mais caem na prova</span>
+          <span class="menu-item-sub">Os pesos de cada matéria no Edital 01/2023</span>
+        </button>
+        <button type="button" data-menu-panel="artigos">
+          <span class="menu-item-title">Artigos mais importantes para estudar</span>
+          <span class="menu-item-sub">Os artigos que mais caem, com link pro texto oficial no Planalto</span>
+        </button>
+      </div>
+    </div>
+  </nav>
 </header>
+<div class="menu-modal" id="menu-modal" style="display:none;" role="dialog" aria-modal="true">
+  <div class="menu-modal-card">
+    <div class="menu-modal-head">
+      <h2 id="menu-modal-title">Matérias que mais caem na prova</h2>
+      <button type="button" id="menu-modal-close" aria-label="Fechar">Fechar ✕</button>
+    </div>
+    <div id="menu-modal-body"></div>
+  </div>
+</div>
 <main class="container">
   <div class="error" id="error"></div>
   <section class="card">
@@ -24,10 +48,10 @@
     </div>
     <table>
       <thead>
-        <tr><th>Nome</th><th>Email</th><th>Admin</th><th>Acesso até</th><th>Status</th><th>Questões</th><th>Acerto %</th><th>Sequência</th><th>Último estudo</th><th>Tópicos</th><th>Ação</th></tr>
+        <tr><th>Nome</th><th>Email</th><th>Admin</th><th>Acesso até</th><th>Status</th><th>Questões</th><th>Acerto %</th><th>Sequência</th><th>Último estudo</th><th>Tópicos</th><th>Idade</th><th>Interesses</th><th>Ação</th></tr>
       </thead>
       <tbody id="users-body">
-        <tr><td colspan="11" class="muted">Carregando…</td></tr>
+        <tr><td colspan="13" class="muted">Carregando…</td></tr>
       </tbody>
     </table>
   </section>
@@ -68,6 +92,8 @@ document.getElementById('logout-link').addEventListener('click', async (e) => {
       <td>${streak}</td>
       <td>${lastStudy}</td>
       <td>${u.topicsDone || 0}/${u.topicsTotal || 51}</td>
+      <td>${u.age === null || u.age === undefined ? '—' : escapeHtml(String(u.age))}</td>
+      <td>${u.interests && u.interests.length ? escapeHtml(u.interests.join(', ')) : '—'}</td>
       <td><button class="btn small" data-grant="${u.id}">Liberar 1 ano</button> <button class="btn small secondary" data-reset="${u.id}" data-email="${escapeHtml(u.email)}">Redefinir senha</button></td>
     </tr>`;
   }).join('');
@@ -134,5 +160,6 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 </script>
+<script src="/menu.js"></script>
 </body>
 </html>

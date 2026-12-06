@@ -18,7 +18,7 @@ const session = require('express-session');
 const bcrypt = require('bcryptjs');
 const crypto = require('node:crypto');
 const path = require('node:path');
-const { db, TOPICS, WEEK_PLAN, WEEKLY_QUESTION_GOAL, nextTopicFor, topicLinksFor, advanceTopic, ready } = require('./db');
+const { db, TOPICS, WEEK_PLAN, nextTopicFor, topicLinksFor, advanceTopic, ready, parseRoutine } = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -97,6 +97,7 @@ function publicUser(row) {
     accessExpiresAt: row.access_expires_at,
     accessActive: new Date(row.access_expires_at).getTime() > Date.now(),
     createdAt: row.created_at,
+    routine: parseRoutine(row),
   };
 }
 
@@ -201,11 +202,58 @@ app.get('/api/me', requireAuth, (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
+// "Minha rotina" — o aluno salva os próprios dias, horário, idade e
+// matérias de interesse. Só o próprio usuário (logado); sem rotina salva
+// o app usa os padrões (seg–sáb, 21h30, meta 120).
+// ---------------------------------------------------------------------------
+app.post('/api/routine', requireAuth, async (req, res) => {
+  const body = req.body || {};
+  const studyDays = body.studyDays;
+  const studyStartTime = body.studyStartTime;
+  const age = body.age === undefined ? null : body.age;
+  const interests = body.interests === undefined ? [] : body.interests;
+
+  if (!Array.isArray(studyDays) || studyDays.length < 1 || studyDays.length > 7) {
+    return res.status(400).json({ error: 'Escolha de 1 a 7 dias de estudo na semana.' });
+  }
+  if (!studyDays.every((d) => Number.isInteger(d) && d >= 0 && d <= 6)) {
+    return res.status(400).json({ error: 'Os dias de estudo precisam ser números de 0 (domingo) a 6 (sábado).' });
+  }
+  if (new Set(studyDays).size !== studyDays.length) {
+    return res.status(400).json({ error: 'Os dias de estudo não podem se repetir.' });
+  }
+  if (typeof studyStartTime !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(studyStartTime)) {
+    return res.status(400).json({ error: 'Informe o horário de início no formato HH:MM, por exemplo 21:30.' });
+  }
+  if (age !== null && (!Number.isInteger(age) || age < 0 || age > 120)) {
+    return res.status(400).json({ error: 'Informe uma idade válida, de 0 a 120 anos.' });
+  }
+  const validSubjects = Object.keys(TOPICS);
+  if (!Array.isArray(interests) || !interests.every((s) => typeof s === 'string' && validSubjects.includes(s))) {
+    return res.status(400).json({ error: 'Escolha as matérias de interesse na lista de matérias do plano.' });
+  }
+
+  await db.run(
+    'UPDATE users SET study_days = $1, study_start_time = $2, age = $3, interests = $4 WHERE id = $5',
+    [JSON.stringify(studyDays), studyStartTime, age, JSON.stringify(interests), req.user.id]
+  );
+  const routine = parseRoutine({
+    study_days: JSON.stringify(studyDays),
+    study_start_time: studyStartTime,
+    age,
+    interests: JSON.stringify(interests),
+  });
+  res.json({ ok: true, routine });
+});
+
+// ---------------------------------------------------------------------------
 // Rastreador: direcionamento do dia, registro diário, resumo semanal
 // ---------------------------------------------------------------------------
 app.get('/api/today', requireAuth, requireActiveAccess, async (req, res) => {
   const { date, weekday } = spParts();
-  const subjects = WEEK_PLAN[weekday] || [];
+  const routine = parseRoutine(req.user);
+  const isStudyDay = routine.studyDays.includes(weekday);
+  const subjects = isStudyDay ? (WEEK_PLAN[weekday] || []) : [];
   const direction = [];
   for (const subject of subjects) {
     const next = await nextTopicFor(req.user.id, subject);
@@ -236,6 +284,8 @@ app.get('/api/today', requireAuth, requireActiveAccess, async (req, res) => {
     weekday,
     isSunday: weekday === 0,
     isSaturday: weekday === 6,
+    restDay: !isStudyDay,
+    routine,
     direction,
     log: log
       ? {
@@ -255,7 +305,7 @@ app.get('/api/today', requireAuth, requireActiveAccess, async (req, res) => {
       correct: week.correct,
       errors: weekErrors,
       pct: weekPct,
-      goal: WEEKLY_QUESTION_GOAL,
+      goal: 20 * routine.studyDays.length,
     },
   });
 });
@@ -529,7 +579,8 @@ app.post('/api/pay/pix', requireAuth, (req, res) => {
 //    roteiro), então esse número pode subestimar quem já deu a volta.
 app.get('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
   const rows = await db.all(
-    `SELECT id, name, email, is_admin, access_expires_at, created_at
+    `SELECT id, name, email, is_admin, access_expires_at, created_at,
+            study_days, study_start_time, age, interests
      FROM users ORDER BY created_at ASC`
   );
   const totals = await db.all(
@@ -558,6 +609,7 @@ app.get('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
       const done = t ? Number(t.done) : 0;
       const correct = t ? Number(t.correct) : 0;
       const dates = datesById.get(r.id) || [];
+      const routine = parseRoutine(r);
       return {
         id: r.id,
         name: r.name,
@@ -566,6 +618,8 @@ app.get('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
         accessExpiresAt: r.access_expires_at,
         accessActive: new Date(r.access_expires_at).getTime() > Date.now(),
         createdAt: r.created_at,
+        age: routine.age,
+        interests: routine.interests,
         questionsDone: done,
         questionsCorrect: correct,
         accuracyPct: done > 0 ? Math.round((correct / done) * 100) : null,
