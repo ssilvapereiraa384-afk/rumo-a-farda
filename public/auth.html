@@ -32,6 +32,14 @@
     <p style="margin-top:16px;">
       <a href="#" id="toggle-link">Ainda não tenho conta — quero me cadastrar</a>
     </p>
+    <p style="margin-top:8px;">
+      <a href="#" id="forgot-link">Esqueci minha senha</a>
+    </p>
+    <div id="forgot-box" style="display:none;margin-top:12px;padding:14px;background:#fff8e1;border:1px solid var(--accent);border-radius:8px;">
+      <p style="margin:0 0 8px;"><strong>Esqueceu a senha? Sem problema.</strong></p>
+      <p style="margin:0 0 8px;">Mande o email da sua conta no WhatsApp do suporte. O administrador redefine a sua senha e devolve a senha nova para você entrar.</p>
+      <p style="margin:0;"><a class="btn" href="https://wa.me/5585992781335?text=Ol%C3%A1!%20Esqueci%20minha%20senha%2C%20meu%20email%20da%20conta%20%C3%A9%20" target="_blank" rel="noopener">Chamar no WhatsApp</a></p>
+    </div>
     <p class="muted" style="font-size:0.85rem;">Depois de criar a conta, pague R$ 99,90 via Pix na página de pagamento e envie o comprovante com o email da sua conta. Seu acesso de 1 ano é liberado após a confirmação do pagamento.</p>
   </div>
 </main>
@@ -65,6 +73,12 @@ if (location.hash === '#cadastro') setMode('signup');
 toggleLink.addEventListener('click', (e) => {
   e.preventDefault();
   setMode(mode === 'login' ? 'signup' : 'login');
+});
+
+document.getElementById('forgot-link').addEventListener('click', (e) => {
+  e.preventDefault();
+  const box = document.getElementById('forgot-box');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
 });
 
 document.getElementById('auth-form').addEventListener('submit', async (e) => {
