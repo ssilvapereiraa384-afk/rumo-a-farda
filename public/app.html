@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha tabela — Rumo à Farda</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Rumo à <span>Farda</span></div>
+  <nav>
+    <a href="/admin" id="admin-link" style="display:none;">Admin</a>
+    <a href="#" id="logout-link">Sair</a>
+  </nav>
+</header>
+<main class="container">
+  <div class="error" id="error"></div>
+  <div class="success" id="success"></div>
+
+  <section class="card" id="user-card">
+    <h2 id="greeting">Olá!</h2>
+    <p class="muted" id="access-info"></p>
+    <p><span class="badge gold" id="expiry-badge"></span></p>
+  </section>
+
+  <section class="card" id="expired-card" style="display:none;">
+    <h2>Acesso não liberado</h2>
+    <p>Para estudar na plataforma, pague R$ 99,90 via Pix. O acesso vale 1 ano. Se você já pagou, envie o comprovante com o email da sua conta e aguarde a liberação.</p>
+    <a class="btn" href="/pay">Pagar via Pix — R$ 99,90 / 1 ano</a>
+  </section>
+
+  <div id="tracker" style="display:none;">
+    <section class="card">
+      <h2>Direcionamento de hoje <span class="muted" id="today-date" style="font-size:0.9rem;"></span></h2>
+      <div id="direction"></div>
+      <p class="muted" id="sunday-note" style="display:none;">Hoje é domingo — descanso com a família. Nos vemos segunda às 21h30.</p>
+      <p class="muted" id="saturday-note" style="display:none;">Sábado: Legislação Específica + <strong>Revisão Geral</strong> — revise seu caderno de erros da semana.</p>
+    </section>
+
+    <section class="card">
+      <h2>Registro de hoje</h2>
+      <form id="log-form">
+        <label for="topic">Tópico estudado</label>
+        <input type="text" id="topic" placeholder="Ex.: Interpretação de texto">
+        <div class="form-row">
+          <div>
+            <label for="done">Questões feitas</label>
+            <input type="number" id="done" min="0" value="0">
+          </div>
+          <div>
+            <label for="correct">Questões certas</label>
+            <input type="number" id="correct" min="0" value="0">
+          </div>
+        </div>
+        <p>Erros: <strong id="live-errors">0</strong> &nbsp;•&nbsp; Acerto: <strong id="live-pct">—</strong></p>
+        <label for="errors-note">Caderno de erros — o que eu errei e por quê</label>
+        <textarea id="errors-note" placeholder="Ex.: confundi o efetivo de 0,4% com 0,3%..."></textarea>
+        <div class="btn-row">
+          <button class="btn" type="submit">Salvar registro de hoje</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Resumo da semana</h2>
+      <p class="muted" id="week-range"></p>
+      <p>Questões: <span class="stat" id="week-done">0</span> / 120 <span class="muted">(meta da semana)</span></p>
+      <div class="progress"><div id="week-bar" style="width:0%"></div></div>
+      <p>Acertos: <strong id="week-correct">0</strong> &nbsp;•&nbsp; Erros: <strong id="week-errors">0</strong> &nbsp;•&nbsp; Acerto: <strong id="week-pct">—</strong></p>
+    </section>
+
+    <section class="card">
+      <h2>Histórico</h2>
+      <div id="history"><p class="muted">Nenhum registro ainda.</p></div>
+    </section>
+  </div>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

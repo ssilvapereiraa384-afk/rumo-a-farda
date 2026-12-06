@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Rumo à Farda</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Rumo à <span>Farda</span> — Admin</div>
+  <nav><a href="/app">Minha tabela</a> <a href="#" id="logout-link">Sair</a></nav>
+</header>
+<main class="container">
+  <div class="error" id="error"></div>
+  <section class="card">
+    <h2>Usuários da plataforma</h2>
+    <p class="muted">Lista de contas, validade do acesso e quem é administrador.</p>
+    <table>
+      <thead>
+        <tr><th>Nome</th><th>Email</th><th>Admin</th><th>Acesso até</th><th>Status</th><th>Ação</th></tr>
+      </thead>
+      <tbody id="users-body">
+        <tr><td colspan="6" class="muted">Carregando…</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+<script>
+const errorBox = document.getElementById('error');
+document.getElementById('logout-link').addEventListener('click', async (e) => {
+  e.preventDefault();
+  await fetch('/api/auth/logout', { method: 'POST' });
+  location.href = '/';
+});
+(async function loadUsers() {
+  const res = await fetch('/api/admin/users');
+  if (res.status === 401) { location.href = '/auth'; return; }
+  const data = await res.json();
+  if (!res.ok) {
+    errorBox.textContent = data.error || 'Não foi possível carregar os usuários.';
+    errorBox.style.display = 'block';
+    return;
+  }
+  const body = document.getElementById('users-body');
+  body.innerHTML = data.users.map((u) => {
+    const exp = new Date(u.accessExpiresAt).toLocaleDateString('pt-BR');
+    const created = new Date(u.createdAt).toLocaleDateString('pt-BR');
+    return `<tr>
+      <td>${escapeHtml(u.name)}</td>
+      <td>${escapeHtml(u.email)}</td>
+      <td>${u.isAdmin ? 'Sim' : 'Não'}</td>
+      <td>${exp} <span class="muted">(desde ${created})</span></td>
+      <td>${u.accessActive ? '<span class="badge">Ativo</span>' : '<span class="badge red">Expirado</span>'}</td>
+      <td><button class="btn small" data-grant="${u.id}">Liberar 1 ano</button></td>
+    </tr>`;
+  }).join('');
+  body.querySelectorAll('[data-grant]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      btn.textContent = 'Liberando…';
+      const r = await fetch(`/api/admin/users/${btn.dataset.grant}/grant`, { method: 'POST' });
+      const d = await r.json();
+      if (!r.ok) {
+        errorBox.textContent = d.error || 'Não foi possível liberar o acesso.';
+        errorBox.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Liberar 1 ano';
+        return;
+      }
+      loadUsers();
+    });
+  });
+})();
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+</script>
+</body>
+</html>

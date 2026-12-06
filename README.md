@@ -1,0 +1,97 @@
+# Rumo à Farda
+
+Plataforma de acompanhamento de estudos para o concurso da **Guarda Municipal de Fortaleza (GMF)**.
+
+- **Acesso:** R$ 99,90 por 1 ano, por aluno, com login (email + senha).
+- **Conteúdo:** plano GMF de segunda a sábado, 21h30–23h30 (domingo é descanso), com 51 tópicos organizados por matéria, direcionamento do dia, registro diário de questões, caderno de erros e meta semanal de 120 questões.
+- **Admin:** o primeiro usuário cadastrado é o administrador (dono) e vê a lista de usuários e a validade do acesso de cada um em `/admin`. Também é possível definir o admin por email com a variável `ADMIN_EMAIL`.
+
+## Stack
+
+Node.js 22+ + Express + SQLite (módulo nativo `node:sqlite`, sem dependências nativas) + `bcryptjs` (hash de senha) + `express-session` (sessão por cookie httpOnly).
+
+## Rodar localmente
+
+```bash
+cd rumo-a-farda
+npm install
+npm start
+# abra http://localhost:3000
+```
+
+1. Abra a página inicial e clique em **Criar minha conta**.
+2. **O primeiro cadastro vira o administrador** — o Felipe deve ser o primeiro a criar conta (ou defina `ADMIN_EMAIL` com o email dele antes de subir o servidor).
+3. Faça login e use a tabela em `/app`. O acesso vale 1 ano a partir da criação da conta.
+
+Variáveis de ambiente úteis:
+
+| Variável | Padrão | Descrição |
+| --- | --- | --- |
+| `PORT` | `3000` | Porta do servidor |
+| `SESSION_SECRET` | segredo de dev | Segredo da sessão — **defina um valor forte em produção** |
+| `ADMIN_EMAIL` | — | Email que nasce como admin |
+| `DB_PATH` | `./rumo-a-farda.db` | Caminho do arquivo SQLite |
+
+## Estrutura
+
+```
+rumo-a-farda/
+├── server.js          # Express: auth, API do rastreador, admin, placeholder Pix
+├── db.js              # SQLite: schema + seed dos 51 tópicos do plano GMF
+├── public/
+│   ├── index.html     # Landing page (preço R$ 99,90 / 1 ano)
+│   ├── auth.html      # Login e cadastro
+│   ├── app.html       # Tabela de acompanhamento (por usuário)
+│   ├── app.js         # Lógica da tabela
+│   ├── admin.html     # Lista de usuários (só admin)
+│   └── styles.css
+├── package.json
+└── rumo-a-farda.db    # criado automaticamente na primeira execução
+```
+
+## Pagamento via Pix (manual — ativo)
+
+A página pública **`/pay`** mostra a chave Pix do Felipe (aleatória), o QR Code
+(`public/images/pix-qrcode.png`) e o código copia e cola (BR Code, R$ 99,90,
+destinatário Felipe, Fortaleza). O aluno paga no app do banco, envia o
+comprovante com o email da conta e o admin libera 1 ano de acesso no botão
+**"Liberar 1 ano"** da página `/admin` (`POST /api/admin/users/:id/grant`).
+
+- Contas novas nascem com o acesso **expirado** — só entram após pagar ou
+  após o admin liberar. O primeiro cadastro (admin/dono) nasce com 10 anos.
+- Para trocar a chave Pix, gere um novo QR Code e um novo código copia e
+  cola com o script `node /tmp/pix-tools/gen-pix.mjs` (edite `PIX_KEY` nele)
+  e atualize a chave e o código em `public/pay.html`.
+
+## Pagamento automático (a fazer — Mercado Pago)
+
+A rota `POST /api/pay/pix` hoje apenas aponta para `/pay`. Para automatizar:
+
+1. Criar uma conta no **Mercado Pago** e gerar um access token.
+2. Guardar o token em variável de ambiente (`MERCADO_PAGO_ACCESS_TOKEN`) — **nunca** colocar chaves no código.
+3. Criar o pagamento Pix de R$ 99,90 e, na confirmação (webhook), estender `access_expires_at` do usuário em 1 ano.
+
+## Colocar no ar (deploy)
+
+### Opção rápida — Render (recomendado para a v1)
+
+1. Suba este diretório para um repositório Git (GitHub).
+2. No [Render](https://render.com), crie um **Web Service** a partir do repositório:
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+   - **Environment:** `Node`
+3. Em **Environment Variables**, defina:
+   - `SESSION_SECRET` — uma string longa e aleatória
+   - `ADMIN_EMAIL` — o email do Felipe
+4. **Atenção ao banco:** o SQLite é um arquivo local. No plano gratuito do Render o disco é efêmero — a cada deploy/reinício os dados somem. Para produção, use um **Persistent Disk** (plano pago) ou migre o banco para Postgres (o código de acesso precisaria ser adaptado).
+
+### Alternativa — Railway
+
+Mesmo fluxo: novo projeto a partir do repositório, `npm install` / `npm start`, variáveis de ambiente acima e volume persistente para o arquivo `rumo-a-farda.db`.
+
+## Segurança (v1)
+
+- Senhas com hash bcrypt (nunca em texto claro).
+- Sessão por cookie `httpOnly` + `sameSite=lax`.
+- Rotas da API exigem login; o rastreador exige acesso dentro da validade de 1 ano; `/api/admin/users` exige `is_admin`.
+- Antes de colocar em produção: definir `SESSION_SECRET`, servir por HTTPS e trocar o `MemoryStore` do `express-session` por um store persistente (ex.: `connect-sqlite3`) para não perder sessões a cada reinício.
