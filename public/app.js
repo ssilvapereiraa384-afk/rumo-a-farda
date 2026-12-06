@@ -26,6 +26,7 @@ function escapeHtml(s) {
 let weekStart = null;
 let weekEnd = null;
 let todayStr = null;
+let todayLog = null; // registro do dia (para o aviso do simulado)
 let lastHistory = [];
 
 document.getElementById('logout-link').addEventListener('click', async (e) => {
@@ -88,6 +89,8 @@ async function loadToday() {
   const data = await res.json();
   document.getElementById('tracker').style.display = 'block';
   todayStr = data.date;
+  todayLog = data.log || null;
+  if (data.isSaturday) initSimulado(data.date);
 
   const [y, m, d] = data.date.split('-').map(Number);
   const dateStr = new Date(y, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
@@ -173,7 +176,7 @@ async function loadHistory() {
         const [y, m, d] = h.date.split('-').map(Number);
         return `<tr>
           <td>${new Date(y, m - 1, d).toLocaleDateString('pt-BR')}</td>
-          <td>${escapeHtml(h.topic || '—')}</td>
+          <td>${h.kind === 'simulado' ? '<span class="badge gold">Simulado</span> ' : ''}${escapeHtml(h.topic || '—')}</td>
           <td>${h.done}</td><td>${h.correct}</td><td>${h.errors}</td><td>${h.done > 0 ? h.pct + '%' : '—'}</td>
         </tr>`;
       }).join('')}</tbody></table>`;
@@ -384,6 +387,154 @@ document.getElementById('start-mission').addEventListener('click', () => {
   if (t && t.remaining > 0 && !t.running) toggleTimer('teoria');
   document.getElementById('steps-card').scrollIntoView({ behavior: 'smooth' });
 });
+
+// ---------------------------------------------------------------------------
+// Simulado de sábado — treino cronometrado, salvo por data no celular
+// (mesmo padrão dos cronômetros das etapas: chave rf-simulado-<data>).
+// ---------------------------------------------------------------------------
+const SIMULADO_DEFAULT = { questions: 20, minutesPer: 3 };
+let simuladoDate = null;
+let simuladoState = null;
+
+function simuladoKey(dateStr) { return `rf-simulado-${dateStr}`; }
+function saveSimulado() {
+  try { localStorage.setItem(simuladoKey(simuladoDate), JSON.stringify(simuladoState)); } catch (e) { /* sem armazenamento */ }
+}
+function simuladoTotalSeconds() {
+  return simuladoState.questions * simuladoState.minutesPer * 60;
+}
+function resetSimuladoTimer() {
+  const now = Date.now();
+  simuladoState.remaining = simuladoTotalSeconds();
+  simuladoState.running = false;
+  simuladoState.updatedAt = now;
+  saveSimulado();
+  renderSimulado();
+}
+
+function renderSimulado() {
+  const card = document.getElementById('simulado-card');
+  if (!card || !simuladoState) return;
+  document.querySelectorAll('#simulado-qty-row [data-qty]').forEach((btn) => {
+    btn.classList.toggle('qty-selected', Number(btn.dataset.qty) === simuladoState.questions);
+  });
+  document.getElementById('simulado-min').value = simuladoState.minutesPer;
+  document.getElementById('simulado-total').textContent = `${simuladoState.questions * simuladoState.minutesPer} min`;
+  document.getElementById('simulado-display').textContent = fmtClock(simuladoState.remaining);
+  document.getElementById('simulado-toggle').textContent =
+    simuladoState.remaining === 0 ? 'Recomeçar' : (simuladoState.running ? 'Pausar' : 'Iniciar');
+  document.getElementById('simulado-timer').classList.toggle('done', simuladoState.remaining === 0);
+  // Aviso: salvar o simulado substitui um registro de estudo do dia.
+  document.getElementById('simulado-warn').style.display =
+    (todayLog && todayLog.kind !== 'simulado') ? 'block' : 'none';
+}
+
+function toggleSimuladoTimer() {
+  if (!simuladoState) return;
+  const now = Date.now();
+  if (simuladoState.remaining === 0) {
+    simuladoState.remaining = simuladoTotalSeconds();
+    simuladoState.running = true;
+    simuladoState.updatedAt = now;
+  } else if (simuladoState.running) {
+    simuladoState.remaining = Math.max(0, simuladoState.remaining - Math.floor((now - simuladoState.updatedAt) / 1000));
+    simuladoState.running = false;
+    simuladoState.updatedAt = now;
+  } else {
+    simuladoState.running = true;
+    simuladoState.updatedAt = now;
+  }
+  saveSimulado();
+  renderSimulado();
+}
+
+function initSimulado(dateStr) {
+  document.getElementById('simulado-card').style.display = 'block';
+  simuladoDate = dateStr;
+  try { simuladoState = JSON.parse(localStorage.getItem(simuladoKey(dateStr)) || 'null'); } catch (e) { simuladoState = null; }
+  const now = Date.now();
+  if (!simuladoState || typeof simuladoState.remaining !== 'number') {
+    simuladoState = { ...SIMULADO_DEFAULT, remaining: SIMULADO_DEFAULT.questions * SIMULADO_DEFAULT.minutesPer * 60, running: false, updatedAt: now };
+  }
+  if (simuladoState.running) {
+    simuladoState.remaining = Math.max(0, simuladoState.remaining - Math.floor((now - simuladoState.updatedAt) / 1000));
+    simuladoState.updatedAt = now;
+    if (simuladoState.remaining === 0) simuladoState.running = false;
+  }
+  saveSimulado();
+  renderSimulado();
+  bindSimuladoOnce();
+}
+
+function bindSimuladoOnce() {
+  const card = document.getElementById('simulado-card');
+  if (card.dataset.bound) return;
+  card.dataset.bound = '1';
+
+  document.querySelectorAll('#simulado-qty-row [data-qty]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      simuladoState.questions = Number(btn.dataset.qty);
+      resetSimuladoTimer();
+    });
+  });
+  document.getElementById('simulado-min').addEventListener('change', (e) => {
+    const v = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 3));
+    simuladoState.minutesPer = v;
+    resetSimuladoTimer();
+  });
+  document.getElementById('simulado-toggle').addEventListener('click', toggleSimuladoTimer);
+  document.getElementById('simulado-save').addEventListener('click', saveSimuladoLog);
+}
+
+setInterval(() => {
+  if (!simuladoDate || !simuladoState || !simuladoState.running) return;
+  const now = Date.now();
+  simuladoState.remaining = Math.max(0, simuladoState.remaining - Math.floor((now - simuladoState.updatedAt) / 1000));
+  simuladoState.updatedAt = now;
+  if (simuladoState.remaining === 0) {
+    simuladoState.running = false;
+    saveSimulado();
+    renderSimulado();
+    showSuccess('Tempo do simulado acabou! Anote quantas fez e quantas acertou e salve abaixo.');
+    return;
+  }
+  saveSimulado();
+  renderSimulado();
+}, 1000);
+
+async function saveSimuladoLog() {
+  const done = Math.max(0, parseInt(document.getElementById('simulado-done').value, 10) || 0);
+  const correct = Math.max(0, Math.min(done, parseInt(document.getElementById('simulado-correct').value, 10) || 0));
+  if (done === 0) { showError('Informe quantas questões você fez no simulado.'); return; }
+  if (done > simuladoState.questions) {
+    showError(`Você escolheu ${simuladoState.questions} questões — o número de feitas não pode ser maior que isso.`);
+    return;
+  }
+  // Um registro por dia: se já existe um registro de estudo hoje, avisar e
+  // pedir confirmação antes de substituir.
+  if (todayLog && todayLog.kind !== 'simulado') {
+    const ok = confirm(`Já existe um registro de estudo hoje (${todayLog.topic || 'sem tópico'}). Salvar o simulado vai substituir o registro do dia. Continuar?`);
+    if (!ok) return;
+  }
+  hideMessages();
+  const res = await fetch('/api/log', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      topic: 'Simulado de sábado',
+      questionsDone: done,
+      questionsCorrect: correct,
+      errorsNote: '',
+      kind: 'simulado',
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) { showError(data.error || 'Não foi possível salvar o simulado.'); return; }
+  showSuccess(`Simulado salvo! ${done} feitas, ${correct} certas (${data.pct}%).`);
+  loadToday();
+  loadHistory();
+  loadErrors();
+}
 
 // Sequência de dias + calendário do mês — tudo no cliente, a partir do histórico.
 function parseYMD(s) {

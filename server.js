@@ -220,6 +220,7 @@ app.get('/api/today', requireAuth, requireActiveAccess, async (req, res) => {
     log: log
       ? {
           topic: log.topic,
+          kind: log.kind || 'estudo',
           questionsDone: log.questions_done,
           questionsCorrect: log.questions_correct,
           errors: log.questions_done - log.questions_correct,
@@ -257,18 +258,20 @@ app.post('/api/log', requireAuth, requireActiveAccess, async (req, res) => {
   const questionsCorrect = Math.max(0, Math.min(questionsDone, parseInt(req.body.questionsCorrect, 10) || 0));
   const topic = String(req.body.topic || '').slice(0, 200);
   const errorsNote = String(req.body.errorsNote || '').slice(0, 2000);
+  const kind = req.body.kind === 'simulado' ? 'simulado' : 'estudo';
   const nowIso = new Date().toISOString();
 
   await db.run(
-    `INSERT INTO study_logs (user_id, date, topic, questions_done, questions_correct, errors_note, updated_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)
+    `INSERT INTO study_logs (user_id, date, topic, questions_done, questions_correct, errors_note, kind, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
      ON CONFLICT(user_id, date) DO UPDATE SET
        topic = EXCLUDED.topic,
        questions_done = EXCLUDED.questions_done,
        questions_correct = EXCLUDED.questions_correct,
        errors_note = EXCLUDED.errors_note,
+       kind = EXCLUDED.kind,
        updated_at = EXCLUDED.updated_at`,
-    [req.user.id, date, topic, questionsDone, questionsCorrect, errorsNote, nowIso]
+    [req.user.id, date, topic, questionsDone, questionsCorrect, errorsNote, kind, nowIso]
   );
 
   // Caderno de erros: cada linha da nota vira um item de revisão (sem duplicar
@@ -319,7 +322,7 @@ app.get('/api/subjects', requireAuth, requireActiveAccess, async (req, res) => {
 // Histórico de registros (últimos 30 dias com registro).
 app.get('/api/history', requireAuth, requireActiveAccess, async (req, res) => {
   const rows = await db.all(
-    `SELECT date, topic, questions_done, questions_correct, errors_note
+    `SELECT date, topic, kind, questions_done, questions_correct, errors_note
      FROM study_logs WHERE user_id = $1 ORDER BY date DESC LIMIT 30`,
     [req.user.id]
   );
@@ -327,6 +330,7 @@ app.get('/api/history', requireAuth, requireActiveAccess, async (req, res) => {
     history: rows.map((r) => ({
       date: r.date,
       topic: r.topic,
+      kind: r.kind || 'estudo',
       done: r.questions_done,
       correct: r.questions_correct,
       errors: r.questions_done - r.questions_correct,
