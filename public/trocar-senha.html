@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trocar senha — Rumo à Farda</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Rumo à <span>Farda</span></div>
+  <nav><a href="/app">Minha tabela</a></nav>
+</header>
+<main class="container">
+  <div class="card" style="max-width:480px;margin:0 auto;">
+    <h2>Trocar senha</h2>
+    <p class="muted">Digite a senha que você decorou no campo "Senha atual". Se o celular preencher sozinho com uma senha errada, apague e digite de novo.</p>
+    <div class="error" id="error"></div>
+    <div class="success" id="ok" style="display:none;">Senha trocada. Agora é essa senha nova que vale.</div>
+    <form id="password-form">
+      <label for="current-password">Senha atual</label>
+      <input type="password" id="current-password" autocomplete="current-password" required>
+      <label for="new-password">Senha nova</label>
+      <input type="password" id="new-password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" required>
+      <div class="btn-row">
+        <button class="btn" type="submit" style="flex:1;">Trocar senha</button>
+      </div>
+    </form>
+    <p style="margin-top:16px;"><a href="/app">Voltar para a tabela</a></p>
+  </div>
+</main>
+<script>
+document.getElementById('password-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('error');
+  const ok = document.getElementById('ok');
+  err.style.display = 'none';
+  ok.style.display = 'none';
+  const res = await fetch('/api/auth/change-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      currentPassword: document.getElementById('current-password').value,
+      newPassword: document.getElementById('new-password').value,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    err.textContent = data.error || 'Não consegui trocar a senha.';
+    err.style.display = 'block';
+    return;
+  }
+  ok.style.display = 'block';
+  e.target.reset();
+});
+</script>
+</body>
+</html>
