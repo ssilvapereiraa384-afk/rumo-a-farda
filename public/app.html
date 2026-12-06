@@ -40,6 +40,19 @@
   <div class="error" id="error"></div>
   <div class="success" id="success"></div>
 
+  <section class="welcome" id="welcome-card" style="display:none;">
+    <p class="welcome-eyebrow">Acompanhamento diário · Rumo à Farda</p>
+    <h1 id="greeting">Olá!</h1>
+    <p class="welcome-phrase" id="welcome-phrase"></p>
+    <p class="welcome-seal"><span class="badge gold" id="expiry-badge"></span></p>
+    <p class="muted welcome-help"><a href="https://wa.me/5585992781335?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20Rumo%20%C3%A0%20Farda." target="_blank" rel="noopener">Dúvidas? Chama no WhatsApp</a></p>
+  </section>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="Partes da plataforma" style="display:none;">
+    <button type="button" role="tab" aria-selected="true" data-tab="tabela" class="tab active">Tabela</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="questoes" class="tab">Questões</button>
+  </div>
+
   <section class="card" id="routine-form-card" style="display:none;">
     <h2 id="routine-form-title">Minha rotina</h2>
     <p class="muted">Monte sua rotina de estudo — a plataforma se adapta a você: só mostra missão nos seus dias e no seu horário.</p>
@@ -74,8 +87,15 @@
   </section>
 
   <div id="tracker" style="display:none;">
-    <section class="card direction-card" id="mission-card">
-      <p class="direction-label">Missão de hoje — estudar isto <span id="today-date"></span></p>
+    <section class="card direction-card" id="mission-card" data-tab-section="tabela">
+      <div class="mission-head">
+        <div class="mission-head-main">
+          <p class="mission-seal">Missão de hoje</p>
+          <p class="mission-weekday" id="mission-weekday">Hoje</p>
+          <p class="mission-line" id="mission-line"></p>
+        </div>
+        <p class="mission-date" id="today-date"></p>
+      </div>
       <div id="direction"></div>
       <p id="sunday-note" style="display:none;">Hoje é domingo — descanso com a família. Nos vemos segunda às 21h30.</p>
       <div id="saturday-note" style="display:none;">
@@ -121,32 +141,48 @@
       </div>
     </section>
 
-    <section class="card" id="steps-card">
-      <h2>Etapas da noite</h2>
-      <div class="step-row">
-        <label class="step"><input type="checkbox" data-step="teoria"> <span><strong>Teoria</strong> <span class="muted" id="step-time-teoria">21h30 – 22h10</span></span></label>
-        <div class="timer" data-timer="teoria">
-          <span class="timer-display">40:00</span>
-          <button type="button" class="btn small timer-btn">Iniciar</button>
+    <section class="card" id="steps-card" data-tab-section="tabela">
+      <h2>Etapas da noite — com cronômetro</h2>
+      <div class="step-block">
+        <label class="step"><input type="checkbox" data-step="teoria"> <span class="step-name"><strong>Teoria</strong></span> <span class="muted step-time" id="step-time-teoria">21h30 – 22h10</span></label>
+        <div class="step-timer">
+          <div class="timer" data-timer="teoria">
+            <span class="timer-display">40:00</span>
+            <span class="muted timer-mins">de 40 min</span>
+            <button type="button" class="btn small timer-btn">Iniciar</button>
+            <button type="button" class="btn small secondary timer-reset">Reiniciar</button>
+            <span class="timer-done">Tempo cumprido ✓</span>
+          </div>
         </div>
       </div>
-      <div class="step-row">
-        <label class="step"><input type="checkbox" data-step="questoes"> <span><strong>Questões (sem olhar o gabarito)</strong> <span class="muted" id="step-time-questoes">22h20 – 23h00</span></span></label>
-        <div class="timer" data-timer="questoes">
-          <span class="timer-display">40:00</span>
-          <button type="button" class="btn small timer-btn">Iniciar</button>
+      <div class="step-block">
+        <label class="step"><input type="checkbox" data-step="questoes"> <span class="step-name"><strong>Questões (sem olhar o gabarito)</strong></span> <span class="muted step-time" id="step-time-questoes">22h20 – 23h00</span></label>
+        <div class="step-timer">
+          <div class="timer" data-timer="questoes">
+            <span class="timer-display">40:00</span>
+            <span class="muted timer-mins">de 40 min</span>
+            <button type="button" class="btn small timer-btn">Iniciar</button>
+            <button type="button" class="btn small secondary timer-reset">Reiniciar</button>
+            <span class="timer-done">Tempo cumprido ✓</span>
+          </div>
         </div>
       </div>
-      <div class="step-row">
-        <label class="step"><input type="checkbox" data-step="correcao"> <span><strong>Correção e caderno de erros</strong> <span class="muted" id="step-time-correcao">até 23h30</span></span></label>
-        <div class="timer" data-timer="correcao">
-          <span class="timer-display">30:00</span>
-          <button type="button" class="btn small timer-btn">Iniciar</button>
+      <div class="step-block">
+        <label class="step"><input type="checkbox" data-step="correcao"> <span class="step-name"><strong>Correção e caderno de erros</strong></span> <span class="muted step-time" id="step-time-correcao">até 23h30</span></label>
+        <div class="step-timer">
+          <div class="timer" data-timer="correcao">
+            <span class="timer-display">30:00</span>
+            <span class="muted timer-mins">de 30 min</span>
+            <button type="button" class="btn small timer-btn">Iniciar</button>
+            <button type="button" class="btn small secondary timer-reset">Reiniciar</button>
+            <span class="timer-done">Tempo cumprido ✓</span>
+          </div>
         </div>
       </div>
+      <p class="muted" style="margin:12px 0 0; font-size:0.9rem;">Quando o tempo de uma etapa acaba, ela é marcada como feita. O cronômetro fica guardado neste aparelho, por data.</p>
     </section>
 
-    <section class="card" id="questions-card">
+    <section class="card" id="questions-card" data-tab-section="questoes">
       <h2>Questões</h2>
       <p class="muted">Treine com questões da prova. Errou? A questão vai sozinha para o caderno de erros, para revisar no sábado.</p>
       <p id="questions-stats" class="muted">Carregando seu desempenho…</p>
@@ -177,7 +213,7 @@
       </div>
     </section>
 
-    <section class="card" id="streak-card">
+    <section class="card" id="streak-card" data-tab-section="tabela">
       <h2>Desempenho</h2>
       <div class="perf-cards">
         <div class="perf-card">
@@ -204,12 +240,12 @@
       <div id="perf-weekly"><p class="muted">Carregando…</p></div>
     </section>
 
-    <section class="card" id="review-card">
+    <section class="card" id="review-card" data-tab-section="tabela">
       <h2>Revisar no sábado</h2>
       <div id="saturday-review"><p class="muted">Carregando…</p></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab-section="tabela">
       <h2>Registro de hoje</h2>
       <form id="log-form">
         <label for="topic">Tópico estudado</label>
@@ -233,12 +269,12 @@
       </form>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab-section="tabela">
       <h2>Matérias e progresso</h2>
       <div id="subjects"><p class="muted">Carregando…</p></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab-section="tabela">
       <h2>Resumo da semana</h2>
       <p class="muted" id="week-range"></p>
       <p>Questões: <span class="stat" id="week-done">0</span> / <span class="stat" id="week-goal">120</span> <span class="muted">(meta da semana)</span></p>
@@ -246,18 +282,11 @@
       <p>Acertos: <strong id="week-correct">0</strong> &nbsp;•&nbsp; Erros: <strong id="week-errors">0</strong> &nbsp;•&nbsp; Acerto: <strong id="week-pct">—</strong></p>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab-section="tabela">
       <h2>Histórico</h2>
       <div id="history"><p class="muted">Nenhum registro ainda.</p></div>
     </section>
   </div>
-
-  <section class="card" id="user-card">
-    <h2 id="greeting">Olá!</h2>
-    <p class="muted" id="access-info"></p>
-    <p><span class="badge gold" id="expiry-badge"></span></p>
-    <p class="muted"><a href="https://wa.me/5585992781335?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20Rumo%20%C3%A0%20Farda." target="_blank" rel="noopener">Dúvidas? Chama no WhatsApp</a></p>
-  </section>
 
   <section class="card" id="password-card">
     <h2>Trocar senha</h2>

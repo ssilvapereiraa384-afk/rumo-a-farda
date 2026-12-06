@@ -21,6 +21,28 @@ function hideMessages() {
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+function firstNameOf(name) {
+  return String(name || '').trim().split(/\s+/)[0] || '';
+}
+
+// Seletor de abas (Tabela | Questões) — igual ao da tabela: a aba ativa
+// fica destacada e só a parte dela aparece.
+function showTabs() {
+  document.getElementById('tabs').style.display = 'grid';
+}
+function setTab(tab) {
+  document.querySelectorAll('#tabs .tab').forEach((b) => {
+    const active = b.dataset.tab === tab;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  document.querySelectorAll('#tracker [data-tab-section]').forEach((sec) => {
+    sec.style.display = sec.dataset.tabSection === tab ? '' : 'none';
+  });
+}
+document.querySelectorAll('#tabs .tab').forEach((b) => {
+  b.addEventListener('click', () => setTab(b.dataset.tab));
+});
 
 // Segunda a domingo da semana atual (preenchido por loadToday).
 let weekStart = null;
@@ -175,6 +197,8 @@ document.getElementById('routine-form').addEventListener('submit', async (e) => 
     renderRoutineCard();
     renderStepTimes(myRoutine.studyStartTime);
     document.getElementById('tracker').style.display = 'block';
+    showTabs();
+    setTab('tabela');
     showSuccess('Rotina salva! A plataforma agora segue os seus dias e horários.');
     loadToday();
   } finally {
@@ -190,6 +214,8 @@ document.getElementById('routine-cancel').addEventListener('click', () => {
 document.getElementById('routine-later').addEventListener('click', () => {
   hideRoutineForm();
   document.getElementById('tracker').style.display = 'block';
+  showTabs();
+  setTab('tabela');
 });
 
 document.getElementById('logout-link').addEventListener('click', async (e) => {
@@ -226,15 +252,23 @@ async function loadMe() {
   const res = await fetch('/api/me');
   if (res.status === 401) { location.href = '/auth'; return null; }
   const { user } = await res.json();
-  document.getElementById('greeting').textContent = `Olá, ${user.name}!`;
+  // Abertura — igual à tabela: "Olá, [nome]", frase pessoal e selo dourado
+  // com o acesso. Nunca "vitalício": o acesso é de 1 ano (admin: 10 anos),
+  // então o selo mostra a data de validade.
+  const first = firstNameOf(user.name);
+  document.getElementById('greeting').textContent = `Olá, ${first}`;
+  document.getElementById('welcome-phrase').textContent = user.isAdmin
+    ? 'Você é o administrador da plataforma — controle total.'
+    : `Esta plataforma foi feita para você, ${first} — seu estudo, do seu jeito.`;
   const exp = new Date(user.accessExpiresAt).toLocaleDateString('pt-BR');
-  document.getElementById('access-info').textContent =
-    `Plano GMF Fortaleza — acesso de 1 ano por R$ 99,90.`;
-  document.getElementById('expiry-badge').textContent =
-    user.accessActive ? `Acesso ativo até ${exp}` : `Acesso expirado em ${exp}`;
+  const badge = document.getElementById('expiry-badge');
+  badge.textContent = user.accessActive
+    ? (user.isAdmin ? `✓ Admin · Acesso até ${exp}` : `✓ Acesso até ${exp}`)
+    : `Acesso expirado em ${exp}`;
+  document.getElementById('welcome-card').style.display = 'block';
   if (!user.accessActive) {
     document.getElementById('expired-card').style.display = 'block';
-    document.getElementById('expiry-badge').className = 'badge red';
+    badge.className = 'badge red';
   }
   if (user.isAdmin) {
     document.getElementById('admin-link').style.display = '';
@@ -248,6 +282,7 @@ async function loadMe() {
     showRoutineForm(false);
   } else {
     renderRoutineCard();
+    if (user.accessActive) { showTabs(); setTab('tabela'); }
   }
   return user;
 }
@@ -271,8 +306,20 @@ async function loadToday() {
   if (data.isSaturday && !restDay) initSimulado(data.date);
 
   const [y, m, d] = data.date.split('-').map(Number);
-  const dateStr = new Date(y, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
-  document.getElementById('today-date').textContent = `— ${dateStr}`;
+  // Cabeçalho da missão — igual à tabela: o dia em letras grandes, a linha
+  // com o horário da rotina + GMF + matérias do dia (ou o descanso, no dia
+  // de descanso) e o chip da data.
+  const weekdayName = DAY_FULL[data.weekday];
+  document.getElementById('mission-weekday').textContent =
+    weekdayName.charAt(0).toUpperCase() + weekdayName.slice(1);
+  const start = myRoutine.studyStartTime;
+  const subjectsLine = restDay
+    ? (data.weekday === 0 ? 'Descanso com a família' : 'Dia de descanso')
+    : data.direction.map((i) => i.subject).join(' + ') + (data.isSaturday ? ' + Revisão Geral' : '');
+  document.getElementById('mission-line').textContent =
+    `${fmtTimeShort(start)} às ${fmtTimeShort(addMinutes(start, 120))} · Guarda Municipal de Fortaleza · ${subjectsLine}`;
+  document.getElementById('today-date').textContent =
+    new Date(y, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
   initSteps(data.date);
   initTimers(data.date);
   renderStepTimes(myRoutine.studyStartTime);
@@ -297,7 +344,7 @@ async function loadToday() {
     document.getElementById('saturday-note').style.display = 'none';
   } else {
     note.style.display = 'none';
-    dir.innerHTML = data.direction.map((item) => `
+    dir.innerHTML = '<p class="direction-heading">1 · Estudar isto hoje — por onde começar</p>' + data.direction.map((item) => `
       <div class="topic">
         <div>
           <div class="direction-subject">${escapeHtml(item.subject)}</div>
@@ -556,6 +603,16 @@ function toggleTimer(step) {
   renderTimer(step);
 }
 
+function resetTimer(step) {
+  const t = timerState[step];
+  if (!t) return;
+  t.remaining = TIMER_MINUTES[step] * 60;
+  t.running = false;
+  t.updatedAt = Date.now();
+  saveTimers();
+  renderTimer(step);
+}
+
 setInterval(() => {
   if (!timerDate) return;
   const now = Date.now();
@@ -574,6 +631,9 @@ setInterval(() => {
 
 document.querySelectorAll('.timer-btn').forEach((btn) => {
   btn.addEventListener('click', () => toggleTimer(btn.closest('.timer').dataset.timer));
+});
+document.querySelectorAll('.timer-reset').forEach((btn) => {
+  btn.addEventListener('click', () => resetTimer(btn.closest('.timer').dataset.timer));
 });
 
 document.getElementById('start-mission').addEventListener('click', () => {
@@ -1191,6 +1251,7 @@ document.getElementById('q-next').addEventListener('click', () => {
   renderQuestion();
 });
 document.getElementById('q-errors-link').addEventListener('click', () => {
+  setTab('tabela'); // o caderno de erros fica na aba Tabela
   document.getElementById('review-card').scrollIntoView({ behavior: 'smooth' });
 });
 

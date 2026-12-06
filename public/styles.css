@@ -29,6 +29,16 @@
     --green: #3fbf7f;
     --red: #e06a5f;
   }
+  /* Texto escuro sobre fundo escuro: no modo escuro os títulos das seções,
+     os números dos cronômetros e os números de desempenho usam a cor do
+     texto claro (na tabela é sempre texto claro sobre o marinho). */
+  h2 { color: var(--text); }
+  .timer-display { color: var(--text); }
+  .perf-num { color: var(--text); }
+  .stat { color: var(--text); }
+  .q-option .q-letter { color: #9fc0ff; }
+  a { color: #9fc0ff; }
+  #menu-modal-close { color: var(--text); }
   .btn.secondary { background: transparent; color: var(--on-navy); border-color: var(--accent); }
   select, .q-option { background: var(--card); color: var(--text); }
   input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="time"], textarea { background: var(--card); color: var(--text); }
@@ -154,8 +164,30 @@ textarea { min-height: 70px; resize: vertical; }
 .topic .t { font-weight: 600; }
 .topic .s { color: var(--muted); font-size: 0.9rem; }
 
-/* Missão de hoje — igual à tabela: cartão externo marinho com o
-   direcionamento em subcartão dourado sólido (segunda a sábado). */
+/* Abertura — igual à tabela: rótulo pequeno, "Olá, [nome]", frase pessoal
+   e selo dourado com o acesso. */
+.welcome { margin-bottom: 18px; }
+.welcome-eyebrow { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
+.welcome h1 { font-size: 1.5rem; font-weight: 800; margin: 4px 0 0; }
+.welcome-phrase { font-size: 0.875rem; color: var(--muted); margin: 4px 0 0; }
+.welcome-seal { margin: 8px 0 0; }
+.welcome-help { margin: 8px 0 0; font-size: 0.9rem; }
+
+/* Seletor de abas — igual ao da tabela: quadro com duas abas grandes, a
+   ativa com fundo marinho e texto branco, a inativa só com texto apagado. */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--surface-alt); border-radius: 14px; padding: 6px; margin-bottom: 18px; }
+.tab { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 1.125rem; font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.2; padding: 12px 16px; border-radius: 8px; cursor: pointer; }
+.tab.active { background: var(--navy); color: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+
+/* Cabeçalho da missão — igual à tabela: selo dourado "Missão de hoje", o dia
+   em letras grandes, a linha com horário + GMF + matérias, e o chip da data. */
+.mission-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.mission-head-main { min-width: 0; }
+.mission-seal { display: inline-flex; border-radius: 999px; background: var(--accent); color: var(--accent-text); padding: 4px 12px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; margin: 0; }
+.mission-weekday { font-size: 1.875rem; font-weight: 800; text-transform: uppercase; line-height: 1; letter-spacing: -0.01em; color: var(--on-navy); margin: 8px 0 0; }
+.mission-line { font-size: 0.875rem; color: var(--on-navy-dim); margin: 4px 0 0; }
+.mission-date { border-radius: 8px; background: var(--navy-deep); color: var(--on-navy); padding: 8px 12px; font-size: 0.875rem; font-weight: 600; margin: 0; white-space: nowrap; }
+.direction-heading { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--navy); margin: 10px 0 0; }
 .direction-card { background: var(--navy); border: none; color: var(--on-navy); }
 .direction-card .direction-label {
   font-weight: 800;
@@ -181,16 +213,28 @@ textarea { min-height: 70px; resize: vertical; }
 /* Botão "Começar" sobre o marinho: dourado com texto marinho, como na tabela. */
 .direction-card #start-row .btn.dark { background: var(--accent); color: var(--accent-text); }
 
-/* Etapas da noite — checklist do dia. */
-.step-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
-.step-row:last-child { border-bottom: none; }
-.step { display: flex; gap: 10px; align-items: flex-start; padding: 0; border-bottom: none; flex: 1; font-weight: 400; cursor: pointer; }
-.step input { width: 22px; height: 22px; margin-top: 2px; flex-shrink: 0; accent-color: var(--accent); }
+/* Etapas da noite — igual à tabela: cada etapa é um bloco com respiro, o
+   rótulo com o checkbox numa linha e o cronômetro na linha de baixo,
+   recuado, para o texto nunca ficar espremido nem cortar. */
+.step-block { background: var(--surface-alt); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+.step-block:last-of-type { margin-bottom: 0; }
+.step { display: flex; gap: 12px; align-items: center; padding: 0; border-bottom: none; font-weight: 400; cursor: pointer; margin: 0; }
+.step input { width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: var(--accent); }
+.step-name { flex: 1; min-width: 0; font-size: 1rem; line-height: 1.35; }
+.step-time { flex-shrink: 0; font-size: 0.875rem; }
+.step-timer { margin-top: 8px; padding-left: 34px; }
+.step-timer .timer { flex-wrap: wrap; }
+.timer-mins { font-size: 0.875rem; }
+.timer-done { display: none; font-size: 0.875rem; font-weight: 700; color: var(--green); }
+.timer.done .timer-done { display: inline; }
 
 /* Cronômetro de cada etapa — contagem regressiva. */
 .timer { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.timer-display { font-weight: 800; font-size: 1.2rem; color: var(--navy); font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
+.timer-display { font-weight: 800; font-size: 1.5rem; color: var(--text); font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
 .timer.done .timer-display { color: var(--green); }
+/* Dentro do cartão marinho (simulado), o cronômetro é creme como na tabela. */
+.direction-card .timer-display { color: var(--on-navy); }
+.direction-card .timer.done .timer-display { color: #3fbf7f; }
 
 /* Links "Estudar aqui" dentro do direcionamento dourado. */
 .direction-links { margin-top: 8px; font-size: 0.95rem; }
