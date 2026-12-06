@@ -1,5 +1,7 @@
 # Rumo à Farda
 
+![Guarda Municipal de Fortaleza ao lado da viatura — Rumo à Farda](public/images/guarda-patrulha.jpg)
+
 Plataforma de acompanhamento de estudos para o concurso da **Guarda Municipal de Fortaleza (GMF)**.
 
 - **Acesso:** R$ 99,90 por 1 ano, por aluno, com login (email + senha).
