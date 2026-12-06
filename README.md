@@ -10,7 +10,23 @@ Plataforma de acompanhamento de estudos para o concurso da **Guarda Municipal de
 
 ## Stack
 
-Node.js 22+ + Express + SQLite (módulo nativo `node:sqlite`, sem dependências nativas) + `bcryptjs` (hash de senha) + `express-session` (sessão por cookie httpOnly).
+Node.js 22+ + Express + Postgres (Neon, plano grátis) em produção + `bcryptjs` (hash de senha) + `express-session` (sessão por cookie httpOnly). Sem `DATABASE_URL`, usa SQLite local (módulo nativo `node:sqlite`) — só para desenvolvimento.
+
+## Banco de dados — Postgres (Neon), não apaga mais
+
+**Produção usa Postgres (Neon, plano grátis), não SQLite.** O SQLite local
+sumia a cada redeploy no Render (disco efêmero do plano grátis) e apagava as
+contas — foi o que aconteceu em 06/12/2026. Com o Postgres, as contas, o
+progresso e os registros sobrevivem a qualquer atualização.
+
+- Crie um projeto grátis no [Neon](https://neon.tech) (login com GitHub) e
+  copie a **connection string** (`postgres://...?sslmode=require`).
+- No Render, no serviço `rumo-a-farda`, em **Environment**, adicione a
+  variável `DATABASE_URL` com essa connection string. O deploy seguinte já
+  usa o Postgres (o servidor cria as tabelas e sincroniza os 51 tópicos
+  sozinho no boot).
+- Sem `DATABASE_URL`, o servidor usa SQLite local (`./rumo-a-farda.db`) —
+  só para desenvolvimento. Nunca use SQLite em produção.
 
 ## Rodar localmente
 
@@ -32,7 +48,8 @@ Variáveis de ambiente úteis:
 | `PORT` | `3000` | Porta do servidor |
 | `SESSION_SECRET` | segredo de dev | Segredo da sessão — **defina um valor forte em produção** |
 | `ADMIN_EMAIL` | — | Email que nasce como admin |
-| `DB_PATH` | `./rumo-a-farda.db` | Caminho do arquivo SQLite |
+| `DATABASE_URL` | — | URL do Postgres (Neon) — sem ela, usa SQLite local |
+| `DB_PATH` | `./rumo-a-farda.db` | Caminho do arquivo SQLite (só sem `DATABASE_URL`) |
 
 ## Estrutura
 
