@@ -15,7 +15,7 @@
   <div class="error" id="error"></div>
   <section class="card">
     <h2>Usuários da plataforma</h2>
-    <p class="muted">Lista de contas, validade do acesso e quem é administrador.</p>
+    <p class="muted">Lista de contas, validade do acesso, quem é administrador e o progresso de cada aluno.</p>
     <div id="reset-box" style="display:none;margin-bottom:16px;padding:14px;background:#fff8e1;border:1px solid var(--accent);border-radius:8px;">
       <p style="margin:0 0 8px;"><strong>Nova senha temporária de <span id="reset-email"></span>:</strong></p>
       <p style="margin:0 0 8px;font-size:1.25rem;"><code id="reset-password" style="background:#fff;padding:4px 8px;border:1px solid var(--border);border-radius:4px;"></code>
@@ -24,10 +24,10 @@
     </div>
     <table>
       <thead>
-        <tr><th>Nome</th><th>Email</th><th>Admin</th><th>Acesso até</th><th>Status</th><th>Ação</th></tr>
+        <tr><th>Nome</th><th>Email</th><th>Admin</th><th>Acesso até</th><th>Status</th><th>Questões</th><th>Acerto %</th><th>Sequência</th><th>Último estudo</th><th>Tópicos</th><th>Ação</th></tr>
       </thead>
       <tbody id="users-body">
-        <tr><td colspan="6" class="muted">Carregando…</td></tr>
+        <tr><td colspan="11" class="muted">Carregando…</td></tr>
       </tbody>
     </table>
   </section>
@@ -52,12 +52,22 @@ document.getElementById('logout-link').addEventListener('click', async (e) => {
   body.innerHTML = data.users.map((u) => {
     const exp = new Date(u.accessExpiresAt).toLocaleDateString('pt-BR');
     const created = new Date(u.createdAt).toLocaleDateString('pt-BR');
+    const lastStudy = u.lastStudyDate
+      ? new Date(u.lastStudyDate + 'T12:00:00').toLocaleDateString('pt-BR')
+      : '—';
+    const accuracy = u.accuracyPct === null || u.accuracyPct === undefined ? '—' : `${u.accuracyPct}%`;
+    const streak = u.streak === 1 ? '1 dia' : `${u.streak || 0} dias`;
     return `<tr>
       <td>${escapeHtml(u.name)}</td>
       <td>${escapeHtml(u.email)}</td>
       <td>${u.isAdmin ? 'Sim' : 'Não'}</td>
       <td>${exp} <span class="muted">(desde ${created})</span></td>
       <td>${u.accessActive ? '<span class="badge">Ativo</span>' : '<span class="badge red">Expirado</span>'}</td>
+      <td>${u.questionsDone || 0}</td>
+      <td>${accuracy}</td>
+      <td>${streak}</td>
+      <td>${lastStudy}</td>
+      <td>${u.topicsDone || 0}/${u.topicsTotal || 51}</td>
       <td><button class="btn small" data-grant="${u.id}">Liberar 1 ano</button> <button class="btn small secondary" data-reset="${u.id}" data-email="${escapeHtml(u.email)}">Redefinir senha</button></td>
     </tr>`;
   }).join('');

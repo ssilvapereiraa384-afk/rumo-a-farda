@@ -18,7 +18,7 @@ const session = require('express-session');
 const bcrypt = require('bcryptjs');
 const crypto = require('node:crypto');
 const path = require('node:path');
-const { db, WEEK_PLAN, WEEKLY_QUESTION_GOAL, nextTopicFor, topicLinksFor, advanceTopic, ready } = require('./db');
+const { db, TOPICS, WEEK_PLAN, WEEKLY_QUESTION_GOAL, nextTopicFor, topicLinksFor, advanceTopic, ready } = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -64,6 +64,26 @@ function addDays(dateStr, n) {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
+
+// Sequência atual de dias de estudo — mesma regra do app do aluno
+// (public/app.js computeStreak): conta para trás a partir de hoje;
+// domingo nunca quebra a sequência; um dia de segunda a sábado sem
+// registro zera. Se hoje é dia de estudo e ainda não tem registro, a
+// sequência conta até ontem.
+function computeStreak(logDates, todayStr) {
+  const set = new Set(logDates);
+  const cursor = new Date(`${todayStr}T12:00:00Z`);
+  if (cursor.getUTCDay() !== 0 && !set.has(todayStr)) cursor.setUTCDate(cursor.getUTCDate() - 1);
+  let streak = 0;
+  for (let i = 0; i < 400; i++) {
+    if (cursor.getUTCDay() === 0) { cursor.setUTCDate(cursor.getUTCDate() - 1); continue; } // domingo não quebra
+    if (set.has(cursor.toISOString().slice(0, 10))) { streak++; cursor.setUTCDate(cursor.getUTCDate() - 1); }
+    else break;
+  }
+  return streak;
+}
+
+const TOTAL_TOPICS = Object.values(TOPICS).reduce((n, titles) => n + titles.length, 0);
 
 // ---------------------------------------------------------------------------
 // Helpers de autenticação
@@ -391,23 +411,65 @@ app.post('/api/pay/pix', requireAuth, (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// Admin — dono: lista usuários e validade do acesso
+// Admin — dono: lista usuários, validade do acesso e progresso de cada aluno
 // ---------------------------------------------------------------------------
+// Progresso por aluno (sem expor password_hash):
+//  - questionsDone / questionsCorrect: soma de study_logs
+//  - accuracyPct: % de acertos (null quando o aluno ainda não fez questões)
+//  - streak: sequência atual de dias com registro (domingo nunca quebra)
+//  - lastStudyDate: última data com registro (null sem logs)
+//  - topicsDone: soma de next_index em user_progress (quantos tópicos de
+//    cada matéria o aluno já estudou). RESSALVA: quando o aluno completa
+//    todos os tópicos de uma matéria, o índice volta a 0 (volta do
+//    roteiro), então esse número pode subestimar quem já deu a volta.
 app.get('/api/admin/users', requireAuth, requireAdmin, async (req, res) => {
   const rows = await db.all(
     `SELECT id, name, email, is_admin, access_expires_at, created_at
      FROM users ORDER BY created_at ASC`
   );
+  const totals = await db.all(
+    `SELECT user_id,
+            COALESCE(SUM(questions_done), 0) AS done,
+            COALESCE(SUM(questions_correct), 0) AS correct,
+            MAX(date) AS last_date
+     FROM study_logs GROUP BY user_id`
+  );
+  const logDates = await db.all('SELECT user_id, date FROM study_logs ORDER BY user_id, date');
+  const topics = await db.all(
+    `SELECT user_id, COALESCE(SUM(next_index), 0) AS topics_done
+     FROM user_progress GROUP BY user_id`
+  );
+  const { date: today } = spParts();
+  const totalsById = new Map(totals.map((t) => [t.user_id, t]));
+  const datesById = new Map();
+  for (const r of logDates) {
+    if (!datesById.has(r.user_id)) datesById.set(r.user_id, []);
+    datesById.get(r.user_id).push(r.date);
+  }
+  const topicsById = new Map(topics.map((t) => [t.user_id, Number(t.topics_done)]));
   res.json({
-    users: rows.map((r) => ({
-      id: r.id,
-      name: r.name,
-      email: r.email,
-      isAdmin: r.is_admin === 1,
-      accessExpiresAt: r.access_expires_at,
-      accessActive: new Date(r.access_expires_at).getTime() > Date.now(),
-      createdAt: r.created_at,
-    })),
+    users: rows.map((r) => {
+      const t = totalsById.get(r.id);
+      const done = t ? Number(t.done) : 0;
+      const correct = t ? Number(t.correct) : 0;
+      const dates = datesById.get(r.id) || [];
+      return {
+        id: r.id,
+        name: r.name,
+        email: r.email,
+        isAdmin: r.is_admin === 1,
+        accessExpiresAt: r.access_expires_at,
+        accessActive: new Date(r.access_expires_at).getTime() > Date.now(),
+        createdAt: r.created_at,
+        questionsDone: done,
+        questionsCorrect: correct,
+        accuracyPct: done > 0 ? Math.round((correct / done) * 100) : null,
+        streak: computeStreak(dates, today),
+        lastStudyDate: t && t.last_date ? t.last_date : null,
+        topicsDone: topicsById.get(r.id) || 0,
+        topicsTotal: TOTAL_TOPICS,
+      };
+    }),
   });
 });
 
