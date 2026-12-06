@@ -478,10 +478,24 @@ app.get('/api/questions/stats', requireAuth, requireActiveAccess, async (req, re
   );
   const answered = Number(row.answered);
   const correct = Number(row.correct);
+  const bySubjectRows = await db.all(
+    `SELECT q.subject AS subject, COUNT(*) AS answered, COALESCE(SUM(qa.correct), 0) AS correct
+     FROM question_answers qa
+     JOIN questions q ON q.id = qa.question_id
+     WHERE qa.user_id = $1
+     GROUP BY q.subject`,
+    [req.user.id]
+  );
+  const bySubject = bySubjectRows.map((r) => {
+    const a = Number(r.answered);
+    const c = Number(r.correct);
+    return { subject: r.subject, answered: a, correct: c, pct: a > 0 ? Math.round((c / a) * 100) : 0 };
+  });
   res.json({
     answered,
     correct,
     pct: answered > 0 ? Math.round((correct / answered) * 100) : 0,
+    bySubject,
   });
 });
 

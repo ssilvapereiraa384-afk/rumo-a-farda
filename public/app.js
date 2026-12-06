@@ -182,7 +182,7 @@ async function loadHistory() {
       }).join('')}</tbody></table>`;
   }
   lastHistory = history;
-  renderStreakAndCalendar(history);
+  renderDesempenho(history);
 }
 
 // Revisar no sábado — itens do caderno de erros, com "Acertei" / "Ainda erro".
@@ -389,8 +389,10 @@ document.getElementById('start-mission').addEventListener('click', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Simulado de sábado — treino cronometrado, salvo por data no celular
-// (mesmo padrão dos cronômetros das etapas: chave rf-simulado-<data>).
+// Simulado de sábado — sorteia questões do banco, uma por vez, com o
+// cronômetro correndo; ao terminar, salva no registro do dia como simulado.
+// Estado salvo por data no celular (chave rf-simulado-<data>), mesmo padrão
+// dos cronômetros das etapas.
 // ---------------------------------------------------------------------------
 const SIMULADO_DEFAULT = { questions: 20, minutesPer: 3 };
 let simuladoDate = null;
@@ -403,6 +405,9 @@ function saveSimulado() {
 function simuladoTotalSeconds() {
   return simuladoState.questions * simuladoState.minutesPer * 60;
 }
+function simuladoRoundActive() {
+  return !!(simuladoState && simuladoState.round && !simuladoState.round.finished);
+}
 function resetSimuladoTimer() {
   const now = Date.now();
   simuladoState.remaining = simuladoTotalSeconds();
@@ -412,31 +417,166 @@ function resetSimuladoTimer() {
   renderSimulado();
 }
 
+async function startSimuladoRound(n) {
+  if (simuladoRoundActive()) return;
+  const prev = simuladoState.round;
+  if (prev && prev.finished && !prev.saved && prev.answered > 0) {
+    const ok = confirm('Você ainda não salvou o simulado anterior. Começar um novo sem salvar?');
+    if (!ok) return;
+  }
+  hideMessages();
+  const res = await fetch(`/api/questions?limit=${n}`);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !Array.isArray(data.questions) || data.questions.length === 0) {
+    showError('Não foi possível sortear as questões. Tente de novo.');
+    return;
+  }
+  simuladoState.questions = data.questions.length;
+  simuladoState.round = {
+    items: data.questions,
+    index: 0,
+    correct: 0,
+    answered: 0,
+    finished: false,
+    saved: false,
+    current: { answered: false, chosen: null, correctAnswer: null, explanation: '', correct: false, feedbackHtml: '' },
+  };
+  const now = Date.now();
+  simuladoState.remaining = simuladoTotalSeconds();
+  simuladoState.running = true;
+  simuladoState.updatedAt = now;
+  saveSimulado();
+  renderSimulado();
+}
+
 function renderSimulado() {
   const card = document.getElementById('simulado-card');
   if (!card || !simuladoState) return;
+  const active = simuladoRoundActive();
   document.querySelectorAll('#simulado-qty-row [data-qty]').forEach((btn) => {
     btn.classList.toggle('qty-selected', Number(btn.dataset.qty) === simuladoState.questions);
+    btn.disabled = active;
   });
-  document.getElementById('simulado-min').value = simuladoState.minutesPer;
+  const minInput = document.getElementById('simulado-min');
+  minInput.value = simuladoState.minutesPer;
+  minInput.disabled = active;
   document.getElementById('simulado-total').textContent = `${simuladoState.questions * simuladoState.minutesPer} min`;
   document.getElementById('simulado-display').textContent = fmtClock(simuladoState.remaining);
-  document.getElementById('simulado-toggle').textContent =
-    simuladoState.remaining === 0 ? 'Recomeçar' : (simuladoState.running ? 'Pausar' : 'Iniciar');
+  const toggle = document.getElementById('simulado-toggle');
+  toggle.textContent = simuladoState.running ? 'Pausar' : 'Iniciar';
+  toggle.disabled = !active;
   document.getElementById('simulado-timer').classList.toggle('done', simuladoState.remaining === 0);
   // Aviso: salvar o simulado substitui um registro de estudo do dia.
   document.getElementById('simulado-warn').style.display =
     (todayLog && todayLog.kind !== 'simulado') ? 'block' : 'none';
+  renderSimuladoRound();
+}
+
+function renderSimuladoRound() {
+  const round = simuladoState.round;
+  const roundEl = document.getElementById('simulado-round');
+  const resultEl = document.getElementById('simulado-result');
+  if (!round) { roundEl.style.display = 'none'; resultEl.style.display = 'none'; return; }
+  if (!round.current) round.current = { answered: false, chosen: null, correctAnswer: null, explanation: '', correct: false, feedbackHtml: '' };
+  if (round.finished) {
+    roundEl.style.display = 'none';
+    resultEl.style.display = 'block';
+    document.getElementById('simulado-result-text').textContent =
+      round.answered === 0
+        ? 'Simulado encerrado sem respostas.'
+        : `Simulado pronto! Você acertou ${round.correct} de ${round.answered}.`;
+    document.getElementById('simulado-save').style.display = round.saved ? 'none' : 'inline-block';
+    return;
+  }
+  resultEl.style.display = 'none';
+  roundEl.style.display = 'block';
+  const q = round.items[round.index];
+  const total = round.items.length;
+  document.getElementById('simulado-progress').textContent = `Questão ${round.index + 1} de ${total}`;
+  document.getElementById('simulado-score').textContent = `${round.correct} ${round.correct === 1 ? 'certa' : 'certas'}`;
+  document.getElementById('simulado-statement').textContent = q.statement;
+  const letters = qLetters(q.options.length);
+  const optionsEl = document.getElementById('simulado-options');
+  optionsEl.innerHTML = q.options.map((opt, i) => `
+    <button type="button" class="q-option" data-answer="${i}" ${round.current.answered ? 'disabled' : ''}>
+      <span class="q-letter">${letters[i]})</span>${escapeHtml(opt)}
+    </button>`).join('');
+  optionsEl.querySelectorAll('.q-option').forEach((btn) => {
+    btn.addEventListener('click', () => answerSimulado(Number(btn.dataset.answer)));
+  });
+  const feedback = document.getElementById('simulado-feedback');
+  const nextBtn = document.getElementById('simulado-next');
+  if (round.current.answered) {
+    // Mostra de novo o gabarito da questão atual (ao recarregar a página).
+    optionsEl.querySelectorAll('.q-option').forEach((btn) => {
+      const idx = Number(btn.dataset.answer);
+      if (idx === round.current.correctAnswer) btn.classList.add('correct');
+      if (idx === round.current.chosen && !round.current.correct) btn.classList.add('wrong');
+    });
+    feedback.style.display = 'block';
+    feedback.className = 'q-feedback ' + (round.current.correct ? 'ok' : 'bad');
+    feedback.innerHTML = round.current.feedbackHtml;
+    nextBtn.style.display = 'inline-block';
+    nextBtn.textContent = round.index + 1 >= total ? 'Ver resultado' : 'Próxima';
+  } else {
+    feedback.style.display = 'none';
+    nextBtn.style.display = 'none';
+  }
+}
+
+async function answerSimulado(answerIdx) {
+  const round = simuladoState.round;
+  if (!round || round.finished || round.current.answered) return;
+  const q = round.items[round.index];
+  document.querySelectorAll('#simulado-options .q-option').forEach((btn) => { btn.disabled = true; });
+  const res = await fetch(`/api/questions/${encodeURIComponent(q.id)}/answer`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answer: answerIdx }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { showError(data.error || 'Não foi possível registrar a resposta.'); renderSimulado(); return; }
+  round.answered++;
+  round.current = {
+    answered: true,
+    chosen: answerIdx,
+    correctAnswer: data.correctAnswer,
+    explanation: data.explanation || '',
+    correct: data.correct,
+    feedbackHtml: data.correct
+      ? `<strong>✓ Você acertou!</strong>${data.explanation ? `<br>${escapeHtml(data.explanation)}` : ''}`
+      : `<strong>✗ Errou — a certa é a ${qLetters(q.options.length)[data.correctAnswer]}.</strong> Ela foi para o seu caderno de erros, para revisar no sábado.${data.explanation ? `<br>${escapeHtml(data.explanation)}` : ''}`,
+  };
+  if (data.correct) round.correct++;
+  else loadErrors(); // atualiza o caderno de erros com o item novo
+  saveSimulado();
+  renderSimulado();
+}
+
+function nextSimulado() {
+  const round = simuladoState.round;
+  if (!round || round.finished) return;
+  if (round.index + 1 >= round.items.length) { finishSimulado(true); return; }
+  round.index++;
+  round.current = { answered: false, chosen: null, correctAnswer: null, explanation: '', correct: false, feedbackHtml: '' };
+  saveSimulado();
+  renderSimulado();
+}
+
+function finishSimulado(autoSave) {
+  const round = simuladoState.round;
+  if (!round || round.finished) return;
+  round.finished = true;
+  simuladoState.running = false;
+  saveSimulado();
+  renderSimulado();
+  if (autoSave) saveSimuladoLog();
 }
 
 function toggleSimuladoTimer() {
-  if (!simuladoState) return;
+  if (!simuladoState || !simuladoRoundActive()) return;
   const now = Date.now();
-  if (simuladoState.remaining === 0) {
-    simuladoState.remaining = simuladoTotalSeconds();
-    simuladoState.running = true;
-    simuladoState.updatedAt = now;
-  } else if (simuladoState.running) {
+  if (simuladoState.running) {
     simuladoState.remaining = Math.max(0, simuladoState.remaining - Math.floor((now - simuladoState.updatedAt) / 1000));
     simuladoState.running = false;
     simuladoState.updatedAt = now;
@@ -454,12 +594,18 @@ function initSimulado(dateStr) {
   try { simuladoState = JSON.parse(localStorage.getItem(simuladoKey(dateStr)) || 'null'); } catch (e) { simuladoState = null; }
   const now = Date.now();
   if (!simuladoState || typeof simuladoState.remaining !== 'number') {
-    simuladoState = { ...SIMULADO_DEFAULT, remaining: SIMULADO_DEFAULT.questions * SIMULADO_DEFAULT.minutesPer * 60, running: false, updatedAt: now };
+    simuladoState = { ...SIMULADO_DEFAULT, remaining: SIMULADO_DEFAULT.questions * SIMULADO_DEFAULT.minutesPer * 60, running: false, updatedAt: now, round: null };
   }
+  if (!simuladoState.round) simuladoState.round = null;
   if (simuladoState.running) {
     simuladoState.remaining = Math.max(0, simuladoState.remaining - Math.floor((now - simuladoState.updatedAt) / 1000));
     simuladoState.updatedAt = now;
-    if (simuladoState.remaining === 0) simuladoState.running = false;
+    if (simuladoState.remaining === 0) {
+      simuladoState.running = false;
+      // O tempo acabou com a página fechada: encerra sem salvar sozinho;
+      // o aluno salva tocando em "Salvar simulado" no resultado.
+      if (simuladoRoundActive()) finishSimulado(false);
+    }
   }
   saveSimulado();
   renderSimulado();
@@ -472,17 +618,16 @@ function bindSimuladoOnce() {
   card.dataset.bound = '1';
 
   document.querySelectorAll('#simulado-qty-row [data-qty]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      simuladoState.questions = Number(btn.dataset.qty);
-      resetSimuladoTimer();
-    });
+    btn.addEventListener('click', () => startSimuladoRound(Number(btn.dataset.qty)));
   });
   document.getElementById('simulado-min').addEventListener('change', (e) => {
     const v = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 3));
     simuladoState.minutesPer = v;
-    resetSimuladoTimer();
+    if (!simuladoRoundActive()) resetSimuladoTimer();
   });
   document.getElementById('simulado-toggle').addEventListener('click', toggleSimuladoTimer);
+  document.getElementById('simulado-next').addEventListener('click', nextSimulado);
+  document.getElementById('simulado-finish').addEventListener('click', () => finishSimulado(true));
   document.getElementById('simulado-save').addEventListener('click', saveSimuladoLog);
 }
 
@@ -495,7 +640,7 @@ setInterval(() => {
     simuladoState.running = false;
     saveSimulado();
     renderSimulado();
-    showSuccess('Tempo do simulado acabou! Anote quantas fez e quantas acertou e salve abaixo.');
+    if (simuladoRoundActive()) finishSimulado(true); // tempo acabou: encerra e salva
     return;
   }
   saveSimulado();
@@ -503,11 +648,15 @@ setInterval(() => {
 }, 1000);
 
 async function saveSimuladoLog() {
-  const done = Math.max(0, parseInt(document.getElementById('simulado-done').value, 10) || 0);
-  const correct = Math.max(0, Math.min(done, parseInt(document.getElementById('simulado-correct').value, 10) || 0));
-  if (done === 0) { showError('Informe quantas questões você fez no simulado.'); return; }
-  if (done > simuladoState.questions) {
-    showError(`Você escolheu ${simuladoState.questions} questões — o número de feitas não pode ser maior que isso.`);
+  const round = simuladoState.round;
+  if (!round || !round.finished || round.saved) return;
+  const done = round.answered;
+  const correct = round.correct;
+  if (done === 0) {
+    round.saved = true;
+    saveSimulado();
+    renderSimulado();
+    showSuccess('Simulado encerrado sem respostas — nada para salvar.');
     return;
   }
   // Um registro por dia: se já existe um registro de estudo hoje, avisar e
@@ -530,13 +679,21 @@ async function saveSimuladoLog() {
   });
   const data = await res.json();
   if (!res.ok) { showError(data.error || 'Não foi possível salvar o simulado.'); return; }
+  round.saved = true;
+  todayLog = { ...todayLog, kind: 'simulado', topic: 'Simulado de sábado' };
+  saveSimulado();
+  renderSimulado();
   showSuccess(`Simulado salvo! ${done} feitas, ${correct} certas (${data.pct}%).`);
   loadToday();
   loadHistory();
   loadErrors();
 }
 
-// Sequência de dias + calendário do mês — tudo no cliente, a partir do histórico.
+// Desempenho — resumo, acerto por matéria e evolução por semana.
+// Usa só dados que já existem: registros diários (histórico), tentativas
+// da aba Questões e caderno de erros. Sem termos técnicos.
+let qStats = null;
+
 function parseYMD(s) {
   const [y, m, d] = s.split('-').map(Number);
   return new Date(y, m - 1, d);
@@ -560,33 +717,107 @@ function computeStreak(dates) {
   return streak;
 }
 
-function renderStreakAndCalendar(history) {
+function renderDesempenho(history) {
+  // Sequência (selo) — mesma regra de antes: domingo não quebra.
   const dates = history.map((h) => h.date);
   const streak = computeStreak(dates);
   document.getElementById('streak-badge').textContent = streak === 1 ? '1 dia seguido' : `${streak} dias seguidos`;
   document.getElementById('streak-note').textContent = streak > 0
     ? 'Sem falhar de segunda a sábado.'
     : 'Registre hoje para começar a sequência.';
-  const set = new Set(dates);
-  const today = todayStr ? parseYMD(todayStr) : new Date();
-  const y = today.getFullYear();
-  const m = today.getMonth();
-  const first = new Date(y, m, 1);
-  const daysInMonth = new Date(y, m + 1, 0).getDate();
-  const monthName = today.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-  let html = `<p class="muted" style="margin:0 0 4px;"><strong>${monthName}</strong></p><div class="calendar">`;
-  ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].forEach((h) => { html += `<div class="cal-head">${h}</div>`; });
-  for (let i = 0; i < first.getDay(); i++) html += '<div></div>';
-  for (let d = 1; d <= daysInMonth; d++) {
-    const key = fmtYMD(new Date(y, m, d));
-    const cls = ['cal-day'];
-    if (set.has(key)) cls.push('has-log');
-    if (key === todayStr) cls.push('today');
-    if (key > todayStr) cls.push('future');
-    html += `<div class="${cls.join(' ')}">${d}</div>`;
+
+  // (a) Resumo: total de questões + % de acertos.
+  const logDone = history.reduce((s, h) => s + (Number(h.done) || 0), 0);
+  const logCorrect = history.reduce((s, h) => s + (Number(h.correct) || 0), 0);
+  const tabAnswered = qStats ? qStats.answered : 0;
+  const tabCorrect = qStats ? qStats.correct : 0;
+  const total = logDone + tabAnswered;
+  const totalCorrect = logCorrect + tabCorrect;
+  const totalEl = document.getElementById('perf-total');
+  const totalSub = document.getElementById('perf-total-sub');
+  const pctEl = document.getElementById('perf-pct');
+  const pctSub = document.getElementById('perf-pct-sub');
+  if (total === 0) {
+    totalEl.textContent = '0';
+    totalSub.textContent = 'Responda questões para ver seu desempenho.';
+    pctEl.textContent = '—';
+    pctSub.textContent = '';
+  } else {
+    totalEl.textContent = String(total);
+    totalSub.textContent = `${logDone} no registro do dia • ${tabAnswered} na aba Questões`;
+    pctEl.textContent = `${Math.round((totalCorrect / total) * 100)}%`;
+    pctSub.textContent = `${totalCorrect} certas de ${total}`;
   }
-  html += '</div>';
-  document.getElementById('calendar').innerHTML = html;
+
+  // (b) Acerto por matéria (aba Questões) — uma barra por matéria.
+  const subjectsBox = document.getElementById('perf-subjects');
+  if (!qStats) {
+    subjectsBox.innerHTML = '<p class="muted">Carregando…</p>';
+  } else {
+    const bySubject = new Map((qStats.bySubject || []).map((s) => [s.subject, s]));
+    const subjects = (qMeta.length > 0 ? qMeta.map((m) => m.subject) : [...bySubject.keys()]);
+    subjectsBox.innerHTML = subjects.map((subject) => {
+      const s = bySubject.get(subject);
+      const pct = s && s.answered > 0 ? s.pct : 0;
+      const info = s && s.answered > 0
+        ? `${pct}% · ${s.answered} ${s.answered === 1 ? 'questão' : 'questões'}`
+        : 'ainda sem questões';
+      return `<div class="perf-row">
+        <span class="perf-subject">${escapeHtml(subject)}</span>
+        <span class="perf-track"><span class="perf-fill" style="width:${pct}%"></span></span>
+        <span class="perf-pct">${info}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // (c) Evolução por semana — linha de questões por semana, com % de acertos.
+  renderPerfWeekly(history);
+}
+
+function mondayOf(dateStr) {
+  const d = parseYMD(dateStr);
+  const dow = d.getDay(); // 0 = domingo
+  const diff = dow === 0 ? -6 : 1 - dow; // segunda da semana
+  d.setDate(d.getDate() + diff);
+  return fmtYMD(d);
+}
+
+function renderPerfWeekly(history) {
+  const box = document.getElementById('perf-weekly');
+  const weeksMap = new Map();
+  history.forEach((h) => {
+    const key = mondayOf(h.date);
+    const cur = weeksMap.get(key) || { done: 0, correct: 0 };
+    cur.done += Number(h.done) || 0;
+    cur.correct += Number(h.correct) || 0;
+    weeksMap.set(key, cur);
+  });
+  const weeks = [...weeksMap.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .slice(-8)
+    .map(([monday, v]) => ({
+      label: `${monday.slice(8, 10)}/${monday.slice(5, 7)}`,
+      done: v.done,
+      pct: v.done > 0 ? Math.round((v.correct / v.done) * 100) : null,
+    }));
+  if (weeks.length === 0) {
+    box.innerHTML = '<p class="muted">Sem registros ainda — registre o estudo de hoje para começar.</p>';
+    return;
+  }
+  const W = 560, H = 190, PAD_L = 8, PAD_R = 8, BASE = 150, TOP = 24;
+  const maxQ = Math.max(1, ...weeks.map((w) => w.done));
+  const xs = weeks.map((_, i) => (weeks.length === 1 ? W / 2 : PAD_L + (i * (W - PAD_L - PAD_R)) / (weeks.length - 1)));
+  const ys = weeks.map((w) => BASE - (w.done / maxQ) * (BASE - TOP));
+  const points = xs.map((x, i) => `${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ');
+  box.innerHTML = `<svg class="perf-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução de questões por semana">
+    <line x1="${PAD_L}" y1="${BASE}" x2="${W - PAD_R}" y2="${BASE}" stroke="var(--border)" stroke-width="1" />
+    <polyline points="${points}" fill="none" stroke="var(--navy)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+    ${xs.map((x, i) => `
+      <circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="5" fill="var(--accent)" stroke="var(--navy)" stroke-width="2" />
+      <text x="${x.toFixed(1)}" y="${(ys[i] - 12).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">${weeks[i].done}</text>
+      <text x="${x.toFixed(1)}" y="${BASE + 18}" text-anchor="middle" font-size="11" fill="var(--muted)">${weeks[i].label}</text>
+      <text x="${x.toFixed(1)}" y="${BASE + 34}" text-anchor="middle" font-size="11" fill="var(--muted)">${weeks[i].pct === null ? '—' : weeks[i].pct + '% de acerto'}</text>`).join('')}
+  </svg>`;
 }
 
 function updateLive() {
@@ -645,6 +876,7 @@ async function loadQuestionsMeta() {
     qMeta.map((m) => `<option value="${escapeHtml(m.subject)}">${escapeHtml(m.subject)}</option>`).join('');
   qFillTopics();
   subjectSel.addEventListener('change', qFillTopics);
+  renderDesempenho(lastHistory); // lista de matérias completa nas barras
 }
 
 async function loadQuestionStats() {
@@ -652,9 +884,11 @@ async function loadQuestionStats() {
   const res = await fetch('/api/questions/stats');
   if (!res.ok) { box.textContent = ''; return; }
   const s = await res.json();
+  qStats = s;
   box.textContent = s.answered === 0
     ? 'Você ainda não respondeu nenhuma questão. Bora começar?'
     : `Você já respondeu ${s.answered} ${s.answered === 1 ? 'questão' : 'questões'} • ${s.pct}% de acerto.`;
+  renderDesempenho(lastHistory);
 }
 
 function qLetters(n) {

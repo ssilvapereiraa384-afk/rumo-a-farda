@@ -235,13 +235,23 @@ select {
 .q-feedback.bad { background: #fdecea; color: var(--red); border: 1px solid #f5c6c2; }
 .q-statement { font-size: 1.05rem; margin: 12px 0; }
 
-/* Sequência + calendário do mês. */
-.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin-top: 12px; }
-.calendar .cal-head { font-weight: 700; color: var(--muted); font-size: 0.85rem; }
-.calendar .cal-day { padding: 6px 0; border-radius: 6px; }
-.calendar .cal-day.has-log { background: var(--navy); color: var(--on-navy); font-weight: 700; }
-.calendar .cal-day.future { color: var(--muted); opacity: 0.55; }
-.calendar .cal-day.today { outline: 2px solid var(--accent); }
+/* Desempenho — cartões de resumo, barras por matéria e linha semanal. */
+.perf-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 4px; }
+.perf-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; }
+.perf-num { display: block; font-size: 1.7rem; font-weight: 800; color: var(--navy); line-height: 1.3; }
+.perf-label { display: block; font-weight: 700; font-size: 0.9rem; margin-top: 2px; }
+.perf-sub { display: block; font-size: 0.8rem; margin-top: 2px; }
+.perf-row { display: grid; grid-template-columns: 160px 1fr 130px; gap: 8px; align-items: center; padding: 6px 0; }
+.perf-subject { font-weight: 600; font-size: 0.95rem; }
+.perf-track { display: block; height: 12px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.perf-fill { display: block; height: 100%; background: var(--accent); }
+.perf-pct { font-size: 0.9rem; text-align: right; color: var(--muted); }
+.perf-chart { width: 100%; height: auto; display: block; }
+@media (max-width: 560px) {
+  .perf-cards { gap: 6px; }
+  .perf-num { font-size: 1.3rem; }
+  .perf-row { grid-template-columns: 104px 1fr 86px; }
+}
 
 /* Caderno de erros — itens de revisão. */
 .error-item { padding: 12px 0; border-bottom: 1px solid var(--border); }

@@ -603,16 +603,13 @@ async function syncQuestions() {
     const byId = new Map(existing.map((row) => [row.id, row]));
     let inserted = 0;
     let updated = 0;
+    const missing = [];
     for (const item of questions) {
       if (!item || typeof item.id !== 'string' || !item.id) continue;
       const optionsJson = JSON.stringify(Array.isArray(item.options) ? item.options : []);
       const row = byId.get(item.id);
       if (!row) {
-        await q.run(
-          'INSERT INTO questions (id, subject, topic, type, statement, options, answer, explanation, source) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
-          [item.id, item.subject || '', item.topic || '', item.type || '', item.statement || '', optionsJson, item.answer || 0, item.explanation || '', item.source || '']
-        );
-        inserted++;
+        missing.push([item, optionsJson]);
       } else if (
         row.subject !== item.subject || row.topic !== item.topic || row.type !== item.type ||
         row.statement !== item.statement || row.options !== optionsJson ||
@@ -625,6 +622,24 @@ async function syncQuestions() {
         );
         updated++;
       }
+    }
+    // Inserção em lote (100 por vez): 1.502 INSERTs um a um travavam o boot
+    // no primeiro deploy (cada um é uma viagem de ida e volta ao banco).
+    for (let i = 0; i < missing.length; i += 100) {
+      const chunk = missing.slice(i, i + 100);
+      const placeholders = chunk.map((_, j) => {
+        const b = j * 9;
+        return `($${b + 1}, $${b + 2}, $${b + 3}, $${b + 4}, $${b + 5}, $${b + 6}, $${b + 7}, $${b + 8}, $${b + 9})`;
+      }).join(', ');
+      const params = chunk.flatMap(([item, optionsJson]) => [
+        item.id, item.subject || '', item.topic || '', item.type || '', item.statement || '',
+        optionsJson, item.answer || 0, item.explanation || '', item.source || '',
+      ]);
+      await q.run(
+        `INSERT INTO questions (id, subject, topic, type, statement, options, answer, explanation, source) VALUES ${placeholders}`,
+        params
+      );
+      inserted += chunk.length;
     }
     if (inserted > 0 || updated > 0) {
       console.log(`[questões] sincronizadas: ${inserted} novas, ${updated} atualizadas (${questions.length} no arquivo).`);

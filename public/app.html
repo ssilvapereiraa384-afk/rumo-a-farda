@@ -42,20 +42,24 @@
           <span class="timer-display" id="simulado-display">60:00</span>
           <button type="button" class="btn small dark" id="simulado-toggle">Iniciar</button>
         </div>
-        <div class="form-row">
-          <div>
-            <label for="simulado-done">Questões feitas</label>
-            <input type="number" id="simulado-done" min="0" value="0">
+        <div id="simulado-round" style="display:none;">
+          <p class="muted" style="margin:12px 0 0;">Questão <strong id="simulado-progress">1 de 20</strong> · <span id="simulado-score">0 certas</span></p>
+          <p class="q-statement" id="simulado-statement" style="margin-top:8px;"></p>
+          <div id="simulado-options"></div>
+          <div id="simulado-feedback" class="q-feedback" style="display:none;"></div>
+          <div class="btn-row">
+            <button class="btn dark" type="button" id="simulado-next" style="display:none;">Próxima</button>
+            <button class="btn secondary" type="button" id="simulado-finish">Terminar simulado</button>
           </div>
-          <div>
-            <label for="simulado-correct">Questões certas</label>
-            <input type="number" id="simulado-correct" min="0" value="0">
+        </div>
+        <div id="simulado-result" style="display:none;">
+          <p style="margin:12px 0 0;font-size:1.2rem;font-weight:800;" id="simulado-result-text"></p>
+          <p class="muted" id="simulado-result-note" style="margin:4px 0 0;">As questões que você errou já foram para o caderno de erros.</p>
+          <div class="btn-row">
+            <button class="btn dark" type="button" id="simulado-save" style="display:none;">Salvar simulado</button>
           </div>
         </div>
         <p id="simulado-warn" class="simulado-warn" style="display:none;">Atenção: já existe um registro de estudo hoje. Salvar o simulado vai substituir o registro do dia.</p>
-        <div class="btn-row">
-          <button class="btn dark" type="button" id="simulado-save">Salvar simulado</button>
-        </div>
       </div>
       <div class="btn-row" id="start-row" style="display:none;">
         <button class="btn dark" type="button" id="start-mission">▶ Começar — teoria (40 min)</button>
@@ -119,9 +123,30 @@
     </section>
 
     <section class="card" id="streak-card">
-      <h2>Sua sequência</h2>
-      <p><span class="badge gold" id="streak-badge">0 dias seguidos</span> <span class="muted" id="streak-note"></span></p>
-      <div id="calendar" class="calendar"></div>
+      <h2>Desempenho</h2>
+      <div class="perf-cards">
+        <div class="perf-card">
+          <span class="perf-num" id="perf-total">—</span>
+          <span class="perf-label">Questões respondidas</span>
+          <span class="perf-sub muted" id="perf-total-sub">Carregando…</span>
+        </div>
+        <div class="perf-card">
+          <span class="perf-num" id="perf-pct">—</span>
+          <span class="perf-label">% de acertos</span>
+          <span class="perf-sub muted" id="perf-pct-sub"></span>
+        </div>
+        <div class="perf-card">
+          <span class="perf-num"><span class="badge gold" id="streak-badge">0 dias seguidos</span></span>
+          <span class="perf-label">Sequência</span>
+          <span class="perf-sub muted" id="streak-note"></span>
+        </div>
+      </div>
+      <h3 style="margin-top:18px;">Acerto por matéria</h3>
+      <p class="muted" style="margin:0 0 8px;">Da aba Questões — quanto você acerta em cada matéria.</p>
+      <div id="perf-subjects"><p class="muted">Carregando…</p></div>
+      <h3 style="margin-top:18px;">Evolução por semana</h3>
+      <p class="muted" style="margin:0 0 8px;">Questões do registro de estudo, por semana, com o % de acertos.</p>
+      <div id="perf-weekly"><p class="muted">Carregando…</p></div>
     </section>
 
     <section class="card" id="review-card">
