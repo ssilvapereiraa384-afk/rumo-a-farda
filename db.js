@@ -20,6 +20,7 @@
  * As consultas são escritas com placeholders $1, $2... (Postgres). O helper
  * converte para "?" quando o backend é SQLite.
  */
+const fs = require('node:fs');
 const path = require('node:path');
 
 const USE_PG = !!process.env.DATABASE_URL;
@@ -415,6 +416,25 @@ const SCHEMA_PG = `
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE(user_id, date)
   );
+  CREATE TABLE IF NOT EXISTS questions (
+    id TEXT PRIMARY KEY,
+    subject TEXT NOT NULL,
+    topic TEXT NOT NULL,
+    type TEXT NOT NULL,
+    statement TEXT NOT NULL,
+    options TEXT NOT NULL,
+    answer INTEGER NOT NULL,
+    explanation TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL DEFAULT ''
+  );
+  CREATE TABLE IF NOT EXISTS question_answers (
+    user_id INTEGER NOT NULL,
+    question_id TEXT NOT NULL,
+    correct INTEGER NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, question_id)
+  );
 `;
 
 const SCHEMA_SQLITE = `
@@ -464,6 +484,26 @@ const SCHEMA_SQLITE = `
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE(user_id, date),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+  CREATE TABLE IF NOT EXISTS questions (
+    id TEXT PRIMARY KEY,
+    subject TEXT NOT NULL,
+    topic TEXT NOT NULL,
+    type TEXT NOT NULL,
+    statement TEXT NOT NULL,
+    options TEXT NOT NULL,
+    answer INTEGER NOT NULL,
+    explanation TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL DEFAULT ''
+  );
+  CREATE TABLE IF NOT EXISTS question_answers (
+    user_id INTEGER NOT NULL,
+    question_id TEXT NOT NULL,
+    correct INTEGER NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, question_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   );
 `;
@@ -532,6 +572,93 @@ async function syncTopics() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Sincronização do banco de questões com data/questions.json (idempotente)
+// ---------------------------------------------------------------------------
+// Igual ao syncTopics: insere as questões que faltam e atualiza as que
+// mudaram (comparadas por id). Não apaga questões — o histórico de respostas
+// (question_answers) de cada aluno é preservado. Se o arquivo estiver
+// ausente ou inválido, só avisa no log e o servidor sobe sem questões;
+// o conteúdo é validado à parte por scripts/validate-questions.mjs.
+function loadQuestionsFile() {
+  const filePath = path.join(__dirname, 'data', 'questions.json');
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    if (!Array.isArray(parsed)) {
+      console.warn('[AVISO] data/questions.json não é um array — nenhuma questão sincronizada.');
+      return [];
+    }
+    return parsed;
+  } catch (err) {
+    console.warn(`[AVISO] Não consegui ler data/questions.json (${err.code || err.message}) — nenhuma questão sincronizada.`);
+    return [];
+  }
+}
+
+async function syncQuestions() {
+  const questions = loadQuestionsFile();
+
+  const runCore = async (q) => {
+    const existing = await q.all('SELECT * FROM questions');
+    const byId = new Map(existing.map((row) => [row.id, row]));
+    let inserted = 0;
+    let updated = 0;
+    for (const item of questions) {
+      if (!item || typeof item.id !== 'string' || !item.id) continue;
+      const optionsJson = JSON.stringify(Array.isArray(item.options) ? item.options : []);
+      const row = byId.get(item.id);
+      if (!row) {
+        await q.run(
+          'INSERT INTO questions (id, subject, topic, type, statement, options, answer, explanation, source) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+          [item.id, item.subject || '', item.topic || '', item.type || '', item.statement || '', optionsJson, item.answer || 0, item.explanation || '', item.source || '']
+        );
+        inserted++;
+      } else if (
+        row.subject !== item.subject || row.topic !== item.topic || row.type !== item.type ||
+        row.statement !== item.statement || row.options !== optionsJson ||
+        row.answer !== item.answer || row.explanation !== (item.explanation || '') ||
+        row.source !== (item.source || '')
+      ) {
+        await q.run(
+          'UPDATE questions SET subject = $1, topic = $2, type = $3, statement = $4, options = $5, answer = $6, explanation = $7, source = $8 WHERE id = $9',
+          [item.subject || '', item.topic || '', item.type || '', item.statement || '', optionsJson, item.answer || 0, item.explanation || '', item.source || '', item.id]
+        );
+        updated++;
+      }
+    }
+    if (inserted > 0 || updated > 0) {
+      console.log(`[questões] sincronizadas: ${inserted} novas, ${updated} atualizadas (${questions.length} no arquivo).`);
+    }
+  };
+
+  if (USE_PG) {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await runCore({
+        all: (sql, params) => all(sql, params, client),
+        get: (sql, params) => get(sql, params, client),
+        run: (sql, params) => run(sql, params, client),
+      });
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  } else {
+    sqliteDb.exec('BEGIN');
+    try {
+      await runCore({ all, get, run });
+      sqliteDb.exec('COMMIT');
+    } catch (err) {
+      sqliteDb.exec('ROLLBACK');
+      throw err;
+    }
+  }
+}
+
 async function init() {
   await exec(USE_PG ? SCHEMA_PG : SCHEMA_SQLITE);
   // Migração leve: bancos criados antes da coluna `links` (ex.: o Neon em
@@ -555,6 +682,7 @@ async function init() {
     }
   }
   await syncTopics();
+  await syncQuestions();
 }
 
 // Pronto quando o schema existe e os 51 tópicos estão sincronizados.
@@ -617,6 +745,7 @@ module.exports = {
   topicLinksFor,
   nextTopicFor,
   advanceTopic,
+  syncQuestions,
   ready,
   USE_PG,
 };

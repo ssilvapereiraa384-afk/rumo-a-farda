@@ -619,6 +619,150 @@ document.getElementById('log-form').addEventListener('submit', async (e) => {
   loadErrors();
 });
 
+// ---------------------------------------------------------------------------
+// Banco de questões — filtros, sorteio, resposta e gabarito na hora.
+// O estado da rodada fica só em memória (nada salvo no celular).
+// ---------------------------------------------------------------------------
+let qMeta = [];
+let qRound = null; // { questions, index, correctCount }
+
+function qFillTopics() {
+  const subjectSel = document.getElementById('q-subject');
+  const topicSel = document.getElementById('q-topic');
+  const subject = subjectSel.value;
+  const entry = qMeta.find((m) => m.subject === subject);
+  const topics = entry ? entry.topics : [];
+  topicSel.innerHTML = '<option value="">Todos os tópicos</option>' +
+    topics.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+}
+
+async function loadQuestionsMeta() {
+  const res = await fetch('/api/questions/meta');
+  if (!res.ok) return;
+  qMeta = await res.json();
+  const subjectSel = document.getElementById('q-subject');
+  subjectSel.innerHTML = '<option value="">Todas as matérias</option>' +
+    qMeta.map((m) => `<option value="${escapeHtml(m.subject)}">${escapeHtml(m.subject)}</option>`).join('');
+  qFillTopics();
+  subjectSel.addEventListener('change', qFillTopics);
+}
+
+async function loadQuestionStats() {
+  const box = document.getElementById('questions-stats');
+  const res = await fetch('/api/questions/stats');
+  if (!res.ok) { box.textContent = ''; return; }
+  const s = await res.json();
+  box.textContent = s.answered === 0
+    ? 'Você ainda não respondeu nenhuma questão. Bora começar?'
+    : `Você já respondeu ${s.answered} ${s.answered === 1 ? 'questão' : 'questões'} • ${s.pct}% de acerto.`;
+}
+
+function qLetters(n) {
+  return ['A', 'B', 'C', 'D', 'E'].slice(0, n);
+}
+
+function renderQuestion() {
+  const q = qRound.questions[qRound.index];
+  const total = qRound.questions.length;
+  document.getElementById('q-progress-bar').style.width = `${Math.round(((qRound.index) / total) * 100)}%`;
+  document.getElementById('q-progress-text').textContent = `Questão ${qRound.index + 1} de ${total}`;
+  document.getElementById('q-round-score').textContent = qRound.index > 0
+    ? `• ${qRound.correctCount} ${qRound.correctCount === 1 ? 'acerto' : 'acertos'} até agora`
+    : '';
+  document.getElementById('q-feedback').style.display = 'none';
+  document.getElementById('q-next').style.display = 'none';
+
+  const letters = qLetters(q.options.length);
+  document.getElementById('q-question').innerHTML = `
+    <p><span class="badge gold">${escapeHtml(q.subject)}</span> <span class="muted">${escapeHtml(q.topic)}</span></p>
+    <p class="q-statement">${escapeHtml(q.statement)}</p>
+    ${q.options.map((opt, i) => `
+      <button type="button" class="q-option" data-answer="${i}">
+        <span class="q-letter">${letters[i]})</span>${escapeHtml(opt)}
+      </button>`).join('')}`;
+
+  document.querySelectorAll('#q-question .q-option').forEach((btn) => {
+    btn.addEventListener('click', () => answerQuestion(Number(btn.dataset.answer)));
+  });
+}
+
+async function answerQuestion(answerIdx) {
+  const q = qRound.questions[qRound.index];
+  document.querySelectorAll('#q-question .q-option').forEach((btn) => { btn.disabled = true; });
+  const res = await fetch(`/api/questions/${encodeURIComponent(q.id)}/answer`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answer: answerIdx }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { showError(data.error || 'Não foi possível registrar a resposta.'); return; }
+
+  const buttons = document.querySelectorAll('#q-question .q-option');
+  buttons.forEach((btn) => {
+    const idx = Number(btn.dataset.answer);
+    if (idx === data.correctAnswer) btn.classList.add('correct');
+    if (idx === answerIdx && !data.correct) btn.classList.add('wrong');
+  });
+
+  const feedback = document.getElementById('q-feedback');
+  feedback.style.display = 'block';
+  if (data.correct) {
+    qRound.correctCount++;
+    feedback.className = 'q-feedback ok';
+    feedback.innerHTML = `<strong>✓ Você acertou!</strong>${data.explanation ? `<br>${escapeHtml(data.explanation)}` : ''}`;
+  } else {
+    feedback.className = 'q-feedback bad';
+    feedback.innerHTML = `<strong>✗ Errou — a certa é a ${qLetters(q.options.length)[data.correctAnswer]}.</strong> Ela foi para o seu caderno de erros, para revisar no sábado.${data.explanation ? `<br>${escapeHtml(data.explanation)}` : ''}`;
+    loadErrors(); // atualiza o caderno de erros com o item novo
+  }
+
+  const isLast = qRound.index === qRound.questions.length - 1;
+  const nextBtn = document.getElementById('q-next');
+  nextBtn.textContent = isLast ? 'Ver resultado da rodada' : 'Próxima →';
+  nextBtn.style.display = '';
+  document.getElementById('q-progress-bar').style.width = `${Math.round(((qRound.index + 1) / qRound.questions.length) * 100)}%`;
+  loadQuestionStats();
+}
+
+function finishRound() {
+  const total = qRound.questions.length;
+  const pct = Math.round((qRound.correctCount / total) * 100);
+  document.getElementById('q-question').innerHTML =
+    `<p class="q-statement"><strong>Fim da rodada!</strong><br>Você acertou ${qRound.correctCount} de ${total} questões (${pct}%).</p>`;
+  document.getElementById('q-feedback').style.display = 'none';
+  document.getElementById('q-next').style.display = 'none';
+  qRound = null;
+}
+
+async function startRound(limit) {
+  hideMessages();
+  const subject = document.getElementById('q-subject').value;
+  const topic = document.getElementById('q-topic').value;
+  const params = new URLSearchParams({ limit: String(limit) });
+  if (subject) params.set('subject', subject);
+  if (topic) params.set('topic', topic);
+  const res = await fetch(`/api/questions?${params.toString()}`);
+  if (!res.ok) { showError('Não foi possível sortear as questões.'); return; }
+  const { questions } = await res.json();
+  document.getElementById('q-empty').style.display = questions.length === 0 ? 'block' : 'none';
+  document.getElementById('q-round').style.display = questions.length === 0 ? 'none' : 'block';
+  if (questions.length === 0) return;
+  qRound = { questions, index: 0, correctCount: 0 };
+  renderQuestion();
+}
+
+document.getElementById('q-draw-10').addEventListener('click', () => startRound(10));
+document.getElementById('q-draw-20').addEventListener('click', () => startRound(20));
+document.getElementById('q-next').addEventListener('click', () => {
+  if (!qRound) return;
+  if (qRound.index === qRound.questions.length - 1) { finishRound(); return; }
+  qRound.index++;
+  renderQuestion();
+});
+document.getElementById('q-errors-link').addEventListener('click', () => {
+  document.getElementById('review-card').scrollIntoView({ behavior: 'smooth' });
+});
+
 (async () => {
   const user = await loadMe();
   if (!user) return;
@@ -627,5 +771,7 @@ document.getElementById('log-form').addEventListener('submit', async (e) => {
     await loadHistory();
     await loadErrors();
     await loadSubjects();
+    await loadQuestionsMeta();
+    await loadQuestionStats();
   }
 })();

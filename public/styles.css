@@ -170,6 +170,39 @@ textarea { min-height: 70px; resize: vertical; }
 #simulado-card .btn.qty-selected { outline: 3px solid var(--navy-dark); outline-offset: 2px; }
 .simulado-warn { font-weight: 700; color: var(--red); background: #fff; border-radius: 8px; padding: 8px 10px; }
 
+/* Banco de questões — alternativas e gabarito. */
+select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  background: #fff;
+}
+.q-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+.q-option:hover:not(:disabled) { border-color: var(--navy); }
+.q-option:disabled { cursor: default; }
+.q-option.correct { border-color: var(--green); background: #e6f4ea; }
+.q-option.wrong { border-color: var(--red); background: #fdecea; }
+.q-option .q-letter { font-weight: 800; color: var(--navy); margin-right: 8px; }
+.q-feedback { border-radius: 8px; padding: 12px; margin-top: 12px; }
+.q-feedback.ok { background: #e6f4ea; color: var(--green); border: 1px solid #a8d5b5; }
+.q-feedback.bad { background: #fdecea; color: var(--red); border: 1px solid #f5c6c2; }
+.q-statement { font-size: 1.05rem; margin: 12px 0; }
+
 /* Sequência + calendário do mês. */
 .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin-top: 12px; }
 .calendar .cal-head { font-weight: 700; color: var(--muted); font-size: 0.85rem; }

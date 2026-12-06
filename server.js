@@ -395,6 +395,97 @@ app.post('/api/errors/:id/resolve', requireAuth, requireActiveAccess, (req, res)
 app.post('/api/errors/:id/reopen', requireAuth, requireActiveAccess, (req, res) => setErrorResolved(req, res, 0));
 
 // ---------------------------------------------------------------------------
+// Banco de questões — sorteio, resposta e estatísticas por aluno
+// ---------------------------------------------------------------------------
+// As questões vivem em data/questions.json e são sincronizadas para a tabela
+// `questions` a cada boot (db.js → syncQuestions). A listagem NUNCA devolve
+// answer, explanation ou source — o gabarito só aparece depois de responder.
+app.get('/api/questions/meta', requireAuth, requireActiveAccess, (req, res) => {
+  const meta = Object.entries(TOPICS).map(([subject, topics]) => ({ subject, topics: [...topics] }));
+  res.json(meta);
+});
+
+app.get('/api/questions', requireAuth, requireActiveAccess, async (req, res) => {
+  const subject = String(req.query.subject || '').trim();
+  const topic = String(req.query.topic || '').trim();
+  let limit = parseInt(req.query.limit, 10);
+  if (!Number.isFinite(limit) || limit <= 0) limit = 10;
+  limit = Math.min(limit, 50);
+
+  const where = [];
+  const params = [];
+  if (subject) { where.push(`subject = $${params.length + 1}`); params.push(subject); }
+  if (topic) { where.push(`topic = $${params.length + 1}`); params.push(topic); }
+  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+
+  // ORDER BY RANDOM() funciona no Postgres e no SQLite.
+  const rows = await db.all(
+    `SELECT id, subject, topic, type, statement, options
+     FROM questions ${whereSql} ORDER BY RANDOM() LIMIT $${params.length + 1}`,
+    [...params, limit]
+  );
+  res.json({
+    questions: rows.map((r) => {
+      let options = [];
+      try { options = JSON.parse(r.options || '[]'); } catch (e) { options = []; }
+      return { id: r.id, subject: r.subject, topic: r.topic, type: r.type, statement: r.statement, options };
+    }),
+  });
+});
+
+app.post('/api/questions/:id/answer', requireAuth, requireActiveAccess, async (req, res) => {
+  const row = await db.get('SELECT * FROM questions WHERE id = $1', [req.params.id]);
+  if (!row) return res.status(404).json({ error: 'Questão não encontrada.' });
+
+  let options = [];
+  try { options = JSON.parse(row.options || '[]'); } catch (e) { options = []; }
+  const answer = Number(req.body.answer);
+  if (!Number.isInteger(answer) || answer < 0 || answer >= options.length) {
+    return res.status(400).json({ error: 'Resposta inválida. Escolha uma das alternativas.' });
+  }
+
+  const correct = answer === row.answer ? 1 : 0;
+  const nowIso = new Date().toISOString();
+  await db.run(
+    `INSERT INTO question_answers (user_id, question_id, correct, attempts, updated_at)
+     VALUES ($1, $2, $3, 1, $4)
+     ON CONFLICT(user_id, question_id) DO UPDATE SET
+       correct = EXCLUDED.correct,
+       attempts = question_answers.attempts + 1,
+       updated_at = EXCLUDED.updated_at`,
+    [req.user.id, row.id, correct, nowIso]
+  );
+
+  // Errou: o erro vai sozinho para o caderno de erros, para revisar no sábado.
+  if (!correct) {
+    const { date } = spParts();
+    const note = `${row.topic} — ${row.statement}`.slice(0, 500);
+    await db.run(
+      `INSERT INTO error_items (user_id, log_date, note) VALUES ($1, $2, $3)
+       ON CONFLICT(user_id, log_date, note) DO NOTHING`,
+      [req.user.id, date, note]
+    );
+  }
+
+  res.json({ correct: correct === 1, correctAnswer: row.answer, explanation: row.explanation || '' });
+});
+
+app.get('/api/questions/stats', requireAuth, requireActiveAccess, async (req, res) => {
+  const row = await db.get(
+    `SELECT COUNT(*) AS answered, COALESCE(SUM(correct), 0) AS correct
+     FROM question_answers WHERE user_id = $1`,
+    [req.user.id]
+  );
+  const answered = Number(row.answered);
+  const correct = Number(row.correct);
+  res.json({
+    answered,
+    correct,
+    pct: answered > 0 ? Math.round((correct / answered) * 100) : 0,
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Pagamento (PLACEHOLDER — integração futura com Pix via Mercado Pago)
 // ---------------------------------------------------------------------------
 // Pagamento manual via Pix: a chave e o QR Code estão na página /pay.
