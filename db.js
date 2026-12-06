@@ -130,6 +130,206 @@ const TOPICS = {
 const WEEKLY_QUESTION_GOAL = 120;
 
 // ---------------------------------------------------------------------------
+// Links gratuitos por tópico — "Estudar aqui" (rótulo + URL).
+// REGRA: só entram aqui URLs verificadas (página carrega e é sobre o tópico).
+// Tópico sem link verificado fica sem entrada — a interface esconde o bloco.
+// Preenchido com os links verificados em 2026-12-06.
+// ---------------------------------------------------------------------------
+const TOPIC_LINKS = {
+  'Português': {
+    'Interpretação de texto': [
+      { label: 'Interpretação de texto — Toda Matéria', url: 'https://www.todamateria.com.br/exercicios-de-interpretacao-de-texto/' },
+    ],
+    'Ortografia': [
+      { label: 'Ortografia — Toda Matéria', url: 'https://www.todamateria.com.br/ortografia/' },
+    ],
+    'Classes de palavras': [
+      { label: 'Classes de palavras — Toda Matéria', url: 'https://www.todamateria.com.br/classes-de-palavras/' },
+    ],
+    'Verbos': [
+      { label: 'Verbos — PrePara Enem', url: 'https://www.preparaenem.com/portugues/verbos-aspectos-estruturais.htm' },
+    ],
+    'Concordância verbal e nominal': [
+      { label: 'Concordância verbal — Toda Matéria', url: 'https://www.todamateria.com.br/concordancia-verbal/' },
+      { label: 'Concordância nominal — Toda Matéria', url: 'https://www.todamateria.com.br/concordancia-nominal/' },
+    ],
+    'Pontuação': [
+      { label: 'Pontuação — Toda Matéria', url: 'https://www.todamateria.com.br/pontuacao/' },
+    ],
+    'Crase': [
+      { label: 'Crase — Toda Matéria', url: 'https://www.todamateria.com.br/crase/' },
+    ],
+  },
+  'Atualidades': {
+    'Política e economia': [
+      { label: 'Política — Toda Matéria', url: 'https://www.todamateria.com.br/politica/' },
+      { label: 'Economia — Toda Matéria', url: 'https://www.todamateria.com.br/economia/' },
+    ],
+    'Segurança pública': [
+      { label: 'Segurança pública — Wikipédia', url: 'https://pt.wikipedia.org/wiki/Seguran%C3%A7a_p%C3%BAblica' },
+    ],
+    'Meio ambiente': [
+      { label: 'Meio ambiente — Toda Matéria', url: 'https://www.todamateria.com.br/meio-ambiente/' },
+    ],
+    'Tecnologia': [
+      { label: 'Tecnologia — Wikipédia', url: 'https://pt.wikipedia.org/wiki/Tecnologia' },
+    ],
+    'Eventos do Brasil': [
+      { label: 'Eventos do Brasil em 2026 — Wikipédia', url: 'https://pt.wikipedia.org/wiki/2026_no_Brasil' },
+      { label: 'Datas comemorativas do Brasil — Toda Matéria', url: 'https://www.todamateria.com.br/datas-comemorativas/' },
+    ],
+  },
+  'Raciocínio Lógico': {
+    'Proposições': [
+      { label: 'Lógica proposicional — Wikipédia', url: 'https://pt.wikipedia.org/wiki/L%C3%B3gica_proposicional' },
+    ],
+    'Conectivos lógicos': [
+      { label: 'Conectivo lógico — Wikipédia', url: 'https://pt.wikipedia.org/wiki/Conectivo_l%C3%B3gico' },
+    ],
+    'Tabelas-verdade': [
+      { label: 'Tabela-verdade — Wikipédia', url: 'https://pt.wikipedia.org/wiki/Tabela-verdade' },
+    ],
+    'Sequências': [
+      { label: 'Sequência — Wikipédia', url: 'https://pt.wikipedia.org/wiki/Sequ%C3%AAncia' },
+    ],
+    'Problemas de lógica': [
+      { label: 'Questões de raciocínio lógico — Gran Cursos', url: 'https://blog.grancursosonline.com.br/questoes-de-raciocinio-logico-para-concurso/' },
+    ],
+  },
+  'Informática': {
+    'Hardware e software': [
+      { label: 'Hardware — Wikipédia', url: 'https://pt.wikipedia.org/wiki/Hardware' },
+      { label: 'Software — Wikipédia', url: 'https://pt.wikipedia.org/wiki/Software' },
+    ],
+    'Windows e Linux': [
+      { label: 'Microsoft Windows — Wikipédia', url: 'https://pt.wikipedia.org/wiki/Microsoft_Windows' },
+      { label: 'Linux — Wikipédia', url: 'https://pt.wikipedia.org/wiki/Linux' },
+    ],
+    'Editor de texto': [
+      { label: 'Microsoft Word — Wikipédia', url: 'https://pt.wikipedia.org/wiki/Microsoft_Word' },
+    ],
+    'Planilhas': [
+      { label: 'Planilha eletrônica — Wikipédia', url: 'https://pt.wikipedia.org/wiki/Planilha_eletr%C3%B4nica' },
+    ],
+    'Internet': [
+      { label: 'Internet — Wikipédia', url: 'https://pt.wikipedia.org/wiki/Internet' },
+    ],
+  },
+  'Conhecimentos sobre Fortaleza': {
+    'História de Fortaleza': [
+      { label: 'História de Fortaleza — Wikipédia', url: 'https://pt.wikipedia.org/wiki/Hist%C3%B3ria_de_Fortaleza' },
+    ],
+    'Geografia de Fortaleza': [
+      { label: 'Geografia de Fortaleza — Wikipédia', url: 'https://pt.wikipedia.org/wiki/Geografia_de_Fortaleza' },
+    ],
+    'Aspectos sociais de Fortaleza': [
+      { label: 'Conheça Fortaleza — Prefeitura de Fortaleza', url: 'https://www.fortaleza.ce.gov.br/a-cidade' },
+      { label: 'Fortaleza — Wikipédia', url: 'https://pt.wikipedia.org/wiki/Fortaleza' },
+    ],
+    'Legislação municipal de Fortaleza': [
+      { label: 'Lei Orgânica do Município — Prefeitura de Fortaleza', url: 'https://legislacao.pgm.fortaleza.ce.gov.br/index.php/Lei_Org%C3%A2nica_do_Munic%C3%ADpio' },
+    ],
+  },
+  'Constitucional': {
+    'CF, art. 1º ao 5º': [
+      { label: 'Constituição Federal — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' },
+    ],
+    'Direitos fundamentais': [
+      { label: 'Teoria Geral dos Direitos Fundamentais — Jusbrasil', url: 'https://www.jusbrasil.com.br/artigos/teoria-geral-dos-direitos-fundamentais/917640946' },
+      { label: 'Constituição Federal (art. 5º) — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' },
+    ],
+    'Direitos sociais': [
+      { label: 'Artigo 6º da CF: os Direitos Sociais — Jusbrasil', url: 'https://www.jusbrasil.com.br/artigos/artigo-6-da-constituicao-federal-brasileira-os-direitos-sociais/3080310330' },
+      { label: 'Constituição Federal (art. 6º) — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' },
+    ],
+    'Organização do Estado': [
+      { label: 'Organização do Estado na CF — Estratégia Concursos', url: 'https://www.estrategiaconcursos.com.br/blog/organizacao-do-estado/amp/' },
+      { label: 'Constituição Federal (arts. 18 a 43) — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' },
+    ],
+    'Segurança pública — art. 144 da CF': [
+      { label: 'Segurança Pública — Art. 144 CF — Jusbrasil', url: 'https://www.jusbrasil.com.br/artigos/seguranca-publica-art-144-cf/1221138700' },
+      { label: 'Constituição Federal (art. 144) — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' },
+    ],
+  },
+  'Direitos Humanos': {
+    'Declaração Universal dos Direitos Humanos': [
+      { label: 'Direitos Humanos e a Declaração Universal — Toda Matéria', url: 'https://www.todamateria.com.br/direitos-humanos/' },
+    ],
+    'CF, art. 5º — direitos fundamentais': [
+      { label: 'Constituição Federal (art. 5º) — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' },
+    ],
+    'Direitos fundamentais na prática da Guarda': [
+      { label: 'Cartilha SENASP: atuação policial e direitos humanos — gov.br/MJ', url: 'https://www.gov.br/mj/pt-br/assuntos/noticias/cartilha-orienta-policias-na-abordagem-a-grupos-em-situacao-de-vulnerabilidade-1' },
+    ],
+    'Uso da força e abordagem': [
+      { label: 'Portaria 4.226/2010 — Diretrizes sobre o Uso da Força — SENASP', url: 'https://ead.senasp.gov.br/modulos/educacional/material_apoio/portaria_n4226-31-12-2010.pdf' },
+      { label: 'Procedimentos Gerais de Abordagem — Guarda Civil Metropolitana', url: 'https://www.coderp.sp.gov.br/portal/guarda-municipal/pop-abordagem' },
+    ],
+  },
+  'Administrativo': {
+    'Princípios da Administração Pública': [
+      { label: 'Princípios da Administração Pública (LIMPE) — Insper', url: 'https://www.insper.edu.br/pt/conteudos/politicas-publicas/principios-da-administracao-publica' },
+    ],
+    'Poderes administrativos': [
+      { label: 'Poderes Administrativos — Dicionário do Concurseiro', url: 'https://dicionariodoconcurseiro.com.br/resumo-direito-administrativo-poderes-administrativos-visao-geral-e-fundamentos/' },
+    ],
+    'Atos administrativos': [
+      { label: 'Afinal, o que é o Ato Administrativo? — Jusbrasil', url: 'https://www.jusbrasil.com.br/artigos/afinal-o-que-e-o-ato-administrativo/1340553978' },
+      { label: 'Lei 9.784/1999 — Processo Administrativo — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/leis/l9784.htm' },
+    ],
+    'Servidores públicos': [
+      { label: 'Lei 8.112/1990 — Regime dos Servidores Públicos — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm' },
+      { label: 'Constituição Federal (arts. 37 a 41) — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm' },
+    ],
+  },
+  'Penal': {
+    'Crimes — conceito e classificação': [
+      { label: 'Teoria do crime para concurso — SOS Concursos', url: 'https://sosconcursos.com.br/blog/direito-penal/teoria-do-crime/' },
+    ],
+    'Dolo e culpa': [
+      { label: 'Diferença entre Dolo e Culpa — Jusbrasil', url: 'https://www.jusbrasil.com.br/artigos/diferenca-entre-dolo-e-culpa-no-direito-penal/832670241' },
+      { label: 'Teoria do crime: dolo e culpa — SOS Concursos', url: 'https://sosconcursos.com.br/blog/direito-penal/teoria-do-crime/' },
+    ],
+    'Tipos de crime': [
+      { label: 'Classificação dos Crimes — Jusbrasil', url: 'https://www.jusbrasil.com.br/artigos/classificacao-dos-crimes/582645746' },
+    ],
+  },
+  'Processo Penal': {
+    'Processo Penal — inquérito e ação penal': [
+      { label: 'Inquérito, ação penal, provas e procedimentos — Cursa', url: 'https://cursa.app/pt/pagina/processo-penal-para-analista-judiciario-inquerito-acao-penal-provas-e-procedimentos' },
+      { label: 'Código de Processo Penal — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm' },
+    ],
+    'Prisão e flagrante': [
+      { label: 'Prisão Provisória: flagrante, preventiva e mais — Jusbrasil', url: 'https://www.jusbrasil.com.br/artigos/resumo-prisao-provisoria-flagrante-preventiva-domiciliar-temporaria-e-medidas-cautelares/692158145' },
+    ],
+    'Processo Penal — provas e procedimentos': [
+      { label: 'Provas no processo penal — SOS Concursos', url: 'https://sosconcursos.com.br/blog/direito-processual-penal/provas-no-processo-penal/' },
+      { label: 'Inquérito, ação penal, provas e procedimentos — Cursa', url: 'https://cursa.app/pt/pagina/processo-penal-para-analista-judiciario-inquerito-acao-penal-provas-e-procedimentos' },
+    ],
+  },
+  'Legislação Específica': {
+    'Lei 13.022/2014 — Estatuto das Guardas Municipais': [
+      { label: 'Lei 13.022/2014 — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l13022.htm' },
+    ],
+    'Lei 13.675/2018 — SUSP': [
+      { label: 'Lei 13.675/2018 — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13675.htm' },
+    ],
+    'CTB — Código de Trânsito Brasileiro': [
+      { label: 'Lei 9.503/1997 (CTB) — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/leis/l9503compilado.htm' },
+    ],
+    'Lei de Drogas — Lei 11.343/2006': [
+      { label: 'Lei 11.343/2006 — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11343.htm' },
+    ],
+    'Maria da Penha — Lei 11.340/2006': [
+      { label: 'Lei 11.340/2006 — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11340.htm' },
+    ],
+    'ECA — Lei 8.069/1990': [
+      { label: 'Lei 8.069/1990 (ECA) — Planalto', url: 'https://www.planalto.gov.br/ccivil_03/leis/l8069.htm' },
+    ],
+  },
+};
+
+// ---------------------------------------------------------------------------
 // Helpers de consulta — mesma assinatura nos dois backends
 // ---------------------------------------------------------------------------
 function toSqlitePlaceholders(sql) {
@@ -184,7 +384,17 @@ const SCHEMA_PG = `
     subject TEXT NOT NULL,
     title TEXT NOT NULL,
     order_index INTEGER NOT NULL,
+    links TEXT NOT NULL DEFAULT '',
     UNIQUE(subject, order_index)
+  );
+  CREATE TABLE IF NOT EXISTS error_items (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    log_date TEXT NOT NULL,
+    note TEXT NOT NULL,
+    resolved INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE(user_id, log_date, note)
   );
   CREATE TABLE IF NOT EXISTS user_progress (
     user_id INTEGER NOT NULL,
@@ -221,7 +431,18 @@ const SCHEMA_SQLITE = `
     subject TEXT NOT NULL,
     title TEXT NOT NULL,
     order_index INTEGER NOT NULL,
+    links TEXT NOT NULL DEFAULT '',
     UNIQUE(subject, order_index)
+  );
+  CREATE TABLE IF NOT EXISTS error_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    log_date TEXT NOT NULL,
+    note TEXT NOT NULL,
+    resolved INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(user_id, log_date, note),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   );
   CREATE TABLE IF NOT EXISTS user_progress (
     user_id INTEGER NOT NULL,
@@ -269,13 +490,14 @@ async function syncTopics() {
     }
     // Desloca os índices para liberar os slots 0..n de cada matéria.
     await q.run('UPDATE topics SET order_index = order_index + 10000');
-    // Insere os que faltam e acerta a ordem de todos.
+    // Insere os que faltam e acerta a ordem e os links de todos.
     for (const t of expected) {
+      const linksJson = JSON.stringify((TOPIC_LINKS[t.subject] && TOPIC_LINKS[t.subject][t.title]) || []);
       const row = await q.get('SELECT id FROM topics WHERE subject = $1 AND title = $2', [t.subject, t.title]);
       if (!row) {
-        await q.run('INSERT INTO topics (subject, title, order_index) VALUES ($1, $2, $3)', [t.subject, t.title, t.order]);
+        await q.run('INSERT INTO topics (subject, title, order_index, links) VALUES ($1, $2, $3, $4)', [t.subject, t.title, t.order, linksJson]);
       } else {
-        await q.run('UPDATE topics SET order_index = $1 WHERE id = $2', [t.order, row.id]);
+        await q.run('UPDATE topics SET order_index = $1, links = $2 WHERE id = $3', [t.order, linksJson, row.id]);
       }
     }
   };
@@ -310,6 +532,16 @@ async function syncTopics() {
 
 async function init() {
   await exec(USE_PG ? SCHEMA_PG : SCHEMA_SQLITE);
+  // Migração leve: bancos criados antes da coluna `links` (ex.: o Neon em
+  // produção) ganham a coluna sem apagar nada.
+  if (USE_PG) {
+    await pool.query(`ALTER TABLE topics ADD COLUMN IF NOT EXISTS links TEXT NOT NULL DEFAULT ''`);
+  } else {
+    const cols = sqliteDb.prepare('PRAGMA table_info(topics)').all();
+    if (!cols.some((c) => c.name === 'links')) {
+      sqliteDb.exec(`ALTER TABLE topics ADD COLUMN links TEXT NOT NULL DEFAULT ''`);
+    }
+  }
   await syncTopics();
 }
 
@@ -320,6 +552,18 @@ const ready = init();
 async function topicsFor(subject) {
   const rows = await all('SELECT title FROM topics WHERE subject = $1 ORDER BY order_index ASC', [subject]);
   return rows.map((r) => r.title);
+}
+
+// Links gratuitos de estudo de um tópico (vindos do banco, via syncTopics).
+async function topicLinksFor(subject, title) {
+  const row = await get('SELECT links FROM topics WHERE subject = $1 AND title = $2', [subject, title]);
+  if (!row || !row.links) return [];
+  try {
+    const arr = JSON.parse(row.links);
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
 }
 
 async function nextTopicFor(userId, subject) {
@@ -354,9 +598,11 @@ async function advanceTopic(userId, subject) {
 module.exports = {
   db: { all, get, run, exec },
   TOPICS,
+  TOPIC_LINKS,
   WEEK_PLAN,
   WEEKLY_QUESTION_GOAL,
   topicsFor,
+  topicLinksFor,
   nextTopicFor,
   advanceTopic,
   ready,

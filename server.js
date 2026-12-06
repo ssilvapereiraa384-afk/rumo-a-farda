@@ -17,7 +17,7 @@ const express = require('express');
 const session = require('express-session');
 const bcrypt = require('bcryptjs');
 const path = require('node:path');
-const { db, WEEK_PLAN, WEEKLY_QUESTION_GOAL, nextTopicFor, advanceTopic, ready } = require('./db');
+const { db, WEEK_PLAN, WEEKLY_QUESTION_GOAL, nextTopicFor, topicLinksFor, advanceTopic, ready } = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -188,7 +188,13 @@ app.get('/api/today', requireAuth, requireActiveAccess, async (req, res) => {
   const direction = [];
   for (const subject of subjects) {
     const next = await nextTopicFor(req.user.id, subject);
-    direction.push({ subject, nextTopic: next ? next.title : null, index: next ? next.index : 0, total: next ? next.total : 0 });
+    direction.push({
+      subject,
+      nextTopic: next ? next.title : null,
+      index: next ? next.index : 0,
+      total: next ? next.total : 0,
+      links: next ? await topicLinksFor(subject, next.title) : [],
+    });
   }
 
   const log = await db.get('SELECT * FROM study_logs WHERE user_id = $1 AND date = $2', [req.user.id, date]);
@@ -264,6 +270,17 @@ app.post('/api/log', requireAuth, requireActiveAccess, async (req, res) => {
     [req.user.id, date, topic, questionsDone, questionsCorrect, errorsNote, nowIso]
   );
 
+  // Caderno de erros: cada linha da nota vira um item de revisão (sem duplicar
+  // a mesma linha do mesmo dia). O aluno revisa os itens no sábado.
+  const errorLines = errorsNote.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  for (const line of errorLines) {
+    await db.run(
+      `INSERT INTO error_items (user_id, log_date, note) VALUES ($1, $2, $3)
+       ON CONFLICT(user_id, log_date, note) DO NOTHING`,
+      [req.user.id, date, line.slice(0, 500)]
+    );
+  }
+
   res.json({
     ok: true,
     errors: questionsDone - questionsCorrect,
@@ -291,6 +308,7 @@ app.get('/api/subjects', requireAuth, requireActiveAccess, async (req, res) => {
         studied: next.index,
         total: next.total,
         nextTopic: next.title,
+        links: await topicLinksFor(subject, next.title),
       });
     }
   }
@@ -316,6 +334,40 @@ app.get('/api/history', requireAuth, requireActiveAccess, async (req, res) => {
     })),
   });
 });
+
+// ---------------------------------------------------------------------------
+// Caderno de erros — itens de revisão criados a partir das notas do log
+// ---------------------------------------------------------------------------
+app.get('/api/errors', requireAuth, requireActiveAccess, async (req, res) => {
+  const unresolved = await db.all(
+    `SELECT e.id, e.log_date, e.note, e.resolved, l.topic AS topic
+     FROM error_items e LEFT JOIN study_logs l
+       ON l.user_id = e.user_id AND l.date = e.log_date
+     WHERE e.user_id = $1 AND e.resolved = 0 ORDER BY e.log_date DESC, e.id ASC`,
+    [req.user.id]
+  );
+  const resolved = await db.all(
+    `SELECT e.id, e.log_date, e.note, e.resolved, l.topic AS topic
+     FROM error_items e LEFT JOIN study_logs l
+       ON l.user_id = e.user_id AND l.date = e.log_date
+     WHERE e.user_id = $1 AND e.resolved = 1 ORDER BY e.log_date DESC, e.id DESC LIMIT 20`,
+    [req.user.id]
+  );
+  res.json({ unresolved, resolved });
+});
+
+async function setErrorResolved(req, res, value) {
+  const id = Number(req.params.id);
+  const row = await db.get('SELECT id FROM error_items WHERE id = $1 AND user_id = $2', [id, req.user.id]);
+  if (!row) return res.status(404).json({ error: 'Erro não encontrado.' });
+  await db.run('UPDATE error_items SET resolved = $1 WHERE id = $2', [value, id]);
+  res.json({ ok: true });
+}
+
+// "Acertei na revisão" — o erro sai da lista de revisão.
+app.post('/api/errors/:id/resolve', requireAuth, requireActiveAccess, (req, res) => setErrorResolved(req, res, 1));
+// "Ainda erro" — o erro volta (ou continua) na lista de revisão.
+app.post('/api/errors/:id/reopen', requireAuth, requireActiveAccess, (req, res) => setErrorResolved(req, res, 0));
 
 // ---------------------------------------------------------------------------
 // Pagamento (PLACEHOLDER — integração futura com Pix via Mercado Pago)

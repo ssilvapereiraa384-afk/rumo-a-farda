@@ -19,21 +19,53 @@
   <div class="success" id="success"></div>
 
   <div id="tracker" style="display:none;">
-    <section class="card direction-card">
-      <p class="direction-label">Direcionamento de hoje — estudar isto <span id="today-date"></span></p>
+    <section class="card direction-card" id="mission-card">
+      <p class="direction-label">Missão de hoje — estudar isto <span id="today-date"></span></p>
       <div id="direction"></div>
       <p id="sunday-note" style="display:none;">Hoje é domingo — descanso com a família. Nos vemos segunda às 21h30.</p>
       <div id="saturday-note" style="display:none;">
         <p class="direction-label">Revisão geral</p>
         <p>Depois da teoria, revisa os itens marcados na semana — eles estão na seção Revisar no sábado, logo abaixo.</p>
       </div>
+      <div class="btn-row" id="start-row" style="display:none;">
+        <button class="btn dark" type="button" id="start-mission">▶ Começar — teoria (40 min)</button>
+      </div>
     </section>
 
-    <section class="card">
+    <section class="card" id="steps-card">
       <h2>Etapas da noite</h2>
-      <label class="step"><input type="checkbox" data-step="teoria"> <span><strong>Teoria</strong> <span class="muted">21h30 – 22h10</span></span></label>
-      <label class="step"><input type="checkbox" data-step="questoes"> <span><strong>Questões (sem olhar o gabarito)</strong> <span class="muted">22h20 – 23h00</span></span></label>
-      <label class="step"><input type="checkbox" data-step="correcao"> <span><strong>Correção e caderno de erros</strong> <span class="muted">até 23h30</span></span></label>
+      <div class="step-row">
+        <label class="step"><input type="checkbox" data-step="teoria"> <span><strong>Teoria</strong> <span class="muted">21h30 – 22h10</span></span></label>
+        <div class="timer" data-timer="teoria">
+          <span class="timer-display">40:00</span>
+          <button type="button" class="btn small timer-btn">Iniciar</button>
+        </div>
+      </div>
+      <div class="step-row">
+        <label class="step"><input type="checkbox" data-step="questoes"> <span><strong>Questões (sem olhar o gabarito)</strong> <span class="muted">22h20 – 23h00</span></span></label>
+        <div class="timer" data-timer="questoes">
+          <span class="timer-display">40:00</span>
+          <button type="button" class="btn small timer-btn">Iniciar</button>
+        </div>
+      </div>
+      <div class="step-row">
+        <label class="step"><input type="checkbox" data-step="correcao"> <span><strong>Correção e caderno de erros</strong> <span class="muted">até 23h30</span></span></label>
+        <div class="timer" data-timer="correcao">
+          <span class="timer-display">30:00</span>
+          <button type="button" class="btn small timer-btn">Iniciar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="streak-card">
+      <h2>Sua sequência</h2>
+      <p><span class="badge gold" id="streak-badge">0 dias seguidos</span> <span class="muted" id="streak-note"></span></p>
+      <div id="calendar" class="calendar"></div>
+    </section>
+
+    <section class="card" id="review-card">
+      <h2>Revisar no sábado</h2>
+      <div id="saturday-review"><p class="muted">Carregando…</p></div>
     </section>
 
     <section class="card">
@@ -58,11 +90,6 @@
           <button class="btn" type="submit">Salvar registro de hoje</button>
         </div>
       </form>
-    </section>
-
-    <section class="card">
-      <h2>Revisar no sábado</h2>
-      <div id="saturday-review"><p class="muted">Carregando…</p></div>
     </section>
 
     <section class="card">

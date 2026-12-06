@@ -25,6 +25,8 @@ function escapeHtml(s) {
 // Segunda a domingo da semana atual (preenchido por loadToday).
 let weekStart = null;
 let weekEnd = null;
+let todayStr = null;
+let lastHistory = [];
 
 document.getElementById('logout-link').addEventListener('click', async (e) => {
   e.preventDefault();
@@ -85,11 +87,19 @@ async function loadToday() {
   if (!res.ok) { showError('Não foi possível carregar o direcionamento de hoje.'); return; }
   const data = await res.json();
   document.getElementById('tracker').style.display = 'block';
+  todayStr = data.date;
 
   const [y, m, d] = data.date.split('-').map(Number);
   const dateStr = new Date(y, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
   document.getElementById('today-date').textContent = `— ${dateStr}`;
   initSteps(data.date);
+  initTimers(data.date);
+
+  // No sábado, a revisão de erros aparece em primeiro.
+  if (data.isSaturday) {
+    const tracker = document.getElementById('tracker');
+    tracker.insertBefore(document.getElementById('review-card'), tracker.firstChild);
+  }
 
   const dir = document.getElementById('direction');
   if (data.isSunday) {
@@ -102,11 +112,13 @@ async function loadToday() {
           <div class="direction-subject">${escapeHtml(item.subject)}</div>
           <div class="direction-topic">${escapeHtml(item.nextTopic || '—')}</div>
           <div class="direction-meta">Tópico ${item.index + 1} de ${item.total}</div>
+          ${item.links && item.links.length ? `<div class="direction-links">Estudar aqui: ${item.links.map((l) => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.label)}</a>`).join(' • ')}</div>` : ''}
         </div>
         <button class="btn dark" data-subject="${escapeHtml(item.subject)}">✓ Estudei este</button>
       </div>`).join('');
     if (data.isSaturday) document.getElementById('saturday-note').style.display = 'block';
   }
+  document.getElementById('start-row').style.display = data.isSunday ? 'none' : 'flex';
 
   dir.querySelectorAll('button[data-subject]').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -166,20 +178,68 @@ async function loadHistory() {
         </tr>`;
       }).join('')}</tbody></table>`;
   }
+  lastHistory = history;
+  renderStreakAndCalendar(history);
+}
 
-  // Revisar no sábado — os erros anotados nesta semana (segunda a sábado).
-  const review = document.getElementById('saturday-review');
-  const weekNotes = history.filter(
-    (h) => (!weekStart || h.date >= weekStart) && (!weekEnd || h.date <= weekEnd) && (h.errorsNote || '').trim()
-  );
-  if (weekNotes.length === 0) {
-    review.innerHTML = '<p class="muted">Nenhum erro anotado nesta semana. Sábado é só revisão leve.</p>';
-  } else {
-    review.innerHTML = `<ul class="review-list">${weekNotes.map((h) => {
-      const [y, m, d] = h.date.split('-').map(Number);
-      return `<li><strong>${new Date(y, m - 1, d).toLocaleDateString('pt-BR')} — ${escapeHtml(h.topic || 'Registro do dia')}:</strong> ${escapeHtml(h.errorsNote)}</li>`;
-    }).join('')}</ul>`;
+// Revisar no sábado — itens do caderno de erros, com "Acertei" / "Ainda erro".
+async function loadErrors() {
+  const box = document.getElementById('saturday-review');
+  const res = await fetch('/api/errors');
+  if (!res.ok) { box.innerHTML = '<p class="muted">Não foi possível carregar os erros.</p>'; return; }
+  const { unresolved, resolved } = await res.json();
+
+  const itemHtml = (item, isResolved) => {
+    const [y, m, d] = item.log_date.split('-').map(Number);
+    const dateStr = new Date(y, m - 1, d).toLocaleDateString('pt-BR');
+    return `<li class="error-item${isResolved ? ' resolved' : ''}">
+      <div><strong>${dateStr}${item.topic ? ` — ${escapeHtml(item.topic)}` : ''}:</strong> ${escapeHtml(item.note)}</div>
+      <div class="btn-row">
+        ${isResolved
+          ? `<button class="btn small secondary" data-reopen="${item.id}">Ainda erro</button>`
+          : `<button class="btn small" data-resolve="${item.id}">✓ Acertei na revisão</button>
+             <button class="btn small secondary" data-reopen="${item.id}">Ainda erro</button>`}
+      </div>
+    </li>`;
+  };
+
+  let html = '';
+  if (unresolved.length > 0) {
+    html += `<p>Erros para revisar — marque o que você já acertou:</p><ul class="review-list">${unresolved.map((i) => itemHtml(i, false)).join('')}</ul>`;
   }
+  if (resolved.length > 0) {
+    html += `<p class="muted" style="margin-top:12px;">Já revisados:</p><ul class="review-list">${resolved.map((i) => itemHtml(i, true)).join('')}</ul>`;
+  }
+  if (!html) {
+    // Sem itens ainda: mostra as anotações antigas da semana (de antes deste recurso).
+    const weekNotes = lastHistory.filter(
+      (h) => (!weekStart || h.date >= weekStart) && (!weekEnd || h.date <= weekEnd) && (h.errorsNote || '').trim()
+    );
+    if (weekNotes.length === 0) {
+      html = '<p class="muted">Nenhum erro anotado nesta semana. Sábado é só revisão leve.</p>';
+    } else {
+      html = `<ul class="review-list">${weekNotes.map((h) => {
+        const [y, m, d] = h.date.split('-').map(Number);
+        return `<li><strong>${new Date(y, m - 1, d).toLocaleDateString('pt-BR')} — ${escapeHtml(h.topic || 'Registro do dia')}:</strong> ${escapeHtml(h.errorsNote)}</li>`;
+      }).join('')}</ul>`;
+    }
+  }
+  box.innerHTML = html;
+
+  box.querySelectorAll('[data-resolve]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      await fetch(`/api/errors/${btn.dataset.resolve}/resolve`, { method: 'POST' });
+      showSuccess('Erro marcado como acertado. Ele saiu da lista de revisão.');
+      loadErrors();
+    });
+  });
+  box.querySelectorAll('[data-reopen]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      await fetch(`/api/errors/${btn.dataset.reopen}/reopen`, { method: 'POST' });
+      showSuccess('Mantido na lista — revise de novo na próxima semana.');
+      loadErrors();
+    });
+  });
 }
 
 // Matérias e progresso — todas as matérias do plano com o próximo tópico.
@@ -206,11 +266,176 @@ function initSteps(dateStr) {
   try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { saved = {}; }
   document.querySelectorAll('.step input[type="checkbox"]').forEach((box) => {
     box.checked = !!saved[box.dataset.step];
+    if (box.dataset.bound) return;
+    box.dataset.bound = '1';
     box.addEventListener('change', () => {
       saved[box.dataset.step] = box.checked;
       try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) { /* sem armazenamento */ }
     });
   });
+}
+
+// Cronômetros das etapas — contagem regressiva, salva por data no celular.
+const TIMER_MINUTES = { teoria: 40, questoes: 40, correcao: 30 };
+let timerDate = null;
+let timerState = {};
+
+function timerKey(dateStr) { return `rf-timers-${dateStr}`; }
+function saveTimers() {
+  try { localStorage.setItem(timerKey(timerDate), JSON.stringify(timerState)); } catch (e) { /* sem armazenamento */ }
+}
+function fmtClock(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+function renderTimer(step) {
+  const box = document.querySelector(`.timer[data-timer="${step}"]`);
+  if (!box) return;
+  const t = timerState[step];
+  box.querySelector('.timer-display').textContent = fmtClock(t.remaining);
+  box.classList.toggle('done', t.remaining === 0);
+  box.querySelector('.timer-btn').textContent = t.remaining === 0 ? 'Recomeçar' : (t.running ? 'Pausar' : 'Iniciar');
+}
+function renderAllTimers() { Object.keys(TIMER_MINUTES).forEach(renderTimer); }
+
+function markStepDone(step) {
+  const box = document.querySelector(`.step input[data-step="${step}"]`);
+  if (box && !box.checked) {
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+  }
+}
+
+function finishStep(step, silent) {
+  const t = timerState[step];
+  t.remaining = 0;
+  t.running = false;
+  saveTimers();
+  renderTimer(step);
+  markStepDone(step);
+  if (!silent) {
+    const name = step === 'teoria' ? 'Teoria' : step === 'questoes' ? 'Questões' : 'Correção';
+    showSuccess(`Tempo da ${name} acabou. Bora para a próxima etapa!`);
+  }
+}
+
+function initTimers(dateStr) {
+  timerDate = dateStr;
+  try { timerState = JSON.parse(localStorage.getItem(timerKey(dateStr)) || '{}'); } catch (e) { timerState = {}; }
+  const now = Date.now();
+  for (const [step, mins] of Object.entries(TIMER_MINUTES)) {
+    if (!timerState[step] || typeof timerState[step].remaining !== 'number') {
+      timerState[step] = { remaining: mins * 60, running: false, updatedAt: now };
+    }
+    const t = timerState[step];
+    if (t.running) {
+      t.remaining = Math.max(0, t.remaining - Math.floor((now - t.updatedAt) / 1000));
+      t.updatedAt = now;
+      if (t.remaining === 0) { t.running = false; finishStep(step, true); }
+    }
+  }
+  saveTimers();
+  renderAllTimers();
+}
+
+function toggleTimer(step) {
+  const t = timerState[step];
+  if (!t) return;
+  const now = Date.now();
+  if (t.remaining === 0) {
+    t.remaining = TIMER_MINUTES[step] * 60;
+    t.running = true;
+    t.updatedAt = now;
+  } else if (t.running) {
+    t.remaining = Math.max(0, t.remaining - Math.floor((now - t.updatedAt) / 1000));
+    t.running = false;
+    t.updatedAt = now;
+  } else {
+    t.running = true;
+    t.updatedAt = now;
+  }
+  saveTimers();
+  renderTimer(step);
+}
+
+setInterval(() => {
+  if (!timerDate) return;
+  const now = Date.now();
+  let changed = false;
+  for (const step of Object.keys(TIMER_MINUTES)) {
+    const t = timerState[step];
+    if (t && t.running) {
+      t.remaining = Math.max(0, t.remaining - Math.floor((now - t.updatedAt) / 1000));
+      t.updatedAt = now;
+      changed = true;
+      if (t.remaining === 0) { t.running = false; finishStep(step, false); }
+    }
+  }
+  if (changed) { saveTimers(); renderAllTimers(); }
+}, 1000);
+
+document.querySelectorAll('.timer-btn').forEach((btn) => {
+  btn.addEventListener('click', () => toggleTimer(btn.closest('.timer').dataset.timer));
+});
+
+document.getElementById('start-mission').addEventListener('click', () => {
+  const t = timerState.teoria;
+  if (t && t.remaining > 0 && !t.running) toggleTimer('teoria');
+  document.getElementById('steps-card').scrollIntoView({ behavior: 'smooth' });
+});
+
+// Sequência de dias + calendário do mês — tudo no cliente, a partir do histórico.
+function parseYMD(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+function fmtYMD(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function computeStreak(dates) {
+  const set = new Set(dates);
+  if (!todayStr) return 0;
+  const cursor = parseYMD(todayStr);
+  // Se hoje é dia de estudo e ainda não tem registro, a sequência conta até ontem.
+  if (cursor.getDay() !== 0 && !set.has(todayStr)) cursor.setDate(cursor.getDate() - 1);
+  let streak = 0;
+  for (let i = 0; i < 400; i++) {
+    if (cursor.getDay() === 0) { cursor.setDate(cursor.getDate() - 1); continue; } // domingo não quebra
+    if (set.has(fmtYMD(cursor))) { streak++; cursor.setDate(cursor.getDate() - 1); }
+    else break;
+  }
+  return streak;
+}
+
+function renderStreakAndCalendar(history) {
+  const dates = history.map((h) => h.date);
+  const streak = computeStreak(dates);
+  document.getElementById('streak-badge').textContent = streak === 1 ? '1 dia seguido' : `${streak} dias seguidos`;
+  document.getElementById('streak-note').textContent = streak > 0
+    ? 'Sem falhar de segunda a sábado.'
+    : 'Registre hoje para começar a sequência.';
+  const set = new Set(dates);
+  const today = todayStr ? parseYMD(todayStr) : new Date();
+  const y = today.getFullYear();
+  const m = today.getMonth();
+  const first = new Date(y, m, 1);
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const monthName = today.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  let html = `<p class="muted" style="margin:0 0 4px;"><strong>${monthName}</strong></p><div class="calendar">`;
+  ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].forEach((h) => { html += `<div class="cal-head">${h}</div>`; });
+  for (let i = 0; i < first.getDay(); i++) html += '<div></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = fmtYMD(new Date(y, m, d));
+    const cls = ['cal-day'];
+    if (set.has(key)) cls.push('has-log');
+    if (key === todayStr) cls.push('today');
+    if (key > todayStr) cls.push('future');
+    html += `<div class="${cls.join(' ')}">${d}</div>`;
+  }
+  html += '</div>';
+  document.getElementById('calendar').innerHTML = html;
 }
 
 function updateLive() {
@@ -240,6 +465,7 @@ document.getElementById('log-form').addEventListener('submit', async (e) => {
   showSuccess(`Registro salvo! Erros: ${data.errors} • Acerto: ${data.pct}%.`);
   loadToday();
   loadHistory();
+  loadErrors();
 });
 
 (async () => {
@@ -248,6 +474,7 @@ document.getElementById('log-form').addEventListener('submit', async (e) => {
   if (user.accessActive) {
     await loadToday();
     await loadHistory();
+    await loadErrors();
     await loadSubjects();
   }
 })();

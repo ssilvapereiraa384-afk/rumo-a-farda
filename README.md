@@ -114,3 +114,27 @@ Mesmo fluxo: novo projeto a partir do repositório, `npm install` / `npm start`,
 - Sessão por cookie `httpOnly` + `sameSite=lax`.
 - Rotas da API exigem login; o rastreador exige acesso dentro da validade de 1 ano; `/api/admin/users` exige `is_admin`.
 - Antes de colocar em produção: definir `SESSION_SECRET`, servir por HTTPS e trocar o `MemoryStore` do `express-session` por um store persistente (ex.: `connect-sqlite3`) para não perder sessões a cada reinício.
+
+## Missão de hoje (v2 — 2026-12-06)
+
+Ao abrir o app, um único cartão "Missão de hoje" mostra o que fazer, quando e
+por onde começar, nesta ordem:
+
+1. **Tópico de hoje + links "Estudar aqui"** — cada um dos 51 tópicos tem 1–2
+   links gratuitos verificados (Planalto, Toda Matéria, Wikipédia, Prefeitura
+   de Fortaleza etc.). Os links ficam em `TOPIC_LINKS` (`db.js`) e o
+   `syncTopics()` grava/atualiza a coluna `links` da tabela `topics` a cada
+   boot. Tópico sem link verificado fica sem link (a interface esconde o
+   bloco) — nunca inventar URLs.
+2. **Etapas da noite com cronômetro** — Teoria 40 min, Questões 40 min,
+   Correção 30 min. Contagem regressiva com iniciar/pausar, estado por data no
+   `localStorage` (o refresh não perde) e, ao terminar, a etapa é marcada no
+   checklist. Botão "Começar" na missão inicia o cronômetro da teoria.
+3. **Sequência + calendário** — badge "X dias seguidos" (segunda a sábado com
+   registro; domingo nunca quebra) e calendário do mês com ponto nos dias com
+   registro. Tudo no cliente, a partir de `GET /api/history`.
+4. **Revisão de erros no sábado** — cada linha do caderno de erros vira um
+   item na tabela `error_items` (sem duplicar). `GET /api/errors`,
+   `POST /api/errors/:id/resolve` ("Acertei na revisão") e
+   `/reopen` ("Ainda erro"), só o dono do item pode alterar. No sábado, a
+   revisão aparece em primeiro na missão.

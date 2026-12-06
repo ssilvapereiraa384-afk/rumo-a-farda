@@ -150,9 +150,34 @@ textarea { min-height: 70px; resize: vertical; }
 .direction-card #saturday-note { border-top: 1px solid rgba(15, 42, 74, 0.25); margin-top: 12px; padding-top: 4px; }
 
 /* Etapas da noite — checklist do dia. */
-.step { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); font-weight: 400; cursor: pointer; }
-.step:last-child { border-bottom: none; }
+.step-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.step-row:last-child { border-bottom: none; }
+.step { display: flex; gap: 10px; align-items: flex-start; padding: 0; border-bottom: none; flex: 1; font-weight: 400; cursor: pointer; }
 .step input { width: 22px; height: 22px; margin-top: 2px; flex-shrink: 0; accent-color: var(--navy); }
+
+/* Cronômetro de cada etapa — contagem regressiva. */
+.timer { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.timer-display { font-weight: 800; font-size: 1.2rem; color: var(--navy); font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
+.timer.done .timer-display { color: var(--green); }
+
+/* Links "Estudar aqui" dentro do cartão amarelo da missão. */
+.direction-links { margin-top: 8px; font-size: 0.95rem; }
+.direction-links a { color: var(--navy-dark); font-weight: 700; }
+.topic-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Sequência + calendário do mês. */
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin-top: 12px; }
+.calendar .cal-head { font-weight: 700; color: var(--muted); font-size: 0.85rem; }
+.calendar .cal-day { padding: 6px 0; border-radius: 6px; }
+.calendar .cal-day.has-log { background: var(--navy); color: #fff; font-weight: 700; }
+.calendar .cal-day.future { color: #c3ccd5; }
+.calendar .cal-day.today { outline: 2px solid var(--accent); }
+
+/* Caderno de erros — itens de revisão. */
+.error-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.error-item:last-child { border-bottom: none; }
+.error-item.resolved { opacity: 0.7; }
+.error-item .btn-row { margin-top: 8px; }
 
 /* Revisar no sábado — erros da semana. */
 .review-list { padding-left: 20px; margin: 0; }
