@@ -22,7 +22,7 @@ npm start
 ```
 
 1. Abra a página inicial e clique em **Criar minha conta**.
-2. **O primeiro cadastro vira o administrador** — o Felipe deve ser o primeiro a criar conta (ou defina `ADMIN_EMAIL` com o email dele antes de subir o servidor).
+2. **O primeiro cadastro vira o administrador** — o dono deve ser o primeiro a criar conta (ou defina `ADMIN_EMAIL` com o email dele antes de subir o servidor).
 3. Faça login e use a tabela em `/app`. O acesso vale 1 ano a partir da criação da conta.
 
 Variáveis de ambiente úteis:
@@ -53,9 +53,9 @@ rumo-a-farda/
 
 ## Pagamento via Pix (manual — ativo)
 
-A página pública **`/pay`** mostra a chave Pix do Felipe (aleatória), o QR Code
+A página pública **`/pay`** mostra a chave Pix do dono (aleatória), o QR Code
 (`public/images/pix-qrcode.png`) e o código copia e cola (BR Code, R$ 99,90,
-destinatário Felipe, Fortaleza). O aluno paga no app do banco, envia o
+destinatário com o primeiro nome do dono, Fortaleza). O aluno paga no app do banco, envia o
 comprovante com o email da conta e o admin libera 1 ano de acesso no botão
 **"Liberar 1 ano"** da página `/admin` (`POST /api/admin/users/:id/grant`).
 
@@ -84,7 +84,7 @@ A rota `POST /api/pay/pix` hoje apenas aponta para `/pay`. Para automatizar:
    - **Environment:** `Node`
 3. Em **Environment Variables**, defina:
    - `SESSION_SECRET` — uma string longa e aleatória
-   - `ADMIN_EMAIL` — o email do Felipe
+   - `ADMIN_EMAIL` — o email do dono
 4. **Atenção ao banco:** o SQLite é um arquivo local. No plano gratuito do Render o disco é efêmero — a cada deploy/reinício os dados somem. Para produção, use um **Persistent Disk** (plano pago) ou migre o banco para Postgres (o código de acesso precisaria ser adaptado).
 
 ### Alternativa — Railway

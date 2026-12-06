@@ -291,7 +291,7 @@ app.post('/api/pay/pix', requireAuth, (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// Admin — Felipe (dono): lista usuários e validade do acesso
+// Admin — dono: lista usuários e validade do acesso
 // ---------------------------------------------------------------------------
 app.get('/api/admin/users', requireAuth, requireAdmin, (req, res) => {
   const rows = db
