@@ -32,6 +32,30 @@ document.getElementById('logout-link').addEventListener('click', async (e) => {
   location.href = '/';
 });
 
+document.getElementById('password-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('password-error');
+  const ok = document.getElementById('password-ok');
+  err.style.display = 'none';
+  ok.style.display = 'none';
+  const res = await fetch('/api/auth/change-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      currentPassword: document.getElementById('current-password').value,
+      newPassword: document.getElementById('new-password').value,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    err.textContent = data.error || 'Não consegui trocar a senha.';
+    err.style.display = 'block';
+    return;
+  }
+  ok.style.display = 'block';
+  e.target.reset();
+});
+
 async function loadMe() {
   const res = await fetch('/api/me');
   if (res.status === 401) { location.href = '/auth'; return null; }

@@ -91,6 +91,20 @@
     <p class="muted"><a href="https://wa.me/5585992781335?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20Rumo%20%C3%A0%20Farda." target="_blank" rel="noopener">Dúvidas? Chama no WhatsApp</a></p>
   </section>
 
+  <section class="card" id="password-card">
+    <h2>Trocar senha</h2>
+    <p class="muted">Escolha uma senha que você lembre. Depois, quando o Chrome perguntar, toque em "Salvar" — aí a digital do celular preenche sozinha na próxima vez.</p>
+    <div id="password-error" class="error" style="display:none;"></div>
+    <div id="password-ok" class="success" style="display:none;">Senha trocada.</div>
+    <form id="password-form">
+      <label for="current-password">Senha atual</label>
+      <input id="current-password" type="password" required autocomplete="current-password" />
+      <label for="new-password">Senha nova</label>
+      <input id="new-password" type="password" required autocomplete="new-password" />
+      <button type="submit">Trocar senha</button>
+    </form>
+  </section>
+
   <section class="card" id="expired-card" style="display:none;">
     <h2>Acesso não liberado</h2>
     <p>Para estudar na plataforma, pague R$ 99,90 via Pix. O acesso vale 1 ano. Se você já pagou, envie o comprovante com o email da sua conta e aguarde a liberação.</p>

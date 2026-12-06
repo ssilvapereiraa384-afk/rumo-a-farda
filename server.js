@@ -34,7 +34,7 @@ app.use(
     secret: SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true, sameSite: 'lax', maxAge: 7 * 24 * 60 * 60 * 1000 },
+    cookie: { httpOnly: true, sameSite: 'lax', maxAge: 30 * 24 * 60 * 60 * 1000 }, // 30 dias: abre a tabela sem pedir senha de novo
   })
 );
 app.use(express.static(path.join(__dirname, 'public')));
@@ -158,6 +158,21 @@ app.post('/api/auth/login', async (req, res) => {
 
 app.post('/api/auth/logout', (req, res) => {
   req.session.destroy(() => res.json({ ok: true }));
+});
+
+// Trocar a própria senha (logado). Serve para o dono e para os alunos.
+app.post('/api/auth/change-password', requireAuth, async (req, res) => {
+  const currentPassword = String(req.body.currentPassword || '');
+  const newPassword = String(req.body.newPassword || '');
+  if (!bcrypt.compareSync(currentPassword, req.user.password_hash)) {
+    return res.status(401).json({ error: 'Senha atual incorreta.' });
+  }
+  if (newPassword.length < 6) {
+    return res.status(400).json({ error: 'A senha nova precisa ter pelo menos 6 caracteres.' });
+  }
+  const hash = bcrypt.hashSync(newPassword, 10);
+  await db.run('UPDATE users SET password_hash = $1 WHERE id = $2', [hash, req.user.id]);
+  res.json({ ok: true });
 });
 
 app.get('/api/me', requireAuth, (req, res) => {
