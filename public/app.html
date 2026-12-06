@@ -18,25 +18,22 @@
   <div class="error" id="error"></div>
   <div class="success" id="success"></div>
 
-  <section class="card" id="user-card">
-    <h2 id="greeting">Olá!</h2>
-    <p class="muted" id="access-info"></p>
-    <p><span class="badge gold" id="expiry-badge"></span></p>
-    <p class="muted"><a href="https://wa.me/5585992781335?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20Rumo%20%C3%A0%20Farda." target="_blank" rel="noopener">Dúvidas? Chama no WhatsApp</a></p>
-  </section>
-
-  <section class="card" id="expired-card" style="display:none;">
-    <h2>Acesso não liberado</h2>
-    <p>Para estudar na plataforma, pague R$ 99,90 via Pix. O acesso vale 1 ano. Se você já pagou, envie o comprovante com o email da sua conta e aguarde a liberação.</p>
-    <a class="btn" href="/pay">Pagar via Pix — R$ 99,90 / 1 ano</a>
-  </section>
-
   <div id="tracker" style="display:none;">
-    <section class="card">
-      <h2>Direcionamento de hoje <span class="muted" id="today-date" style="font-size:0.9rem;"></span></h2>
+    <section class="card direction-card">
+      <p class="direction-label">Direcionamento de hoje — estudar isto <span id="today-date"></span></p>
       <div id="direction"></div>
-      <p class="muted" id="sunday-note" style="display:none;">Hoje é domingo — descanso com a família. Nos vemos segunda às 21h30.</p>
-      <p class="muted" id="saturday-note" style="display:none;">Sábado: Legislação Específica + <strong>Revisão Geral</strong> — revise seu caderno de erros da semana.</p>
+      <p id="sunday-note" style="display:none;">Hoje é domingo — descanso com a família. Nos vemos segunda às 21h30.</p>
+      <div id="saturday-note" style="display:none;">
+        <p class="direction-label">Revisão geral</p>
+        <p>Depois da teoria, revisa os itens marcados na semana — eles estão na seção Revisar no sábado, logo abaixo.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Etapas da noite</h2>
+      <label class="step"><input type="checkbox" data-step="teoria"> <span><strong>Teoria</strong> <span class="muted">21h30 – 22h10</span></span></label>
+      <label class="step"><input type="checkbox" data-step="questoes"> <span><strong>Questões (sem olhar o gabarito)</strong> <span class="muted">22h20 – 23h00</span></span></label>
+      <label class="step"><input type="checkbox" data-step="correcao"> <span><strong>Correção e caderno de erros</strong> <span class="muted">até 23h30</span></span></label>
     </section>
 
     <section class="card">
@@ -64,6 +61,16 @@
     </section>
 
     <section class="card">
+      <h2>Revisar no sábado</h2>
+      <div id="saturday-review"><p class="muted">Carregando…</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Matérias e progresso</h2>
+      <div id="subjects"><p class="muted">Carregando…</p></div>
+    </section>
+
+    <section class="card">
       <h2>Resumo da semana</h2>
       <p class="muted" id="week-range"></p>
       <p>Questões: <span class="stat" id="week-done">0</span> / 120 <span class="muted">(meta da semana)</span></p>
@@ -76,6 +83,19 @@
       <div id="history"><p class="muted">Nenhum registro ainda.</p></div>
     </section>
   </div>
+
+  <section class="card" id="user-card">
+    <h2 id="greeting">Olá!</h2>
+    <p class="muted" id="access-info"></p>
+    <p><span class="badge gold" id="expiry-badge"></span></p>
+    <p class="muted"><a href="https://wa.me/5585992781335?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20Rumo%20%C3%A0%20Farda." target="_blank" rel="noopener">Dúvidas? Chama no WhatsApp</a></p>
+  </section>
+
+  <section class="card" id="expired-card" style="display:none;">
+    <h2>Acesso não liberado</h2>
+    <p>Para estudar na plataforma, pague R$ 99,90 via Pix. O acesso vale 1 ano. Se você já pagou, envie o comprovante com o email da sua conta e aguarde a liberação.</p>
+    <a class="btn" href="/pay">Pagar via Pix — R$ 99,90 / 1 ano</a>
+  </section>
 </main>
 <script src="/app.js"></script>
 </body>

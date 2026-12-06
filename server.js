@@ -253,6 +253,32 @@ app.post('/api/log', requireAuth, requireActiveAccess, (req, res) => {
   });
 });
 
+// Progresso por matéria — todas as matérias do plano, com dia da semana,
+// quantos tópicos já foram estudados e qual é o próximo (igual ao cartão
+// "Matérias e progresso" da tabela original).
+app.get('/api/subjects', requireAuth, requireActiveAccess, (req, res) => {
+  const weekdayNames = [
+    'Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira',
+    'Quinta-feira', 'Sexta-feira', 'Sábado',
+  ];
+  const subjects = [];
+  for (let weekday = 1; weekday <= 6; weekday++) {
+    for (const subject of WEEK_PLAN[weekday] || []) {
+      const next = nextTopicFor(req.user.id, subject);
+      if (!next) continue;
+      subjects.push({
+        subject,
+        weekday,
+        weekdayName: weekdayNames[weekday],
+        studied: next.index,
+        total: next.total,
+        nextTopic: next.title,
+      });
+    }
+  }
+  res.json({ subjects });
+});
+
 // Histórico de registros (últimos 30 dias com registro).
 app.get('/api/history', requireAuth, requireActiveAccess, (req, res) => {
   const rows = db

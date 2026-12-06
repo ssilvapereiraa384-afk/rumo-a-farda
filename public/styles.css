@@ -81,6 +81,8 @@ p.muted, .muted { color: var(--muted); }
 .btn.secondary { background: #fff; color: var(--navy); border: 2px solid var(--navy); }
 .btn.small { padding: 8px 14px; font-size: 0.9rem; }
 .btn.danger { background: var(--red); color: #fff; }
+.btn.dark { background: var(--navy); color: #fff; }
+.btn.dark:hover { background: var(--navy-dark); }
 .btn:disabled { opacity: 0.55; cursor: default; }
 .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
 label { display: block; font-weight: 600; margin: 12px 0 4px; }
@@ -124,10 +126,41 @@ textarea { min-height: 70px; resize: vertical; }
 }
 .badge.gold { background: var(--accent); color: var(--navy-dark); }
 .badge.red { background: var(--red); }
-.topic { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.topic { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .topic:last-child { border-bottom: none; }
 .topic .t { font-weight: 600; }
 .topic .s { color: var(--muted); font-size: 0.9rem; }
+
+/* Cartão amarelo do direcionamento — igual à tabela original: ao abrir,
+   a primeira coisa que aparece é o que estudar hoje. */
+.direction-card { background: var(--accent); border: none; color: var(--navy-dark); }
+.direction-card .direction-label {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  margin: 0 0 12px;
+}
+.direction-card .direction-label span { font-weight: 600; text-transform: none; letter-spacing: 0; }
+.direction-card .topic { border-bottom: 1px solid rgba(15, 42, 74, 0.25); padding: 14px 0; }
+.direction-card .direction-subject { font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #6b5200; }
+.direction-card .direction-topic { font-size: 1.6rem; font-weight: 800; line-height: 1.2; margin: 4px 0; }
+.direction-card .direction-meta { color: #5c4a00; font-size: 0.9rem; }
+.direction-card #sunday-note, .direction-card #saturday-note p { margin: 12px 0 0; }
+.direction-card #saturday-note { border-top: 1px solid rgba(15, 42, 74, 0.25); margin-top: 12px; padding-top: 4px; }
+
+/* Etapas da noite — checklist do dia. */
+.step { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); font-weight: 400; cursor: pointer; }
+.step:last-child { border-bottom: none; }
+.step input { width: 22px; height: 22px; margin-top: 2px; flex-shrink: 0; accent-color: var(--navy); }
+
+/* Revisar no sábado — erros da semana. */
+.review-list { padding-left: 20px; margin: 0; }
+.review-list li { margin-bottom: 8px; }
+
+/* Matérias e progresso — um cartão por matéria. */
+.subject-card { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.subject-card:last-child { border-bottom: none; }
 .progress { height: 12px; background: #e3e9ef; border-radius: 6px; overflow: hidden; margin: 8px 0; }
 .progress > div { height: 100%; background: var(--green); }
 .stat { font-size: 1.6rem; font-weight: 800; color: var(--navy); }

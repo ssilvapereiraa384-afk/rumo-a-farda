@@ -22,6 +22,10 @@ function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// Segunda a domingo da semana atual (preenchido por loadToday).
+let weekStart = null;
+let weekEnd = null;
+
 document.getElementById('logout-link').addEventListener('click', async (e) => {
   e.preventDefault();
   await fetch('/api/auth/logout', { method: 'POST' });
@@ -61,6 +65,7 @@ async function loadToday() {
   const [y, m, d] = data.date.split('-').map(Number);
   const dateStr = new Date(y, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
   document.getElementById('today-date').textContent = `— ${dateStr}`;
+  initSteps(data.date);
 
   const dir = document.getElementById('direction');
   if (data.isSunday) {
@@ -70,10 +75,11 @@ async function loadToday() {
     dir.innerHTML = data.direction.map((item) => `
       <div class="topic">
         <div>
-          <div class="t">${escapeHtml(item.subject)}: ${escapeHtml(item.nextTopic || '—')}</div>
-          <div class="s">Tópico ${item.index + 1} de ${item.total}</div>
+          <div class="direction-subject">${escapeHtml(item.subject)}</div>
+          <div class="direction-topic">${escapeHtml(item.nextTopic || '—')}</div>
+          <div class="direction-meta">Tópico ${item.index + 1} de ${item.total}</div>
         </div>
-        <button class="btn small" data-subject="${escapeHtml(item.subject)}">✓ Estudei este</button>
+        <button class="btn dark" data-subject="${escapeHtml(item.subject)}">✓ Estudei este</button>
       </div>`).join('');
     if (data.isSaturday) document.getElementById('saturday-note').style.display = 'block';
   }
@@ -104,6 +110,8 @@ async function loadToday() {
   }
 
   const w = data.week;
+  weekStart = w.start;
+  weekEnd = w.end;
   const [wy, wm, wd] = w.start.split('-').map(Number);
   const [sy, sm, sd] = w.end.split('-').map(Number);
   document.getElementById('week-range').textContent =
@@ -122,18 +130,63 @@ async function loadHistory() {
   const box = document.getElementById('history');
   if (history.length === 0) {
     box.innerHTML = '<p class="muted">Nenhum registro ainda.</p>';
-    return;
+  } else {
+    box.innerHTML = `<table>
+      <thead><tr><th>Data</th><th>Tópico</th><th>Feitas</th><th>Acertos</th><th>Erros</th><th>%</th></tr></thead>
+      <tbody>${history.map((h) => {
+        const [y, m, d] = h.date.split('-').map(Number);
+        return `<tr>
+          <td>${new Date(y, m - 1, d).toLocaleDateString('pt-BR')}</td>
+          <td>${escapeHtml(h.topic || '—')}</td>
+          <td>${h.done}</td><td>${h.correct}</td><td>${h.errors}</td><td>${h.done > 0 ? h.pct + '%' : '—'}</td>
+        </tr>`;
+      }).join('')}</tbody></table>`;
   }
-  box.innerHTML = `<table>
-    <thead><tr><th>Data</th><th>Tópico</th><th>Feitas</th><th>Acertos</th><th>Erros</th><th>%</th></tr></thead>
-    <tbody>${history.map((h) => {
+
+  // Revisar no sábado — os erros anotados nesta semana (segunda a sábado).
+  const review = document.getElementById('saturday-review');
+  const weekNotes = history.filter(
+    (h) => (!weekStart || h.date >= weekStart) && (!weekEnd || h.date <= weekEnd) && (h.errorsNote || '').trim()
+  );
+  if (weekNotes.length === 0) {
+    review.innerHTML = '<p class="muted">Nenhum erro anotado nesta semana. Sábado é só revisão leve.</p>';
+  } else {
+    review.innerHTML = `<ul class="review-list">${weekNotes.map((h) => {
       const [y, m, d] = h.date.split('-').map(Number);
-      return `<tr>
-        <td>${new Date(y, m - 1, d).toLocaleDateString('pt-BR')}</td>
-        <td>${escapeHtml(h.topic || '—')}</td>
-        <td>${h.done}</td><td>${h.correct}</td><td>${h.errors}</td><td>${h.done > 0 ? h.pct + '%' : '—'}</td>
-      </tr>`;
-    }).join('')}</tbody></table>`;
+      return `<li><strong>${new Date(y, m - 1, d).toLocaleDateString('pt-BR')} — ${escapeHtml(h.topic || 'Registro do dia')}:</strong> ${escapeHtml(h.errorsNote)}</li>`;
+    }).join('')}</ul>`;
+  }
+}
+
+// Matérias e progresso — todas as matérias do plano com o próximo tópico.
+async function loadSubjects() {
+  const box = document.getElementById('subjects');
+  const res = await fetch('/api/subjects');
+  if (!res.ok) { box.innerHTML = '<p class="muted">Não foi possível carregar o progresso das matérias.</p>'; return; }
+  const { subjects } = await res.json();
+  box.innerHTML = subjects.map((s) => {
+    const pct = s.total > 0 ? Math.round((s.studied / s.total) * 100) : 0;
+    return `<div class="subject-card">
+      <div><strong>${escapeHtml(s.subject)}</strong> <span class="muted">${escapeHtml(s.weekdayName)}</span></div>
+      <div class="muted">${s.studied} de ${s.total} estudados</div>
+      <div class="progress"><div style="width:${pct}%"></div></div>
+      <div>Próximo: <strong>${escapeHtml(s.nextTopic || '—')}</strong></div>
+    </div>`;
+  }).join('');
+}
+
+// Etapas da noite — checklist do dia, salva no próprio celular (por data).
+function initSteps(dateStr) {
+  const key = `rf-steps-${dateStr}`;
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { saved = {}; }
+  document.querySelectorAll('.step input[type="checkbox"]').forEach((box) => {
+    box.checked = !!saved[box.dataset.step];
+    box.addEventListener('change', () => {
+      saved[box.dataset.step] = box.checked;
+      try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) { /* sem armazenamento */ }
+    });
+  });
 }
 
 function updateLive() {
@@ -171,5 +224,6 @@ document.getElementById('log-form').addEventListener('submit', async (e) => {
   if (user.accessActive) {
     await loadToday();
     await loadHistory();
+    await loadSubjects();
   }
 })();
