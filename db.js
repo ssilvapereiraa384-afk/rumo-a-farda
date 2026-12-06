@@ -410,6 +410,7 @@ const SCHEMA_PG = `
     questions_done INTEGER NOT NULL DEFAULT 0,
     questions_correct INTEGER NOT NULL DEFAULT 0,
     errors_note TEXT NOT NULL DEFAULT '',
+    kind TEXT NOT NULL DEFAULT 'estudo',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE(user_id, date)
@@ -459,6 +460,7 @@ const SCHEMA_SQLITE = `
     questions_done INTEGER NOT NULL DEFAULT 0,
     questions_correct INTEGER NOT NULL DEFAULT 0,
     errors_note TEXT NOT NULL DEFAULT '',
+    kind TEXT NOT NULL DEFAULT 'estudo',
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE(user_id, date),
@@ -540,6 +542,16 @@ async function init() {
     const cols = sqliteDb.prepare('PRAGMA table_info(topics)').all();
     if (!cols.some((c) => c.name === 'links')) {
       sqliteDb.exec(`ALTER TABLE topics ADD COLUMN links TEXT NOT NULL DEFAULT ''`);
+    }
+  }
+  // Migração leve: bancos criados antes da coluna `kind` (simulado de sábado)
+  // ganham a coluna sem apagar nada.
+  if (USE_PG) {
+    await pool.query(`ALTER TABLE study_logs ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'estudo'`);
+  } else {
+    const logCols = sqliteDb.prepare('PRAGMA table_info(study_logs)').all();
+    if (!logCols.some((c) => c.name === 'kind')) {
+      sqliteDb.exec(`ALTER TABLE study_logs ADD COLUMN kind TEXT NOT NULL DEFAULT 'estudo'`);
     }
   }
   await syncTopics();

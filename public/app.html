@@ -27,6 +27,36 @@
         <p class="direction-label">Revisão geral</p>
         <p>Depois da teoria, revisa os itens marcados na semana — eles estão na seção Revisar no sábado, logo abaixo.</p>
       </div>
+      <div id="simulado-card" style="display:none;">
+        <p class="direction-label" style="margin-top:16px;">Simulado de sábado</p>
+        <p style="margin:0 0 8px;">Treino cronometrado, como na prova: escolha quantas questões e o tempo por questão.</p>
+        <div class="btn-row" id="simulado-qty-row" style="margin-top:0;">
+          <button type="button" class="btn dark small" data-qty="10">10 questões</button>
+          <button type="button" class="btn dark small" data-qty="20">20 questões</button>
+          <button type="button" class="btn dark small" data-qty="30">30 questões</button>
+        </div>
+        <label for="simulado-min">Minutos por questão</label>
+        <input type="number" id="simulado-min" min="1" max="10" value="3" style="max-width:120px;">
+        <p class="muted">Tempo total: <strong id="simulado-total">60 min</strong></p>
+        <div class="timer" id="simulado-timer">
+          <span class="timer-display" id="simulado-display">60:00</span>
+          <button type="button" class="btn small dark" id="simulado-toggle">Iniciar</button>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="simulado-done">Questões feitas</label>
+            <input type="number" id="simulado-done" min="0" value="0">
+          </div>
+          <div>
+            <label for="simulado-correct">Questões certas</label>
+            <input type="number" id="simulado-correct" min="0" value="0">
+          </div>
+        </div>
+        <p id="simulado-warn" class="simulado-warn" style="display:none;">Atenção: já existe um registro de estudo hoje. Salvar o simulado vai substituir o registro do dia.</p>
+        <div class="btn-row">
+          <button class="btn dark" type="button" id="simulado-save">Salvar simulado</button>
+        </div>
+      </div>
       <div class="btn-row" id="start-row" style="display:none;">
         <button class="btn dark" type="button" id="start-mission">▶ Começar — teoria (40 min)</button>
       </div>

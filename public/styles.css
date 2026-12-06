@@ -165,6 +165,11 @@ textarea { min-height: 70px; resize: vertical; }
 .direction-links a { color: var(--navy-dark); font-weight: 700; }
 .topic-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
+/* Simulado de sábado — dentro do cartão amarelo da missão. */
+#simulado-card { border-top: 1px solid rgba(15, 42, 74, 0.25); margin-top: 12px; padding-top: 4px; }
+#simulado-card .btn.qty-selected { outline: 3px solid var(--navy-dark); outline-offset: 2px; }
+.simulado-warn { font-weight: 700; color: var(--red); background: #fff; border-radius: 8px; padding: 8px 10px; }
+
 /* Sequência + calendário do mês. */
 .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin-top: 12px; }
 .calendar .cal-head { font-weight: 700; color: var(--muted); font-size: 0.85rem; }
