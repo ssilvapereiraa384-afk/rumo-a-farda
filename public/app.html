@@ -57,6 +57,37 @@
       </div>
     </section>
 
+    <section class="card" id="questions-card">
+      <h2>Questões</h2>
+      <p class="muted">Treine com questões da prova. Errou? A questão vai sozinha para o caderno de erros, para revisar no sábado.</p>
+      <p id="questions-stats" class="muted">Carregando seu desempenho…</p>
+      <div class="form-row">
+        <div>
+          <label for="q-subject">Matéria</label>
+          <select id="q-subject"></select>
+        </div>
+        <div>
+          <label for="q-topic">Tópico</label>
+          <select id="q-topic"></select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn dark" type="button" id="q-draw-10">Sortear 10</button>
+        <button class="btn dark" type="button" id="q-draw-20">Sortear 20</button>
+      </div>
+      <p id="q-empty" class="muted" style="display:none;">Nenhuma questão encontrada para esse filtro. Tente outra matéria ou tópico.</p>
+      <div id="q-round" style="display:none;">
+        <div class="progress"><div id="q-progress-bar" style="width:0%"></div></div>
+        <p><strong id="q-progress-text">Questão 1 de 10</strong> <span class="muted" id="q-round-score"></span></p>
+        <div id="q-question"></div>
+        <div id="q-feedback" class="q-feedback" style="display:none;"></div>
+        <div class="btn-row">
+          <button class="btn" type="button" id="q-next" style="display:none;">Próxima →</button>
+          <button class="btn secondary" type="button" id="q-errors-link">Ver caderno de erros</button>
+        </div>
+      </div>
+    </section>
+
     <section class="card" id="streak-card">
       <h2>Sua sequência</h2>
       <p><span class="badge gold" id="streak-badge">0 dias seguidos</span> <span class="muted" id="streak-note"></span></p>
