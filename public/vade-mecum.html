@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vade Mecum — Rumo à Farda</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+.vm-search { width: 100%; box-sizing: border-box; margin: 16px 0 4px; padding: 12px 14px; font-family: inherit; font-size: 1rem; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+.vm-section { margin-top: 28px; }
+.vm-section > h2 { margin: 0 0 4px; }
+.vm-section > p { margin: 0 0 12px; }
+.law { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin: 0 0 12px; }
+.law h3 { margin: 0 0 4px; font-size: 1.1rem; }
+.law p { margin: 0 0 8px; }
+.law .arts { font-size: 0.95rem; margin: 0 0 10px; }
+.law .arts strong { color: var(--text); }
+.law .tag { display: inline-block; font-size: 0.8rem; font-weight: 700; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; margin-bottom: 8px; }
+.vm-invite { border: 2px solid var(--gold); }
+.vm-invite .btn { display: inline-block; text-decoration: none; }
+#vm-empty { display: none; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Rumo à <span>Farda</span></div>
+  <nav><a href="/app">Minha tabela</a></nav>
+</header>
+<main class="container">
+  <h1>Vade Mecum</h1>
+  <p class="muted">As leis da prova da GMF, organizadas. Toca no nome da lei pra ler o texto oficial no Planalto.</p>
+  <p><strong>Base: Edital 01/2023 (IDECAN). O edital de 2027 pode mudar o conteúdo.</strong></p>
+
+  <div class="card vm-invite">
+    <h2 style="margin-top:0;">Quer estudar com direção?</h2>
+    <p class="muted">A plataforma mostra o que estudar a cada dia, registra suas questões e acertos e guarda seus erros pra revisar no sábado.</p>
+    <a class="btn" href="/pay">Conheça a plataforma</a>
+  </div>
+
+  <input class="vm-search" type="search" id="vm-search" placeholder="Buscar lei… (ex.: drogas, trânsito, guarda)" aria-label="Buscar lei pelo nome">
+
+  <p class="muted" id="vm-empty">Nenhuma lei encontrada com esse nome. Tente outra palavra.</p>
+
+  <section class="vm-section" data-section>
+    <h2>Direito Constitucional</h2>
+    <p class="muted">A Constituição é a base de Constitucional e de Direitos Humanos.</p>
+    <article class="law">
+      <h3>Constituição Federal de 1988</h3>
+      <p class="muted">A lei maior do país. Quase tudo de Constitucional e de Direitos Humanos sai daqui.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 1º a 4º (princípios fundamentais); 5º a 11 (direitos e garantias fundamentais); 14 a 16 (direitos políticos); 18 a 31 e 37 a 41 (organização do Estado); 144 (segurança pública — o § 8º trata das guardas municipais); 182 e 183 (política urbana); 226 a 230 (família, criança, adolescente, jovem e idoso).</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" target="_blank" rel="noopener">Constituição Federal no Planalto ↗</a>
+    </article>
+  </section>
+
+  <section class="vm-section" data-section>
+    <h2>Direitos Humanos</h2>
+    <p class="muted">O conteúdo do edital é a Constituição; as duas leis abaixo são apoio pra esses temas.</p>
+    <article class="law">
+      <h3>Constituição Federal de 1988</h3>
+      <p class="muted">Dignidade da pessoa humana, direitos fundamentais e tratados internacionais.</p>
+      <p class="arts"><strong>Estudar:</strong> art. 1º, III (dignidade da pessoa humana); art. 4º, II (prevalência dos direitos humanos); art. 5º, §§ 2º e 3º (tratados internacionais de direitos humanos); arts. 5º a 11.</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" target="_blank" rel="noopener">Constituição Federal no Planalto ↗</a>
+    </article>
+    <article class="law">
+      <span class="tag">Lei de apoio</span>
+      <h3>Lei 10.741/2003 — Estatuto da Pessoa Idosa</h3>
+      <p class="muted">Os direitos da pessoa com 60 anos ou mais: prioridade, saúde, liberdade e respeito.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 1º a 4º (direitos e prioridade); 8º a 10 (vida, liberdade, respeito e dignidade).</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/leis/2003/l10.741.htm" target="_blank" rel="noopener">Lei 10.741/2003 no Planalto ↗</a>
+    </article>
+    <article class="law">
+      <span class="tag">Lei de apoio</span>
+      <h3>Lei 13.146/2015 — Lei Brasileira de Inclusão (Estatuto da Pessoa com Deficiência)</h3>
+      <p class="muted">Igualdade, acessibilidade e inclusão da pessoa com deficiência.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 1º a 6º (o que é deficiência, igualdade e não discriminação, capacidade civil).</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm" target="_blank" rel="noopener">Lei 13.146/2015 no Planalto ↗</a>
+    </article>
+  </section>
+
+  <section class="vm-section" data-section>
+    <h2>Direito Administrativo</h2>
+    <p class="muted">Comece pela CF, art. 37 (princípios da Administração Pública). Depois, as leis abaixo.</p>
+    <article class="law">
+      <h3>Lei 8.429/1992 — Improbidade Administrativa</h3>
+      <p class="muted">Os atos de improbidade: enriquecimento ilícito, prejuízo ao erário e atentado aos princípios.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 9º, 10 e 11.</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/leis/l8429.htm" target="_blank" rel="noopener">Lei 8.429/1992 no Planalto ↗</a>
+    </article>
+    <article class="law">
+      <h3>Lei 14.133/2021 — Licitações e Contratos Administrativos</h3>
+      <p class="muted">As regras das licitações e dos contratos da Administração Pública.</p>
+      <p class="arts"><strong>Estudar:</strong> art. 5º (princípios das licitações).</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm" target="_blank" rel="noopener">Lei 14.133/2021 no Planalto ↗</a>
+    </article>
+    <article class="law">
+      <h3>Lei 9.784/1999 — Processo Administrativo</h3>
+      <p class="muted">Como funciona o processo administrativo e os seus princípios.</p>
+      <p class="arts"><strong>Estudar:</strong> art. 2º (princípios do processo administrativo).</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/leis/l9784.htm" target="_blank" rel="noopener">Lei 9.784/1999 no Planalto ↗</a>
+    </article>
+    <article class="law">
+      <h3>Lei 8.112/1990 — Servidores Públicos Federais</h3>
+      <p class="muted">Deveres e proibições do servidor público.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 116 e 117 (deveres e proibições).</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm" target="_blank" rel="noopener">Lei 8.112/1990 no Planalto ↗</a>
+    </article>
+  </section>
+
+  <section class="vm-section" data-section>
+    <h2>Direito Penal</h2>
+    <p class="muted">A lei mais cobrada em Penal é o Código Penal.</p>
+    <article class="law">
+      <h3>Código Penal — Decreto-Lei 2.848/1940</h3>
+      <p class="muted">Os crimes e as penas.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 13 a 25 (dos crimes); 121 a 183 (contra a pessoa e o patrimônio); 213 a 218-C (dignidade sexual); 212 a 311 (fé pública); 312 a 337-A (contra a Administração Pública). Foque em: arts. 13, 14 e 18 (causalidade, consumado, tentado, dolo e culpa); 23 e 25 (excludentes e legítima defesa); 121 e 129 (homicídio e lesão corporal); 155, 157 e 171 (furto, roubo e estelionato); 312 (peculato).</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm" target="_blank" rel="noopener">Código Penal no Planalto ↗</a>
+    </article>
+  </section>
+
+  <section class="vm-section" data-section>
+    <h2>Processo Penal</h2>
+    <p class="muted">O inquérito, as provas, a busca e a prisão.</p>
+    <article class="law">
+      <h3>Código de Processo Penal — Decreto-Lei 3.689/1941</h3>
+      <p class="muted">Como a investigação e o processo criminal funcionam.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 4º a 23 (inquérito policial); 155 a 157 (prova); 158 a 184 (corpo de delito, cadeia de custódia e perícias); 240 a 250 (busca e apreensão); 282 a 310 (prisão, medidas cautelares e liberdade provisória). Foque em: arts. 301 e 302 (prisão em flagrante); 312 (prisão preventiva).</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm" target="_blank" rel="noopener">Código de Processo Penal no Planalto ↗</a>
+    </article>
+  </section>
+
+  <section class="vm-section" data-section>
+    <h2>Legislação Específica</h2>
+    <p class="muted">A Legislação Extravagante do edital — vale 10 questões com peso 1,5.</p>
+    <article class="law">
+      <h3>Lei 13.022/2014 — Estatuto Geral das Guardas Municipais</h3>
+      <p class="muted">A lei da Guarda: finalidade, princípios e atribuições.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 2º, 4º e 5º.</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l13022.htm" target="_blank" rel="noopener">Lei 13.022/2014 no Planalto ↗</a>
+    </article>
+    <article class="law">
+      <h3>Lei 13.675/2018 — SUSP (Sistema Único de Segurança Pública)</h3>
+      <p class="muted">Os órgãos do SUSP — as guardas municipais fazem parte.</p>
+      <p class="arts"><strong>Estudar:</strong> art. 9º.</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13675.htm" target="_blank" rel="noopener">Lei 13.675/2018 no Planalto ↗</a>
+    </article>
+    <article class="law">
+      <h3>Lei 11.343/2006 — Lei de Drogas</h3>
+      <p class="muted">Porte para consumo pessoal × tráfico de drogas.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 28 e 33.</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11343.htm" target="_blank" rel="noopener">Lei 11.343/2006 no Planalto ↗</a>
+    </article>
+    <article class="law">
+      <h3>Lei 7.716/1989 — Crimes de Preconceito de Raça ou de Cor</h3>
+      <p class="muted">Os crimes de discriminação por raça, cor, etnia, religião ou procedência nacional — incluindo a injúria racial.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 1º, 2º-A e 20.</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/leis/l7716.htm" target="_blank" rel="noopener">Lei 7.716/1989 no Planalto ↗</a>
+    </article>
+    <article class="law">
+      <h3>Lei 8.069/1990 — ECA (Estatuto da Criança e do Adolescente)</h3>
+      <p class="muted">Direitos da criança e do adolescente, ato infracional e medidas socioeducativas.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 2º, 103 e 112.</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/leis/l8069.htm" target="_blank" rel="noopener">Lei 8.069/1990 no Planalto ↗</a>
+    </article>
+    <article class="law">
+      <h3>Lei 9.605/1998 — Crimes Ambientais</h3>
+      <p class="muted">Sanções penais e administrativas por condutas lesivas ao meio ambiente.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 2º e 3º (responsabilidade); 6º a 28 (aplicação da pena).</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/leis/l9605.htm" target="_blank" rel="noopener">Lei 9.605/1998 no Planalto ↗</a>
+    </article>
+    <article class="law">
+      <h3>Lei 9.503/1997 — CTB (Código de Trânsito Brasileiro)</h3>
+      <p class="muted">O trânsito: competências dos órgãos municipais e embriaguez ao volante.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 24, 165 e 306.</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/leis/l9503compilado.htm" target="_blank" rel="noopener">Lei 9.503/1997 no Planalto ↗</a>
+    </article>
+    <article class="law">
+      <h3>Lei 10.826/2003 — Estatuto do Desarmamento</h3>
+      <p class="muted">Registro e porte de arma de fogo, inclusive para guardas municipais.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 3º a 6º (registro e porte).</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/leis/2003/l10.826.htm" target="_blank" rel="noopener">Lei 10.826/2003 no Planalto ↗</a>
+    </article>
+    <article class="law">
+      <h3>Lei 11.340/2006 — Lei Maria da Penha</h3>
+      <p class="muted">Violência doméstica e familiar contra a mulher e medidas protetivas de urgência.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 5º, 7º e 22.</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11340.htm" target="_blank" rel="noopener">Lei 11.340/2006 no Planalto ↗</a>
+    </article>
+    <article class="law">
+      <h3>Lei 13.869/2019 — Abuso de Autoridade</h3>
+      <p class="muted">Os crimes de abuso de autoridade cometidos por agente público.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 1º e 2º (o que é abuso e quem é agente público); 9º a 24 (os crimes).</p>
+      <a href="https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13869.htm" target="_blank" rel="noopener">Lei 13.869/2019 no Planalto ↗</a>
+    </article>
+  </section>
+
+  <section class="vm-section" data-section>
+    <h2>Conhecimentos sobre Fortaleza</h2>
+    <p class="muted">As duas leis municipais do edital. O resto da matéria (localização, hidrografia, população, pontos turísticos, patrimônio cultural e história da cidade) não tem lei — estude pelos materiais da plataforma.</p>
+    <article class="law">
+      <h3>Lei Orgânica do Município de Fortaleza</h3>
+      <p class="muted">A lei maior do município.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 1º a 9º e 98 a 123.</p>
+      <a href="https://legislacao.pgm.fortaleza.ce.gov.br/index.php/Lei_Org%C3%A2nica_do_Munic%C3%ADpio" target="_blank" rel="noopener">Lei Orgânica no site da Prefeitura (PGM) ↗</a>
+    </article>
+    <article class="law">
+      <h3>Lei Municipal 6.794/1990 — Estatuto dos Servidores do Município de Fortaleza</h3>
+      <p class="muted">O regime jurídico dos servidores do município.</p>
+      <p class="arts"><strong>Estudar:</strong> arts. 1º a 9º (regime jurídico, direitos, deveres, cargos e concurso).</p>
+      <a href="https://legislacao.pgm.fortaleza.ce.gov.br/index.php/Estatuto_do_Servidor" target="_blank" rel="noopener">Lei 6.794/1990 no site da Prefeitura (PGM) ↗</a>
+    </article>
+  </section>
+
+  <section class="vm-section" data-section>
+    <h2>Matérias sem lei própria</h2>
+    <p class="muted">Português, Atualidades, Raciocínio Lógico e Informática não têm uma lei pra ler — o estudo é por questões e revisão.</p>
+    <article class="law">
+      <h3>Português</h3>
+      <p class="muted">Interpretação de texto e gramática. É a matéria comum com mais questões (10) e vale no desempate.</p>
+    </article>
+    <article class="law">
+      <h3>Atualidades</h3>
+      <p class="muted">Fatos políticos, econômicos, sociais e culturais do Brasil dos últimos 6 meses antes da prova, veiculados em jornais, rádio, internet e TV.</p>
+    </article>
+    <article class="law">
+      <h3>Raciocínio Lógico</h3>
+      <p class="muted">Lógica e matemática básica — treino por questões.</p>
+    </article>
+    <article class="law">
+      <h3>Informática</h3>
+      <p class="muted">LibreOffice (Writer e Calc), navegadores, correio eletrônico, internet e segurança da informação.</p>
+    </article>
+  </section>
+
+  <p style="margin-top:28px;"><a href="/app">Voltar para a tabela</a></p>
+</main>
+<script>
+(function () {
+  var input = document.getElementById('vm-search');
+  var empty = document.getElementById('vm-empty');
+  function norm(s) {
+    return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  input.addEventListener('input', function () {
+    var q = norm(input.value.trim());
+    var anyVisible = false;
+    document.querySelectorAll('.law').forEach(function (law) {
+      var show = !q || norm(law.textContent).indexOf(q) !== -1;
+      law.style.display = show ? '' : 'none';
+      if (show) anyVisible = true;
+    });
+    document.querySelectorAll('[data-section]').forEach(function (sec) {
+      var visible = sec.querySelectorAll('.law:not([style*="none"])').length > 0;
+      sec.style.display = visible ? '' : 'none';
+    });
+    empty.style.display = anyVisible ? 'none' : 'block';
+  });
+})();
+</script>
+</body>
+</html>

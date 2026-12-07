@@ -1,8 +1,8 @@
 'use strict';
-/* Menu ☰ da prova — "Matérias que mais caem na prova" e "Artigos mais
-   importantes para estudar". Um arquivo só, usado pelo app, pelo admin e
-   pela página inicial. Os dados vêm de /data/subject-weights.json
-   (Edital 01/2023, IDECAN). */
+/* Menu ☰ da prova — "Matérias que mais caem na prova", "Artigos mais
+   importantes para estudar" e o link "Vade Mecum" (/vade-mecum.html).
+   Um arquivo só, usado pelo app, pelo admin e pela página inicial. Os dados
+   dos dois painéis vêm de /data/subject-weights.json (Edital 01/2023, IDECAN). */
 (function () {
   const btn = document.getElementById('menu-btn');
   const drop = document.getElementById('menu-drop');
@@ -105,6 +105,9 @@
   });
   drop.querySelectorAll('[data-menu-panel]').forEach((item) => {
     item.addEventListener('click', () => openPanel(item.dataset.menuPanel));
+  });
+  drop.querySelectorAll('[data-menu-link]').forEach((item) => {
+    item.addEventListener('click', () => { window.location.href = item.dataset.menuLink; });
   });
   closeBtn.addEventListener('click', closeModal);
   modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
