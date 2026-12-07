@@ -25,6 +25,20 @@ function firstNameOf(name) {
   return String(name || '').trim().split(/\s+/)[0] || '';
 }
 
+// Índice das apostilas (data/apostilas.json, chave "Matéria|||Tópico").
+// Carregado uma vez e guardado em memória; se falhar, só não mostra o
+// botão "Ler apostila" — nada quebra.
+let apostilasCache = null;
+async function loadApostilasIndex() {
+  if (apostilasCache) return apostilasCache;
+  try {
+    const r = await fetch('data/apostilas.json');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    apostilasCache = await r.json();
+  } catch (_) { apostilasCache = {}; }
+  return apostilasCache;
+}
+
 // Seletor de abas (Tabela | Questões) — igual ao da tabela: a aba ativa
 // fica destacada e só a parte dela aparece.
 function showTabs() {
@@ -416,12 +430,14 @@ async function loadToday(dateStr) {
     document.getElementById('saturday-note').style.display = 'none';
   } else {
     note.style.display = 'none';
+    const apostilas = await loadApostilasIndex();
     dir.innerHTML = '<p class="direction-heading">1 · Estudar isto hoje — por onde começar</p>' + data.direction.map((item) => `
       <div class="topic">
         <div>
           <div class="direction-subject">${escapeHtml(item.subject)}</div>
           <div class="direction-topic">${escapeHtml(item.nextTopic || '—')}</div>
           <div class="direction-meta">Tópico ${item.index + 1} de ${item.total}</div>
+          ${apostilas[item.subject + '|||' + (item.nextTopic || '')] ? `<div><a class="btn dark apostila-btn" href="/apostila.html?materia=${encodeURIComponent(item.subject)}&topico=${encodeURIComponent(item.nextTopic || '')}">Ler apostila</a></div>` : ''}
           ${item.links && item.links.length ? `<div class="direction-links">Estudar aqui: ${item.links.map((l) => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.label)}</a>`).join(' • ')}</div>` : ''}
         </div>
         <button class="btn dark" data-subject="${escapeHtml(item.subject)}">✓ Estudei este</button>

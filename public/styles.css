@@ -235,6 +235,7 @@ textarea { min-height: 70px; resize: vertical; }
 /* Links "Estudar aqui" dentro do direcionamento dourado. */
 .direction-links { margin-top: 8px; font-size: 0.95rem; }
 .direction-links a { color: var(--navy); font-weight: 700; }
+.apostila-btn { margin-top: 10px; }
 .topic-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* Simulado de sábado — dentro do cartão marinho da missão. */

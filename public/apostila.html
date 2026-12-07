@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apostilas — Rumo à Farda</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+.ap-subject { display: inline-block; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--navy); background: var(--gold-soft, #f6e7bd); border-radius: 999px; padding: 4px 12px; margin-bottom: 8px; }
+.ap-intro { font-size: 1.05rem; }
+.ap-section { margin-top: 24px; }
+.ap-section > h2 { margin: 0 0 8px; }
+.ap-section p { margin: 0 0 10px; line-height: 1.6; }
+.ap-tip { background: var(--card); border: 2px solid var(--gold); border-radius: 14px; padding: 16px; margin-top: 24px; }
+.ap-tip h3 { margin: 0 0 6px; }
+.ap-tip p { margin: 0; }
+.ap-example { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-top: 24px; }
+.ap-example h3 { margin: 0 0 8px; }
+.ap-example .ap-ex-text { font-style: italic; margin: 0 0 12px; line-height: 1.6; }
+.ap-ex-opt { display: block; width: 100%; text-align: left; font-family: inherit; font-size: 1rem; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin: 0 0 8px; cursor: pointer; }
+.ap-ex-opt:disabled { cursor: default; opacity: 0.85; }
+.ap-ex-opt.correct { border-color: var(--green); background: #e6f4ea; color: #14532d; font-weight: 700; }
+.ap-ex-opt.wrong { border-color: var(--red); background: #fdecea; color: #7f1d1d; }
+.ap-ex-why { display: none; margin: 12px 0 0; line-height: 1.6; }
+.ap-ex-why.show { display: block; }
+.ap-list-subject { margin-top: 28px; }
+.ap-list-subject > h2 { margin: 0 0 4px; }
+.ap-list { list-style: none; padding: 0; margin: 12px 0 0; }
+.ap-list li { margin: 0 0 8px; }
+.ap-list a { color: var(--navy); font-weight: 700; text-decoration: none; }
+.ap-list a:hover { text-decoration: underline; }
+.ap-invite { border: 2px solid var(--gold); }
+.ap-invite .btn { display: inline-block; text-decoration: none; }
+.ap-back { display: inline-block; margin: 16px 0 0; color: var(--navy); font-weight: 700; text-decoration: none; }
+#ap-empty { display: none; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Rumo à <span>Farda</span></div>
+  <nav><a href="/app">Minha tabela</a></nav>
+</header>
+<main class="container">
+  <a class="ap-back" href="/app">← Voltar para a tabela</a>
+  <h1 id="ap-title">Apostilas</h1>
+  <p class="muted" id="ap-sub">A teoria da prova, direto na plataforma — sem sair do app.</p>
+  <p><strong>Base: Edital 01/2023 (IDECAN). O edital de 2027 pode mudar o conteúdo.</strong></p>
+
+  <div class="card ap-invite">
+    <h2 style="margin-top:0;">Quer estudar com direção?</h2>
+    <p class="muted">A plataforma mostra o que estudar a cada dia, registra suas questões e acertos e guarda seus erros pra revisar no sábado.</p>
+    <a class="btn" href="/pay">Conheça a plataforma</a>
+  </div>
+
+  <div id="ap-content"><p class="muted">Carregando…</p></div>
+  <p class="muted" id="ap-empty">Nenhuma apostila encontrada com esse nome.</p>
+</main>
+<script src="/apostila.js"></script>
+</body>
+</html>
