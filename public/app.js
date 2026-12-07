@@ -1055,6 +1055,9 @@ function computeStreak(dates, studyDays) {
 }
 
 function renderDesempenho(history) {
+  // O Desempenho mora na página própria /desempenho.html (menu ☰) — se esta
+  // página não tem a seção, não há nada para desenhar aqui.
+  if (!document.getElementById('perf-total')) return;
   // Sequência (selo) — só os dias de estudo da rotina contam; os outros não quebram.
   const dates = history.map((h) => h.date);
   const streak = computeStreak(dates, myRoutine.studyDays);

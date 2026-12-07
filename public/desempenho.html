@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seu desempenho — Rumo à Farda</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Rumo à <span>Farda</span></div>
+  <nav><a href="/app">Minha tabela</a></nav>
+</header>
+<main class="container">
+  <h1>Seu desempenho</h1>
+  <p class="muted">Tudo o que você já fez, por matéria e por semana — para saber onde reforçar.</p>
+
+  <div class="card" id="login-needed" style="display:none;">
+    <h2 style="margin-top:0;">Faça login para ver seu desempenho</h2>
+    <p class="muted">O desempenho é só seu — entre com a sua conta para ver os seus números.</p>
+    <a class="btn" href="/auth">Entrar</a>
+  </div>
+
+  <div id="perf-page" style="display:none;">
+    <section class="card">
+      <h2 style="margin-top:0;">Questões resolvidas</h2>
+      <div class="perf-ring-wrap">
+        <div class="perf-ring">
+          <svg viewBox="0 0 200 200" role="img" aria-label="Questões resolvidas, acertos e erros">
+            <circle cx="100" cy="100" r="80" fill="none" stroke="var(--border)" stroke-width="22" />
+            <circle id="ring-correct" cx="100" cy="100" r="80" fill="none" stroke="var(--green)" stroke-width="22" stroke-linecap="round" transform="rotate(-90 100 100)" />
+            <circle id="ring-errors" cx="100" cy="100" r="80" fill="none" stroke="var(--red)" stroke-width="22" stroke-linecap="round" transform="rotate(-90 100 100)" />
+          </svg>
+          <div class="perf-ring-center">
+            <span class="perf-ring-total" id="ring-total">0</span>
+            <span class="perf-ring-label">Questões<br>resolvidas</span>
+          </div>
+        </div>
+        <div class="perf-legend">
+          <span><span class="dot green"></span> <span id="legend-correct">0 acertos</span></span>
+          <span><span class="dot red"></span> <span id="legend-errors">0 erros</span></span>
+        </div>
+        <p><span class="badge gold" id="ring-pct">— de desempenho</span></p>
+        <p class="muted" id="ring-sub" style="margin:0;"></p>
+      </div>
+      <p style="margin:14px 0 0;"><span class="badge gold" id="streak-badge">0 dias seguidos</span> <span class="muted" id="streak-note"></span></p>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;">Desempenho por disciplina</h2>
+      <p class="muted" style="margin:0 0 8px;">Só contam as questões da aba Questões — o registro do dia não separa por matéria.</p>
+      <div class="perf-table-wrap">
+        <table class="perf-table">
+          <thead>
+            <tr><th>Disciplina</th><th>Questões</th><th>Acertos</th><th>Erros</th><th>Acerto</th></tr>
+          </thead>
+          <tbody id="perf-table-body">
+            <tr><td colspan="5" class="muted">Carregando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin:10px 0 0;">Matérias com menos de 50% de acerto (e pelo menos 5 questões feitas) aparecem com o selo <strong>Reforçar</strong> — são as primeiras da sua revisão.</p>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;">Evolução por semana</h2>
+      <p class="muted" style="margin:0 0 8px;">Questões do registro de estudo, por semana, com o % de acertos.</p>
+      <div id="perf-weekly"><p class="muted">Carregando…</p></div>
+    </section>
+  </div>
+
+  <p style="margin-top:28px;"><a href="/app">Voltar para a tabela</a></p>
+</main>
+<script src="/desempenho.js"></script>
+</body>
+</html>

@@ -293,6 +293,24 @@ select {
   .perf-row { grid-template-columns: 104px 1fr 86px; }
 }
 
+/* Seu desempenho (página própria no menu ☰) — anel, legenda e tabela por disciplina. */
+.perf-ring-wrap { text-align: center; padding: 8px 0 4px; }
+.perf-ring { position: relative; width: 200px; height: 200px; margin: 0 auto; }
+.perf-ring svg { width: 200px; height: 200px; display: block; }
+.perf-ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.perf-ring-total { font-size: 2.2rem; font-weight: 800; color: var(--text); line-height: 1.1; }
+.perf-ring-label { font-size: 0.95rem; color: var(--muted); line-height: 1.2; }
+.perf-legend { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin: 12px 0 8px; font-weight: 600; }
+.perf-legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+.perf-legend .dot.green { background: var(--green); }
+.perf-legend .dot.red { background: var(--red); }
+.perf-table-wrap { overflow-x: auto; }
+.perf-table { min-width: 520px; }
+.perf-table th, .perf-table td { white-space: nowrap; }
+.perf-table th:last-child, .perf-table td:last-child { white-space: normal; min-width: 160px; }
+.perf-table-bar { display: inline-block; width: 90px; height: 10px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; vertical-align: middle; margin-right: 6px; }
+.perf-table-bar > span { display: block; height: 100%; background: var(--accent); }
+
 /* Caderno de erros — itens de revisão. */
 .error-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
 .error-item:last-child { border-bottom: none; }

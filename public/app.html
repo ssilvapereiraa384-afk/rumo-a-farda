@@ -16,8 +16,12 @@
     <a href="/admin" id="admin-link" style="display:none;">Admin</a>
     <a href="#" id="logout-link">Sair</a>
     <div class="menu-wrap">
-      <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menu da prova: matérias de peso, artigos importantes e Vade Mecum" aria-expanded="false">☰</button>
+      <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menu: seu desempenho, matérias de peso, artigos importantes e Vade Mecum" aria-expanded="false">☰</button>
       <div class="menu-drop" id="menu-drop" style="display:none;">
+        <button type="button" data-menu-link="/desempenho.html">
+          <span class="menu-item-title">Seu desempenho</span>
+          <span class="menu-item-sub">Questões resolvidas, acertos e erros por disciplina</span>
+        </button>
         <button type="button" data-menu-panel="pesos">
           <span class="menu-item-title">Matérias que mais caem na prova</span>
           <span class="menu-item-sub">Os pesos de cada matéria no Edital 01/2023</span>
@@ -228,33 +232,6 @@
           <button class="btn secondary" type="button" id="q-errors-link">Ver caderno de erros</button>
         </div>
       </div>
-    </section>
-
-    <section class="card" id="streak-card" data-tab-section="tabela">
-      <h2>Desempenho</h2>
-      <div class="perf-cards">
-        <div class="perf-card">
-          <span class="perf-num" id="perf-total">—</span>
-          <span class="perf-label">Questões respondidas</span>
-          <span class="perf-sub muted" id="perf-total-sub">Carregando…</span>
-        </div>
-        <div class="perf-card">
-          <span class="perf-num" id="perf-pct">—</span>
-          <span class="perf-label">% de acertos</span>
-          <span class="perf-sub muted" id="perf-pct-sub"></span>
-        </div>
-        <div class="perf-card">
-          <span class="perf-num"><span class="badge gold" id="streak-badge">0 dias seguidos</span></span>
-          <span class="perf-label">Sequência</span>
-          <span class="perf-sub muted" id="streak-note"></span>
-        </div>
-      </div>
-      <h3 style="margin-top:18px;">Acerto por matéria</h3>
-      <p class="muted" style="margin:0 0 8px;">Da aba Questões — quanto você acerta em cada matéria.</p>
-      <div id="perf-subjects"><p class="muted">Carregando…</p></div>
-      <h3 style="margin-top:18px;">Evolução por semana</h3>
-      <p class="muted" style="margin:0 0 8px;">Questões do registro de estudo, por semana, com o % de acertos.</p>
-      <div id="perf-weekly"><p class="muted">Carregando…</p></div>
     </section>
 
     <section class="card" id="review-card" data-tab-section="tabela">
