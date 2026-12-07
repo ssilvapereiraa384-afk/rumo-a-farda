@@ -18,7 +18,7 @@ const session = require('express-session');
 const bcrypt = require('bcryptjs');
 const crypto = require('node:crypto');
 const path = require('node:path');
-const { db, TOPICS, WEEK_PLAN, nextTopicFor, topicLinksFor, advanceTopic, ready, parseRoutine } = require('./db');
+const { db, TOPICS, WEEK_PLAN, nextTopicFor, topicLinksFor, advanceTopic, ready, parseRoutine, USE_PG, pgPool } = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -30,8 +30,19 @@ if (!process.env.SESSION_SECRET) {
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+// Sessões: em produção (DATABASE_URL) ficam no Postgres (connect-pg-simple)
+// e sobrevivem a reinícios e redeploys. Em dev local (SQLite) continua o
+// MemoryStore padrão. A tabela "session" é criada pelo schema em db.js.
+const pgSessionStore = USE_PG
+  ? new (require('connect-pg-simple')(session))({
+      pool: pgPool,
+      tableName: 'session',
+      createTableIfMissing: true,
+    })
+  : null;
 app.use(
   session({
+    store: pgSessionStore || undefined,
     secret: SESSION_SECRET,
     resave: false,
     saveUninitialized: false,

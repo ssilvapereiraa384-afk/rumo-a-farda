@@ -439,6 +439,15 @@ const SCHEMA_PG = `
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, question_id)
   );
+  -- Sessões de login (connect-pg-simple): a sessão fica no Postgres e
+  -- sobrevive a reinícios e redeploys. Criada junto com o resto do schema.
+  CREATE TABLE IF NOT EXISTS session (
+    sid VARCHAR NOT NULL COLLATE "default",
+    sess JSON NOT NULL,
+    expire TIMESTAMP(6) NOT NULL,
+    PRIMARY KEY (sid)
+  );
+  CREATE INDEX IF NOT EXISTS IDX_session_expire ON session (expire);
 `;
 
 const SCHEMA_SQLITE = `
@@ -832,4 +841,5 @@ module.exports = {
   syncQuestions,
   ready,
   USE_PG,
+  pgPool: pool,
 };
