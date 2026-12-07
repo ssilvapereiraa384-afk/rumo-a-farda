@@ -26,7 +26,19 @@
     ],
     "subject": "Atualidades",
     "tip": "Monte uma linha do tempo com as datas históricas e um mapa mental com as festas por região: Norte (Parintins, Círio), Nordeste (São João, frevo, maracatu) e Sudeste (Carnaval, Rock in Rio).",
-    "title": "Eventos do Brasil"
+    "title": "Eventos do Brasil",
+    "example": {
+      "q": "A Proclamação da República ocorreu em:",
+      "options": [
+        "A) 7 de setembro de 1822.",
+        "B) 15 de novembro de 1889.",
+        "C) 20 de novembro de 1695.",
+        "D) 19 de abril de 1500.",
+        "E) 12 de outubro de 1492."
+      ],
+      "answer": 1,
+      "why": "A República foi proclamada em 15 de novembro de 1889. O 7 de setembro de 1822 é a Independência, e o 20 de novembro é o Dia da Consciência Negra."
+    }
   },
   "Atualidades|||Meio ambiente": {
     "intro": "A prova cobra os conceitos ambientais básicos, a legislação de referência e os grandes biomas brasileiros. É um tema de definições claras — quem domina os conceitos acerta quase tudo.",
@@ -55,7 +67,19 @@
     ],
     "subject": "Atualidades",
     "tip": "Decore os seis biomas, a diferença entre APP e Reserva Legal, e os nomes IBAMA e ICMBio com suas funções. São os pontos que mais se repetem nas questões.",
-    "title": "Meio ambiente"
+    "title": "Meio ambiente",
+    "example": {
+      "q": "Quais são os seis biomas brasileiros?",
+      "options": [
+        "A) Amazônia, Cerrado, Mata Atlântica, Caatinga, Pampa e Pantanal.",
+        "B) Amazônia, Cerrado, Mata Atlântica, Sertão, Planalto e Litoral.",
+        "C) Amazônia, Pantanal, Caatinga, Floresta, Campo e Deserto.",
+        "D) Cerrado, Mata Atlântica, Pampa, Pantanal, Restinga e Mangue.",
+        "E) Amazônia, Cerrado, Caatinga, Pampa, Pantanal e Tundra."
+      ],
+      "answer": 0,
+      "why": "Os seis biomas são Amazônia, Cerrado, Mata Atlântica, Caatinga, Pampa e Pantanal. Sertão, Planalto, Litoral, Restinga e Tundra não são biomas brasileiros."
+    }
   },
   "Atualidades|||Política e economia": {
     "intro": "Este tema cobra o funcionamento do Estado brasileiro e os conceitos básicos da economia. Não é preciso acompanhar o noticiário minuto a minuto: a prova testa a estrutura, que muda pouco.",
@@ -84,7 +108,19 @@
     ],
     "subject": "Atualidades",
     "tip": "Domine os três Poderes, o voto obrigatório (18 a 70 anos) e facultativo (16 e 17 anos, maiores de 70 e analfabetos), e os conceitos de PIB, inflação e Selic. Esses pontos reaparecem em quase toda prova.",
-    "title": "Política e economia"
+    "title": "Política e economia",
+    "example": {
+      "q": "O voto é obrigatório para quem tem:",
+      "options": [
+        "A) 16 e 17 anos.",
+        "B) 18 a 70 anos.",
+        "C) Mais de 70 anos.",
+        "D) Analfabetos.",
+        "E) Menos de 16 anos."
+      ],
+      "answer": 1,
+      "why": "O voto é obrigatório dos 18 aos 70 anos. É facultativo para os jovens de 16 e 17 anos, os maiores de 70 anos e os analfabetos."
+    }
   },
   "Atualidades|||Segurança pública": {
     "intro": "Este é o tema mais ligado ao cargo: a Constituição define quem faz o quê na segurança pública, e a prova quer que você saiba o papel de cada órgão — principalmente o da guarda municipal.",
@@ -92,7 +128,7 @@
       {
         "h": "O que diz a Constituição",
         "p": [
-          "A segurança pública é dever do Estado e responsabilidade de todos. Os órgãos responsáveis são a Polícia Federal, a Polícia Rodoviária Federal, a Polícia Ferroviária Federal, as polícias civis, as polícias militares, os corpos de bombeiros militares e as polícias penais, além das guardas municipais.",
+          "A segurança pública é dever do Estado e responsabilidade de todos. Os órgãos responsáveis são a Polícia Federal, a Polícia Rodoviária Federal, as polícias civis, as polícias militares, os corpos de bombeiros militares, as polícias penais e as polícias municipais, além das guardas municipais. A Polícia Ferroviária Federal saiu do rol com a Emenda Constitucional nº 142/2026, que incluiu as polícias municipais.",
           "As guardas municipais destinam-se à proteção dos bens, serviços e instalações do município. Essa é a atribuição constitucional central do cargo — e a distinção mais cobrada: a guarda protege o patrimônio municipal, enquanto a investigação criminal cabe à polícia judiciária, exercida pela Polícia Civil nos estados."
         ]
       },
@@ -113,7 +149,19 @@
     ],
     "subject": "Atualidades",
     "tip": "Memorize a função de cada órgão em uma frase e nunca confunda guarda municipal com polícia judiciária: a guarda protege bens, serviços e instalações do município.",
-    "title": "Segurança pública"
+    "title": "Segurança pública",
+    "example": {
+      "q": "Conforme a Constituição, as guardas municipais destinam-se à proteção de:",
+      "options": [
+        "A) Bens, serviços e instalações do município.",
+        "B) Apuração de infrações penais.",
+        "C) Patrulhamento das rodovias federais.",
+        "D) Segurança dos estabelecimentos penais.",
+        "E) Investigação de crimes interestaduais."
+      ],
+      "answer": 0,
+      "why": "A guarda protege bens, serviços e instalações do município (art. 144, § 8º). A investigação criminal cabe à polícia judiciária, exercida pela Polícia Civil."
+    }
   },
   "Atualidades|||Tecnologia": {
     "intro": "A prova cobra tecnologia pelo lado do cidadão e do servidor público: direitos digitais, segurança da informação e os serviços que já fazem parte da rotina de todos.",
@@ -142,7 +190,19 @@
     ],
     "subject": "Atualidades",
     "tip": "Associe cada lei a uma ideia: Marco Civil = regras da internet; LGPD = proteção de dados pessoais. E memorize os golpes: phishing engana, ransomware sequestra arquivos.",
-    "title": "Tecnologia"
+    "title": "Tecnologia",
+    "example": {
+      "q": "O golpe em que o criminoso se passa por uma instituição confiável para induzir a vítima a revelar senhas e dados é o:",
+      "options": [
+        "A) Phishing.",
+        "B) Ransomware.",
+        "C) Spam.",
+        "D) Backup.",
+        "E) Firewall."
+      ],
+      "answer": 0,
+      "why": "Phishing é o golpe da falsa identidade: o criminoso finge ser o banco, a empresa ou o órgão para roubar senhas e dados. Ransomware sequestra arquivos e exige pagamento."
+    }
   },
   "Português|||Classes de palavras": {
     "example": {
@@ -177,7 +237,7 @@
       {
         "h": "Pegadinhas comuns",
         "p": [
-          "Confundir adjetivo com advérbio é a pegadinha número um: se a palavra modifica um substantivo, é adjetivo; se modifica um verbo, é advérbio. 'Ele chegou cedo' (cedo modifica chegou: advérbio); 'chegada cedo' não existe — o adjetivo seria 'cedo' apenas em uso predicativo raro.",
+          "Confundir adjetivo com advérbio é a pegadinha número um: se a palavra modifica um substantivo, é adjetivo; se modifica um verbo, é advérbio. 'Ele chegou cedo' (cedo modifica chegou: advérbio); 'chegada cedo' soa errado, porque 'cedo' não funciona como adjetivo qualificando um substantivo.",
           "Outra armadilha é classificar a palavra isolada, fora da frase. 'Bom' pode ser adjetivo, substantivo ou interjeição. Sempre pergunte: o que essa palavra está fazendo nesta frase? A resposta a essa pergunta é a classe."
         ]
       }
@@ -235,8 +295,8 @@
         "A) Ele chegou à uma hora da tarde.",
         "B) O guarda dirigiu-se à praça central.",
         "C) A prova começa as 21h30.",
-        "D) Ela foi a pé à escola todos os dias.",
-        "E) Chegaremos a Fortaleza à noite."
+        "D) Ela foi à pé à escola todos os dias.",
+        "E) Chegaremos à Fortaleza à noite."
       ],
       "q": "Qual alternativa usa a crase corretamente?",
       "text": "Assinale a alternativa em que o uso da crase está correto.",
@@ -339,7 +399,19 @@
     ],
     "subject": "Português",
     "tip": "Monte uma lista pessoal das 20 palavras que você mais erra e revise essa lista toda semana. Ortografia se aprende por repetição, não por leitura de regra.",
-    "title": "Ortografia"
+    "title": "Ortografia",
+    "example": {
+      "q": "Assinale a alternativa em que a palavra está grafada corretamente:",
+      "options": [
+        "A) Excessão.",
+        "B) Concerteza.",
+        "C) Menas.",
+        "D) Privilégio.",
+        "E) Analize."
+      ],
+      "answer": 3,
+      "why": "O correto é privilégio. As formas certas são exceção, com certeza, menos e analisar."
+    }
   },
   "Português|||Pontuação": {
     "intro": "A pontuação organiza o sentido da frase: uma vírgula no lugar errado muda tudo. A prova cobra as regras da vírgula, do ponto e vírgula e dos dois-pontos — e, principalmente, os erros mais comuns.",
@@ -368,7 +440,19 @@
     ],
     "subject": "Português",
     "tip": "Antes de marcar a alternativa, leia a frase em voz alta: se você faz uma pausa natural entre sujeito e verbo, desconfie — a gramática quase sempre proíbe vírgula ali.",
-    "title": "Pontuação"
+    "title": "Pontuação",
+    "example": {
+      "q": "Assinale a frase em que a vírgula está usada corretamente:",
+      "options": [
+        "A) Os guardas, patrulham a praça.",
+        "B) Os guardas patrulham, a praça.",
+        "C) Fortaleza, capital do Ceará, é banhada pelo mar.",
+        "D) Ele disse, que chegaria cedo.",
+        "E) Comprei caderno caneta, e lápis."
+      ],
+      "answer": 2,
+      "why": "Em C, as vírgulas isolam o aposto 'capital do Ceará'. Em A e B, a vírgula separa sujeito de verbo e verbo de complemento, o que é proibido; em D, não há vírgula antes de 'que' em oração subordinada substantiva."
+    }
   },
   "Português|||Verbos": {
     "intro": "O verbo é o coração da frase: indica ação, estado ou fenômeno e se flexiona em tempo, modo, pessoa e número. A prova cobra conjugação, tempos verbais e o uso correto dos modos.",
@@ -397,7 +481,19 @@
     ],
     "subject": "Português",
     "tip": "Decore os irregulares mais cobrados — fazer, trazer, ver, vir, pôr, ir — conjugando em voz alta no presente, no pretérito perfeito e no futuro do subjuntivo.",
-    "title": "Verbos"
+    "title": "Verbos",
+    "example": {
+      "q": "Assinale a alternativa com o futuro do subjuntivo correto:",
+      "options": [
+        "A) Quando ele vir, avise-me.",
+        "B) Se ele fazer, diga.",
+        "C) Quando ele vier, avise-me.",
+        "D) Se eu ir, te ligo.",
+        "E) Quando eu poder, vou."
+      ],
+      "answer": 2,
+      "why": "O futuro do subjuntivo é: quando ele vier (vir), se ele fizer (fazer), se eu for (ir), quando eu puder (poder). Nunca 'vir', 'fazer', 'ir' ou 'poder' nesses casos."
+    }
   },
   "Informática|||Editor de texto": {
     "intro": "O editor de texto, como o Word ou o Writer, serve para criar e formatar documentos. A prova cobra os recursos mais usados no dia a dia.",
@@ -433,7 +529,19 @@
     ],
     "subject": "Informática",
     "tip": "Estilos padronizam o documento inteiro de uma vez; formatar título por título à mão é o caminho errado — e a banca sabe disso.",
-    "title": "Editor de texto"
+    "title": "Editor de texto",
+    "example": {
+      "q": "No editor de texto, o atalho Ctrl + P serve para:",
+      "options": [
+        "A) Copiar o texto.",
+        "B) Salvar o arquivo.",
+        "C) Abrir a impressão.",
+        "D) Desfazer a última ação.",
+        "E) Selecionar todo o texto."
+      ],
+      "answer": 2,
+      "why": "Ctrl + P abre a impressão. Copiar é Ctrl + C, salvar é Ctrl + S, desfazer é Ctrl + Z e selecionar tudo é Ctrl + A."
+    }
   },
   "Informática|||Hardware e software": {
     "intro": "Hardware é a parte física do computador; software é a parte lógica. A prova cobra a função de cada componente e a diferença entre eles.",
@@ -469,7 +577,19 @@
     ],
     "subject": "Informática",
     "tip": "RAM é volátil e some ao desligar; HD e SSD guardam para sempre. Essa é a confusão que a banca mais cobra.",
-    "title": "Hardware e software"
+    "title": "Hardware e software",
+    "example": {
+      "q": "A memória que perde todo o conteúdo quando o computador é desligado é a:",
+      "options": [
+        "A) ROM.",
+        "B) HD.",
+        "C) SSD.",
+        "D) RAM.",
+        "E) Pen drive."
+      ],
+      "answer": 3,
+      "why": "A RAM é volátil: guarda os programas em execução e perde tudo ao desligar. HD, SSD e pen drive são armazenamento permanente."
+    }
   },
   "Informática|||Internet": {
     "intro": "A internet é a rede mundial de computadores interligados. A prova cobra navegação, e-mail e, principalmente, segurança.",
@@ -505,7 +625,19 @@
     ],
     "subject": "Informática",
     "tip": "Cadeado na barra de endereços = conexão segura com criptografia. E nunca abra anexo ou link de remetente desconhecido.",
-    "title": "Internet"
+    "title": "Internet",
+    "example": {
+      "q": "No e-mail, o campo que envia uma cópia oculta, sem que os outros destinatários vejam quem mais recebeu, é o:",
+      "options": [
+        "A) Para.",
+        "B) CC.",
+        "C) CCO.",
+        "D) Assunto.",
+        "E) Anexo."
+      ],
+      "answer": 2,
+      "why": "CCO é a cópia oculta: os outros destinatários não veem quem mais recebeu. No CC, a cópia é visível a todos."
+    }
   },
   "Informática|||Planilhas": {
     "example": {
@@ -590,7 +722,19 @@
     ],
     "subject": "Informática",
     "tip": "Ctrl + C copia, Ctrl + X recorta, Ctrl + V cola, Ctrl + Z desfaz e Alt + Tab troca de janela. Decore esse pacote.",
-    "title": "Windows e Linux"
+    "title": "Windows e Linux",
+    "example": {
+      "q": "No Windows, o atalho para desfazer a última ação é:",
+      "options": [
+        "A) Ctrl + C.",
+        "B) Ctrl + V.",
+        "C) Ctrl + Z.",
+        "D) Ctrl + S.",
+        "E) Alt + Tab."
+      ],
+      "answer": 2,
+      "why": "Ctrl + Z desfaz a última ação. Ctrl + C copia, Ctrl + V cola, Ctrl + S salva e Alt + Tab alterna entre as janelas abertas."
+    }
   },
   "Raciocínio Lógico|||Conectivos lógicos": {
     "example": {
@@ -633,7 +777,7 @@
         "h": "Pegadinhas comuns",
         "p": [
           "A condicional é o conectivo que mais gera erro, porque a intuição diz que 'se p, então q' deveria ser falsa quando p é falso — mas não é. Com antecedente falso, a condicional é verdadeira, qualquer que seja o consequente.",
-          "Outra pegadinha é confundir 'e' com 'ou' na hora de avaliar o valor-verdade.Leia a frase devagar, separe as duas partes e descubra o valor de cada uma antes de aplicar a regra do conectivo."
+          "Outra pegadinha é confundir 'e' com 'ou' na hora de avaliar o valor-verdade. Leia a frase devagar, separe as duas partes e descubra o valor de cada uma antes de aplicar a regra do conectivo."
         ]
       }
     ],
@@ -661,7 +805,7 @@
         "h": "O método: testar hipóteses",
         "p": [
           "A maioria dos problemas de lógica se resolve com o mesmo método: suponha que uma das afirmações é verdadeira, siga as consequências dessa suposição e veja se aparece alguma contradição. Se aparecer, a suposição estava errada — descarte-a e teste a próxima.",
-          "Nos problemas de quem mente e quem diz a verdade, esse método é indispensável.Suponha que a primeira pessoa diz a verdade e veja o que isso obriga as outras a serem; se o resultado contradiz o enunciado, a suposição estava errada."
+          "Nos problemas de quem mente e quem diz a verdade, esse método é indispensável. Suponha que a primeira pessoa diz a verdade e veja o que isso obriga as outras a serem; se o resultado contradiz o enunciado, a suposição estava errada."
         ]
       },
       {
@@ -766,7 +910,7 @@
         "h": "Padrões que a banca mais usa",
         "p": [
           "Além das diferenças constantes e crescentes, decore outros quatro padrões. O primeiro é a soma dos dois anteriores, a sequência de Fibonacci: 1, 1, 2, 3, 5, 8, e o próximo é 13. O segundo é o quadrado somado a uma constante, como 2, 5, 10, 17, 26, em que cada termo é o quadrado da posição mais 1, e o próximo é 37.",
-          "O terceiro é a multiplicação com ajuste, como 2, 3, 5, 9, 17, em que cada termo é o dobro do anterior menos 1, e o próximo é 33.O quarto é a alternância entre duas regras, uma para as posições pares e outra para as ímpares."
+          "O terceiro é a multiplicação com ajuste, como 2, 3, 5, 9, 17, em que cada termo é o dobro do anterior menos 1, e o próximo é 33. O quarto é a alternância entre duas regras, uma para as posições pares e outra para as ímpares."
         ]
       },
       {
@@ -815,7 +959,7 @@
         "h": "Como avaliar cada conectivo",
         "p": [
           "Depois de montar as combinações, avalie a proposição coluna por coluna, do conectivo mais interno para o mais externo. A conjunção ('e') só é verdadeira quando as duas partes são verdadeiras. A disjunção ('ou') só é falsa quando as duas partes são falsas. A condicional só é falsa no caso verdadeiro leva a falso. A bicondicional é verdadeira quando as partes têm valores iguais.",
-          "Um exemplo útil: numa tabela com 3 variáveis, a conjunção 'p e q e r' só é verdadeira numa única linha, aquela em que as três são verdadeiras ao mesmo tempo.Já a condicional 'se p, então q' é falsa em apenas 1 das 4 linhas da sua tabela."
+          "Um exemplo útil: numa tabela com 3 variáveis, a conjunção 'p e q e r' só é verdadeira numa única linha, aquela em que as três são verdadeiras ao mesmo tempo. Já a condicional 'se p, então q' é falsa em apenas 1 das 4 linhas da sua tabela."
         ]
       },
       {
@@ -864,7 +1008,19 @@
     ],
     "subject": "Conhecimentos sobre Fortaleza",
     "tip": "Três dados para não errar: gentílico fortalezense, IDH-M 0,754 (alto, dados de 2010) e Fortal no fim de julho.",
-    "title": "Aspectos sociais de Fortaleza"
+    "title": "Aspectos sociais de Fortaleza",
+    "example": {
+      "q": "O gentílico de quem nasce em Fortaleza é:",
+      "options": [
+        "A) Cearense.",
+        "B) Fortalezense.",
+        "C) Fortaleiro.",
+        "D) Fortalezaense.",
+        "E) Fortalense."
+      ],
+      "answer": 1,
+      "why": "Quem nasce em Fortaleza é fortalezense, conforme o IBGE. Cearense é quem nasce no estado do Ceará."
+    }
   },
   "Conhecimentos sobre Fortaleza|||Geografia de Fortaleza": {
     "example": {
@@ -1187,7 +1343,7 @@
         "h": "Os órgãos de segurança pública",
         "p": [
           "O art. 144 lista como órgãos de segurança pública a polícia federal, a polícia rodoviária federal, as polícias civis, as polícias militares e os corpos de bombeiros militares, as polícias penais e as polícias municipais. Atenção: a polícia ferroviária federal não consta mais do rol.",
-          "Cada órgão tem sua função: à polícia federal cabe, entre outras, apurar infrações penais contra a ordem política e social ou em detrimento de bens, serviços e interesses da União, prevenir e reprimir o tráfico ilícito de entorpecentes, o contrabando e o descaminho, exercer as funções de polícia marítima, aeroportuária e de fronteiras e, com exclusividade, as funções de polícia judiciária da União (§ 1º). Às polícias civis, dirigidas por delegados de polícia de carreira, incumbem as funções de polícia judiciária e a apuração de infrações penais, exceto as militares (§ 4º). Às polícias militares cabem a polícia ostensiva e a preservação da ordem pública, e aos corpos de bombeiros militares, além das atribuições definidas em lei, a execução de atividades de defesa civil (§ 5º)."
+          "Cada órgão tem sua função: à polícia federal cabe, entre outras, apurar infrações penais contra a ordem política e social ou em detrimento de bens, serviços e interesses da União, prevenir e reprimir o tráfico ilícito de entorpecentes, o contrabando e o descaminho, exercer as funções de polícia marítima, aérea e de fronteiras e, com exclusividade, as funções de polícia judiciária da União (§ 1º). Às polícias civis, dirigidas por delegados de polícia de carreira, incumbem as funções de polícia judiciária e a apuração de infrações penais, exceto as militares (§ 4º). Às polícias militares cabem a polícia ostensiva e a preservação da ordem pública, e aos corpos de bombeiros militares, além das atribuições definidas em lei, a execução de atividades de defesa civil (§ 5º)."
         ]
       },
       {
@@ -1628,7 +1784,19 @@
         ]
       }
     ],
-    "tip": "Decore: fato típico + ilícito + culpável = conceito analítico. Se a questão falar em 'conceito tripartido', é esse."
+    "tip": "Decore: fato típico + ilícito + culpável = conceito analítico. Se a questão falar em 'conceito tripartido', é esse.",
+    "example": {
+      "q": "Pelo conceito analítico, adotado pela doutrina brasileira, crime é o fato:",
+      "options": [
+        "A) Típico, ilícito e culpável.",
+        "B) Típico e ilícito, apenas.",
+        "C) Ilícito e punível, apenas.",
+        "D) Típico, lícito e culpável.",
+        "E) Formal e material, apenas."
+      ],
+      "answer": 0,
+      "why": "O conceito tripartido é fato típico + ilícito + culpável. Faltando um dos três elementos, não há crime no sentido analítico."
+    }
   },
   "Penal|||Dolo e culpa": {
     "title": "Dolo e culpa",
@@ -1699,7 +1867,19 @@
         ]
       }
     ],
-    "tip": "Homicídio simples: 6 a 20 anos. Qualificado: 12 a 30 anos. Culposo: 1 a 3 anos de detenção."
+    "tip": "Homicídio simples: 6 a 20 anos. Qualificado: 12 a 30 anos. Culposo: 1 a 3 anos de detenção.",
+    "example": {
+      "q": "O homicídio simples, previsto no art. 121, caput, do Código Penal, é punido com:",
+      "options": [
+        "A) Detenção de 1 a 3 anos.",
+        "B) Detenção de 3 meses a 1 ano.",
+        "C) Reclusão de 6 a 20 anos.",
+        "D) Reclusão de 12 a 30 anos.",
+        "E) Reclusão de 2 a 8 anos."
+      ],
+      "answer": 2,
+      "why": "O homicídio simples tem pena de reclusão de 6 a 20 anos. De 12 a 30 anos é o qualificado (§ 2º), e de 1 a 3 anos de detenção é o culposo (§ 3º)."
+    }
   },
   "Processo Penal|||Processo Penal — inquérito e ação penal": {
     "title": "Processo Penal — inquérito e ação penal",
@@ -1728,7 +1908,19 @@
         ]
       }
     ],
-    "tip": "Ação pública incondicionada: MP age sozinho. Condicionada: precisa de representação. Privada: é o ofendido quem acusa."
+    "tip": "Ação pública incondicionada: MP age sozinho. Condicionada: precisa de representação. Privada: é o ofendido quem acusa.",
+    "example": {
+      "q": "O inquérito policial, quando o investigado estiver preso, deve ser concluído em:",
+      "options": [
+        "A) 5 dias.",
+        "B) 10 dias.",
+        "C) 15 dias.",
+        "D) 30 dias.",
+        "E) 60 dias."
+      ],
+      "answer": 1,
+      "why": "O prazo é de 10 dias com o investigado preso e de 30 dias quando estiver solto, podendo ser prorrogado (art. 10 do CPP)."
+    }
   },
   "Processo Penal|||Prisão e flagrante": {
     "title": "Prisão e flagrante",
@@ -1757,7 +1949,19 @@
         ]
       }
     ],
-    "tip": "Flagrante próprio: cometendo ou acabou de cometer. Impróprio: perseguido logo após. Presumido: encontrado logo depois com objetos do crime."
+    "tip": "Flagrante próprio: cometendo ou acabou de cometer. Impróprio: perseguido logo após. Presumido: encontrado logo depois com objetos do crime.",
+    "example": {
+      "q": "Qualquer pessoa do povo pode prender quem for encontrado em flagrante delito?",
+      "options": [
+        "A) Não — só a polícia pode prender em flagrante.",
+        "B) Sim — qualquer pessoa pode prender, e as autoridades policiais devem fazê-lo.",
+        "C) Só com ordem escrita do juiz.",
+        "D) Só o guarda municipal, por ser agente público.",
+        "E) Só quando o crime for hediondo."
+      ],
+      "answer": 1,
+      "why": "O art. 301 do CPP diz que qualquer do povo poderá prender quem for encontrado em flagrante delito, e as autoridades policiais e seus agentes deverão fazê-lo."
+    }
   },
   "Processo Penal|||Processo Penal — provas e procedimentos": {
     "title": "Processo Penal — provas e procedimentos",
@@ -1786,7 +1990,19 @@
         ]
       }
     ],
-    "tip": "Prova ilícita é desentranhada. Prova derivada da ilícita também cai, salvo fonte independente ou ausência de nexo causal."
+    "tip": "Prova ilícita é desentranhada. Prova derivada da ilícita também cai, salvo fonte independente ou ausência de nexo causal.",
+    "example": {
+      "q": "As provas obtidas em violação a normas constitucionais ou legais são:",
+      "options": [
+        "A) Válidas, se confirmadas depois.",
+        "B) Inadmissíveis e desentranhadas do processo.",
+        "C) Válidas em crimes graves.",
+        "D) Aceitas se o juiz concordar.",
+        "E) Válidas quando colhidas de boa-fé."
+      ],
+      "answer": 1,
+      "why": "A prova ilícita é inadmissível e deve ser desentranhada (art. 157, caput, do CPP). A exceção vale para a prova derivada obtida por fonte independente, não para a prova ilícita em si."
+    }
   },
   "Legislação Específica|||Lei 13.022/2014 — Estatuto das Guardas Municipais": {
     "title": "Lei 13.022/2014 — Estatuto das Guardas Municipais",
@@ -1857,7 +2073,19 @@
         ]
       }
     ],
-    "tip": "Susp: atuação conjunta, coordenada, sistêmica e integrada. Guardas municipais são integrantes operacionais. Plano Nacional: 10 anos."
+    "tip": "Susp: atuação conjunta, coordenada, sistêmica e integrada. Guardas municipais são integrantes operacionais. Plano Nacional: 10 anos.",
+    "example": {
+      "q": "O Plano Nacional de Segurança Pública e Defesa Social, previsto na Lei nº 13.675/2018, tem duração de:",
+      "options": [
+        "A) 2 anos.",
+        "B) 4 anos.",
+        "C) 5 anos.",
+        "D) 10 anos.",
+        "E) 20 anos."
+      ],
+      "answer": 3,
+      "why": "O Plano Nacional tem duração de dez anos a contar da sua publicação (art. 22, § 2º, da Lei nº 13.675/2018)."
+    }
   },
   "Legislação Específica|||CTB — Código de Trânsito Brasileiro": {
     "title": "CTB — Código de Trânsito Brasileiro",
@@ -1886,7 +2114,19 @@
         ]
       }
     ],
-    "tip": "Pontos na CNH: gravíssima 7, grave 5, média 4, leve 3. Via coletora sem sinalização: 40 km/h. Rotatória: quem está circulando tem preferência."
+    "tip": "Pontos na CNH: gravíssima 7, grave 5, média 4, leve 3. Via coletora sem sinalização: 40 km/h. Rotatória: quem está circulando tem preferência.",
+    "example": {
+      "q": "A infração de natureza gravíssima soma quantos pontos na Carteira Nacional de Habilitação?",
+      "options": [
+        "A) 3 pontos.",
+        "B) 4 pontos.",
+        "C) 5 pontos.",
+        "D) 7 pontos.",
+        "E) 10 pontos."
+      ],
+      "answer": 3,
+      "why": "A sequência é 7, 5, 4, 3: gravíssima soma 7 pontos, grave 5, média 4 e leve 3 (art. 259 do CTB)."
+    }
   },
   "Legislação Específica|||Lei de Drogas — Lei 11.343/2006": {
     "title": "Lei de Drogas — Lei 11.343/2006",
@@ -1915,7 +2155,19 @@
         ]
       }
     ],
-    "tip": "Usuário (art. 28): advertência, serviços à comunidade e medida educativa — sem prisão. Tráfico (art. 33): reclusão de 5 a 15 anos."
+    "tip": "Usuário (art. 28): advertência, serviços à comunidade e medida educativa — sem prisão. Tráfico (art. 33): reclusão de 5 a 15 anos.",
+    "example": {
+      "q": "Quem adquire droga para consumo pessoal está sujeito, entre outras, à pena de:",
+      "options": [
+        "A) Reclusão de 5 a 15 anos.",
+        "B) Advertência sobre os efeitos das drogas.",
+        "C) Detenção de 1 a 3 anos.",
+        "D) Multa de 500 dias-multa.",
+        "E) Prisão preventiva."
+      ],
+      "answer": 1,
+      "why": "O usuário (art. 28) recebe advertência, prestação de serviços à comunidade e medida educativa — sem pena privativa de liberdade. A reclusão de 5 a 15 anos é do tráfico (art. 33)."
+    }
   },
   "Legislação Específica|||Maria da Penha — Lei 11.340/2006": {
     "title": "Maria da Penha — Lei 11.340/2006",
@@ -1933,7 +2185,7 @@
         "h": "As cinco formas de violência",
         "p": [
           "O art. 7º enumera as formas de violência doméstica e familiar contra a mulher: física, psicológica, sexual, patrimonial e moral. A violência física é a agressão ao corpo; a psicológica é a humilhação, a ameaça e o controle; a sexual é a relação forçada ou imposta; a patrimonial é a retenção ou destruição de bens, documentos e dinheiro; e a moral é a calúnia, a difamação e a injúria.",
-          "A prova cobra a lista completa das cinco formas e gosta de apresentar situações do cotidiano para o candidato identificar o tipo. Lembre-se de que a violência psicológica e a patrimonial também são crimes da lei, mesmo sem agressão física."
+          "A prova cobra a lista completa das cinco formas e gosta de apresentar situações do cotidiano para o candidato identificar o tipo. Lembre-se de que a violência psicológica e a patrimonial também são reconhecidas pela lei, mesmo sem agressão física."
         ]
       },
       {
@@ -1944,7 +2196,19 @@
         ]
       }
     ],
-    "tip": "Cinco formas de violência (art. 7º): física, psicológica, sexual, patrimonial e moral. Âmbito (art. 5º): unidade doméstica, família e relação íntima de afeto."
+    "tip": "Cinco formas de violência (art. 7º): física, psicológica, sexual, patrimonial e moral. Âmbito (art. 5º): unidade doméstica, família e relação íntima de afeto.",
+    "example": {
+      "q": "As formas de violência doméstica e familiar contra a mulher, previstas no art. 7º da Lei Maria da Penha, são:",
+      "options": [
+        "A) Física e psicológica, apenas.",
+        "B) Física, psicológica, sexual, patrimonial e moral.",
+        "C) Física, moral e econômica.",
+        "D) Sexual e patrimonial, apenas.",
+        "E) Física, psicológica e social."
+      ],
+      "answer": 1,
+      "why": "O art. 7º enumera cinco formas: física, psicológica, sexual, patrimonial e moral. A prova cobra a lista completa."
+    }
   },
   "Legislação Específica|||ECA — Lei 8.069/1990": {
     "title": "ECA — Lei 8.069/1990",
@@ -1973,6 +2237,18 @@
         ]
       }
     ],
-    "tip": "Criança: até 12 anos incompletos. Adolescente: de 12 a 18 anos. Maus-tratos: comunicação obrigatória ao Conselho Tutelar (art. 13)."
+    "tip": "Criança: até 12 anos incompletos. Adolescente: de 12 a 18 anos. Maus-tratos: comunicação obrigatória ao Conselho Tutelar (art. 13).",
+    "example": {
+      "q": "Conforme o ECA, é considerada criança a pessoa com:",
+      "options": [
+        "A) Até 10 anos.",
+        "B) Até 12 anos incompletos.",
+        "C) Até 14 anos.",
+        "D) Até 16 anos.",
+        "E) Até 18 anos."
+      ],
+      "answer": 1,
+      "why": "O art. 2º do ECA define criança como a pessoa até 12 anos incompletos, e adolescente como aquela entre 12 e 18 anos."
+    }
   }
 }
