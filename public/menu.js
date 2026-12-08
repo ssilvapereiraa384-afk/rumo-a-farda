@@ -109,6 +109,14 @@
   drop.querySelectorAll('[data-menu-link]').forEach((item) => {
     item.addEventListener('click', () => { window.location.href = item.dataset.menuLink; });
   });
+  // Ações dentro do app (ex.: "Mini simulado"): o app escuta o evento
+  // 'menu:action' e abre a ferramenta. Em páginas sem o app, nada acontece.
+  drop.querySelectorAll('[data-menu-action]').forEach((item) => {
+    item.addEventListener('click', () => {
+      closeDrop();
+      window.dispatchEvent(new CustomEvent('menu:action', { detail: item.dataset.menuAction }));
+    });
+  });
   closeBtn.addEventListener('click', closeModal);
   modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
   document.addEventListener('click', (e) => {

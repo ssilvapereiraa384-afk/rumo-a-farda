@@ -16,11 +16,15 @@
     <a href="/admin" id="admin-link" style="display:none;">Admin</a>
     <a href="#" id="logout-link">Sair</a>
     <div class="menu-wrap">
-      <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menu: seu desempenho, matérias de peso, artigos importantes, apostilas e Vade Mecum" aria-expanded="false">☰</button>
+      <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menu: seu desempenho, mini simulado, matérias de peso, artigos importantes, apostilas e Vade Mecum" aria-expanded="false">☰</button>
       <div class="menu-drop" id="menu-drop" style="display:none;">
         <button type="button" data-menu-link="/desempenho.html">
           <span class="menu-item-title">Seu desempenho</span>
           <span class="menu-item-sub">Questões resolvidas, acertos e erros por disciplina</span>
+        </button>
+        <button type="button" data-menu-action="mini-simulado">
+          <span class="menu-item-title">Mini simulado</span>
+          <span class="menu-item-sub">30 questões misturadas, com tempo — todo dia</span>
         </button>
         <button type="button" data-menu-panel="pesos">
           <span class="menu-item-title">Matérias que mais caem na prova</span>
@@ -287,6 +291,43 @@
       <div id="history"><p class="muted">Nenhum registro ainda.</p></div>
     </section>
   </div>
+
+  <!-- Mini simulado: abre só pelo item do menu ☰, não fica no corpo do app. -->
+  <section class="card" id="mini-card" style="display:none;">
+    <p class="direction-label">Mini simulado</p>
+    <p style="margin:0 0 8px;">Treino cronometrado, como na prova: 30 questões misturadas de todas as matérias, todo dia.</p>
+    <div class="btn-row" id="mini-qty-row" style="margin-top:0;">
+      <button type="button" class="btn dark small" data-qty="30">30 questões</button>
+    </div>
+    <label for="mini-min">Minutos por questão</label>
+    <input type="number" id="mini-min" min="1" max="10" value="3" style="max-width:120px;">
+    <p class="muted">Tempo total: <strong id="mini-total">90 min</strong></p>
+    <div class="timer" id="mini-timer">
+      <span class="timer-display" id="mini-display">90:00</span>
+      <button type="button" class="btn small dark" id="mini-toggle">Iniciar</button>
+    </div>
+    <div id="mini-round" style="display:none;">
+      <p class="muted" style="margin:12px 0 0;">Questão <strong id="mini-progress">1 de 30</strong> · <span id="mini-score">0 certas</span></p>
+      <p class="q-statement" id="mini-statement" style="margin-top:8px;"></p>
+      <div id="mini-options"></div>
+      <div id="mini-feedback" class="q-feedback" style="display:none;"></div>
+      <div class="btn-row">
+        <button class="btn dark" type="button" id="mini-next" style="display:none;">Próxima</button>
+        <button class="btn secondary" type="button" id="mini-finish">Terminar mini simulado</button>
+      </div>
+    </div>
+    <div id="mini-result" style="display:none;">
+      <p style="margin:12px 0 0;font-size:1.2rem;font-weight:800;" id="mini-result-text"></p>
+      <p class="muted" id="mini-result-note" style="margin:4px 0 0;">As questões que você errou já foram para o caderno de erros.</p>
+      <div class="btn-row">
+        <button class="btn dark" type="button" id="mini-save" style="display:none;">Salvar mini simulado</button>
+      </div>
+    </div>
+    <p id="mini-warn" class="simulado-warn" style="display:none;">Atenção: já existe um registro de estudo hoje. Salvar o mini simulado vai substituir o registro do dia.</p>
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn secondary" type="button" id="mini-back">← Voltar para o app</button>
+    </div>
+  </section>
 
   <section class="card" id="password-card">
     <h2>Trocar senha</h2>

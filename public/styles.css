@@ -240,7 +240,7 @@ textarea { min-height: 70px; resize: vertical; }
 
 /* Simulado de sábado — dentro do cartão marinho da missão. */
 #simulado-card { border-top: 1px solid rgba(247, 243, 234, 0.35); margin-top: 12px; padding-top: 4px; }
-#simulado-card .btn.qty-selected { outline: 3px solid var(--accent); outline-offset: 2px; }
+#simulado-card .btn.qty-selected, #mini-card .btn.qty-selected { outline: 3px solid var(--accent); outline-offset: 2px; }
 .simulado-warn { font-weight: 700; color: var(--red); background: #fff; border-radius: 8px; padding: 8px 10px; }
 
 /* Banco de questões — alternativas e gabarito. */

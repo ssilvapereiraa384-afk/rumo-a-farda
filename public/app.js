@@ -372,7 +372,11 @@ async function loadToday(dateStr) {
   }
   if (!res.ok) { showError('Não foi possível carregar o direcionamento de hoje.'); return; }
   const data = await res.json();
-  document.getElementById('tracker').style.display = 'block';
+  // Se o mini simulado estiver aberto, ele continua na tela; senão, mostra o app.
+  const miniCard = document.getElementById('mini-card');
+  if (!miniCard || miniCard.style.display === 'none') {
+    document.getElementById('tracker').style.display = 'block';
+  }
   if (!dateStr) realToday = data.date;
   if (!realToday) realToday = data.date;
   viewDate = data.date;
@@ -384,7 +388,8 @@ async function loadToday(dateStr) {
   const restDay = typeof data.restDay === 'boolean'
     ? data.restDay
     : !myRoutine.studyDays.includes(data.weekday);
-  if (data.isSaturday && !restDay) initSimulado(data.date);
+  if (data.isSaturday && !restDay) satSimulado.init(data.date);
+  miniSimulado.init(data.date); // todo dia, abre só pelo menu ☰
 
   const [y, m, d] = data.date.split('-').map(Number);
   // Cabeçalho da missão — igual à tabela: o dia em letras grandes, a linha
@@ -796,307 +801,356 @@ document.getElementById('start-mission').addEventListener('click', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Simulado de sábado — sorteia questões do banco, uma por vez, com o
-// cronômetro correndo; ao terminar, salva no registro do dia como simulado.
-// Estado salvo por data no celular (chave rf-simulado-<data>), mesmo padrão
-// dos cronômetros das etapas.
+// Simulados — o de sábado (só no sábado) e o mini (todo dia, no menu ☰).
+// Mesmo motor: sorteia questões do banco, uma por vez, com o cronômetro
+// correndo; ao terminar, salva no registro do dia como simulado.
+// Estado salvo por data no celular (chave rf-simulado-<data> / rf-mini-<data>),
+// mesmo padrão dos cronômetros das etapas.
 // ---------------------------------------------------------------------------
-const SIMULADO_DEFAULT = { questions: 20, minutesPer: 3 };
-let simuladoDate = null;
-let simuladoState = null;
+function createSimulado(cfg) {
+  const api = { date: null, state: null };
+  const id = (name) => document.getElementById(`${cfg.prefix}-${name}`);
 
-function simuladoKey(dateStr) { return `rf-simulado-${dateStr}`; }
-function saveSimulado() {
-  try { localStorage.setItem(simuladoKey(simuladoDate), JSON.stringify(simuladoState)); } catch (e) { /* sem armazenamento */ }
-}
-function simuladoTotalSeconds() {
-  return simuladoState.questions * simuladoState.minutesPer * 60;
-}
-function simuladoRoundActive() {
-  return !!(simuladoState && simuladoState.round && !simuladoState.round.finished);
-}
-function resetSimuladoTimer() {
-  const now = Date.now();
-  simuladoState.remaining = simuladoTotalSeconds();
-  simuladoState.running = false;
-  simuladoState.updatedAt = now;
-  saveSimulado();
-  renderSimulado();
-}
-
-async function startSimuladoRound(n) {
-  if (simuladoRoundActive()) return;
-  const prev = simuladoState.round;
-  if (prev && prev.finished && !prev.saved && prev.answered > 0) {
-    const ok = confirm('Você ainda não salvou o simulado anterior. Começar um novo sem salvar?');
-    if (!ok) return;
+  function key(dateStr) { return `${cfg.storagePrefix}-${dateStr}`; }
+  function save() {
+    try { localStorage.setItem(key(api.date), JSON.stringify(api.state)); } catch (e) { /* sem armazenamento */ }
   }
-  hideMessages();
-  const res = await fetch(`/api/questions?limit=${n}`);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || !Array.isArray(data.questions) || data.questions.length === 0) {
-    showError('Não foi possível sortear as questões. Tente de novo.');
-    return;
+  function totalSeconds() {
+    return api.state.questions * api.state.minutesPer * 60;
   }
-  simuladoState.questions = data.questions.length;
-  simuladoState.round = {
-    items: data.questions,
-    index: 0,
-    correct: 0,
-    answered: 0,
-    finished: false,
-    saved: false,
-    current: { answered: false, chosen: null, correctAnswer: null, explanation: '', correct: false, feedbackHtml: '' },
-  };
-  const now = Date.now();
-  simuladoState.remaining = simuladoTotalSeconds();
-  simuladoState.running = true;
-  simuladoState.updatedAt = now;
-  saveSimulado();
-  renderSimulado();
-}
-
-function renderSimulado() {
-  const card = document.getElementById('simulado-card');
-  if (!card || !simuladoState) return;
-  const active = simuladoRoundActive();
-  document.querySelectorAll('#simulado-qty-row [data-qty]').forEach((btn) => {
-    btn.classList.toggle('qty-selected', Number(btn.dataset.qty) === simuladoState.questions);
-    btn.disabled = active;
-  });
-  const minInput = document.getElementById('simulado-min');
-  minInput.value = simuladoState.minutesPer;
-  minInput.disabled = active;
-  document.getElementById('simulado-total').textContent = `${simuladoState.questions * simuladoState.minutesPer} min`;
-  document.getElementById('simulado-display').textContent = fmtClock(simuladoState.remaining);
-  const toggle = document.getElementById('simulado-toggle');
-  toggle.textContent = simuladoState.running ? 'Pausar' : 'Iniciar';
-  toggle.disabled = !active;
-  document.getElementById('simulado-timer').classList.toggle('done', simuladoState.remaining === 0);
-  // Aviso: salvar o simulado substitui um registro de estudo do dia.
-  document.getElementById('simulado-warn').style.display =
-    (todayLog && todayLog.kind !== 'simulado') ? 'block' : 'none';
-  renderSimuladoRound();
-}
-
-function renderSimuladoRound() {
-  const round = simuladoState.round;
-  const roundEl = document.getElementById('simulado-round');
-  const resultEl = document.getElementById('simulado-result');
-  if (!round) { roundEl.style.display = 'none'; resultEl.style.display = 'none'; return; }
-  if (!round.current) round.current = { answered: false, chosen: null, correctAnswer: null, explanation: '', correct: false, feedbackHtml: '' };
-  if (round.finished) {
-    roundEl.style.display = 'none';
-    resultEl.style.display = 'block';
-    document.getElementById('simulado-result-text').textContent =
-      round.answered === 0
-        ? 'Simulado encerrado sem respostas.'
-        : `Simulado pronto! Você acertou ${round.correct} de ${round.answered}.`;
-    document.getElementById('simulado-save').style.display = round.saved ? 'none' : 'inline-block';
-    return;
+  function roundActive() {
+    return !!(api.state && api.state.round && !api.state.round.finished);
   }
-  resultEl.style.display = 'none';
-  roundEl.style.display = 'block';
-  const q = round.items[round.index];
-  const total = round.items.length;
-  document.getElementById('simulado-progress').textContent = `Questão ${round.index + 1} de ${total}`;
-  document.getElementById('simulado-score').textContent = `${round.correct} ${round.correct === 1 ? 'certa' : 'certas'}`;
-  document.getElementById('simulado-statement').textContent = q.statement;
-  const letters = qLetters(q.options.length);
-  const optionsEl = document.getElementById('simulado-options');
-  optionsEl.innerHTML = q.options.map((opt, i) => `
-    <button type="button" class="q-option" data-answer="${i}" ${round.current.answered ? 'disabled' : ''}>
-      <span class="q-letter">${letters[i]})</span>${escapeHtml(opt)}
-    </button>`).join('');
-  optionsEl.querySelectorAll('.q-option').forEach((btn) => {
-    btn.addEventListener('click', () => answerSimulado(Number(btn.dataset.answer)));
-  });
-  const feedback = document.getElementById('simulado-feedback');
-  const nextBtn = document.getElementById('simulado-next');
-  if (round.current.answered) {
-    // Mostra de novo o gabarito da questão atual (ao recarregar a página).
-    optionsEl.querySelectorAll('.q-option').forEach((btn) => {
-      const idx = Number(btn.dataset.answer);
-      if (idx === round.current.correctAnswer) btn.classList.add('correct');
-      if (idx === round.current.chosen && !round.current.correct) btn.classList.add('wrong');
+  function resetTimer() {
+    const now = Date.now();
+    api.state.remaining = totalSeconds();
+    api.state.running = false;
+    api.state.updatedAt = now;
+    save();
+    render();
+  }
+
+  async function startRound(n) {
+    if (roundActive()) return;
+    const prev = api.state.round;
+    if (prev && prev.finished && !prev.saved && prev.answered > 0) {
+      const ok = confirm(`Você ainda não salvou o ${cfg.shortName} anterior. Começar um novo sem salvar?`);
+      if (!ok) return;
+    }
+    hideMessages();
+    const res = await fetch(`/api/questions?limit=${n}`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !Array.isArray(data.questions) || data.questions.length === 0) {
+      showError('Não foi possível sortear as questões. Tente de novo.');
+      return;
+    }
+    api.state.questions = data.questions.length;
+    api.state.round = {
+      items: data.questions,
+      index: 0,
+      correct: 0,
+      answered: 0,
+      finished: false,
+      saved: false,
+      current: { answered: false, chosen: null, correctAnswer: null, explanation: '', correct: false, feedbackHtml: '' },
+    };
+    const now = Date.now();
+    api.state.remaining = totalSeconds();
+    api.state.running = true;
+    api.state.updatedAt = now;
+    save();
+    render();
+  }
+
+  function render() {
+    const card = id('card');
+    if (!card || !api.state) return;
+    const active = roundActive();
+    card.querySelectorAll(`#${cfg.prefix}-qty-row [data-qty]`).forEach((btn) => {
+      btn.classList.toggle('qty-selected', Number(btn.dataset.qty) === api.state.questions);
+      btn.disabled = active;
     });
-    feedback.style.display = 'block';
-    feedback.className = 'q-feedback ' + (round.current.correct ? 'ok' : 'bad');
-    feedback.innerHTML = round.current.feedbackHtml;
-    nextBtn.style.display = 'inline-block';
-    nextBtn.textContent = round.index + 1 >= total ? 'Ver resultado' : 'Próxima';
-  } else {
-    feedback.style.display = 'none';
-    nextBtn.style.display = 'none';
+    const minInput = id('min');
+    minInput.value = api.state.minutesPer;
+    minInput.disabled = active;
+    id('total').textContent = `${api.state.questions * api.state.minutesPer} min`;
+    id('display').textContent = fmtClock(api.state.remaining);
+    const toggle = id('toggle');
+    toggle.textContent = api.state.running ? 'Pausar' : 'Iniciar';
+    toggle.disabled = !active;
+    id('timer').classList.toggle('done', api.state.remaining === 0);
+    // Aviso: salvar o simulado substitui um registro de estudo do dia.
+    id('warn').style.display =
+      (todayLog && todayLog.kind !== 'simulado') ? 'block' : 'none';
+    renderRound();
   }
-}
 
-async function answerSimulado(answerIdx) {
-  const round = simuladoState.round;
-  if (!round || round.finished || round.current.answered) return;
-  const q = round.items[round.index];
-  document.querySelectorAll('#simulado-options .q-option').forEach((btn) => { btn.disabled = true; });
-  const res = await fetch(`/api/questions/${encodeURIComponent(q.id)}/answer`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ answer: answerIdx }),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) { showError(data.error || 'Não foi possível registrar a resposta.'); renderSimulado(); return; }
-  round.answered++;
-  round.current = {
-    answered: true,
-    chosen: answerIdx,
-    correctAnswer: data.correctAnswer,
-    explanation: data.explanation || '',
-    correct: data.correct,
-    feedbackHtml: data.correct
-      ? `<strong>✓ Você acertou!</strong>${data.explanation ? `<br>${escapeHtml(data.explanation)}` : ''}`
-      : `<strong>✗ Errou — a certa é a ${qLetters(q.options.length)[data.correctAnswer]}.</strong> Ela foi para o seu caderno de erros, para revisar no sábado.${data.explanation ? `<br>${escapeHtml(data.explanation)}` : ''}`,
-  };
-  if (data.correct) round.correct++;
-  else loadErrors(); // atualiza o caderno de erros com o item novo
-  saveSimulado();
-  renderSimulado();
-}
-
-function nextSimulado() {
-  const round = simuladoState.round;
-  if (!round || round.finished) return;
-  if (round.index + 1 >= round.items.length) { finishSimulado(true); return; }
-  round.index++;
-  round.current = { answered: false, chosen: null, correctAnswer: null, explanation: '', correct: false, feedbackHtml: '' };
-  saveSimulado();
-  renderSimulado();
-}
-
-function finishSimulado(autoSave) {
-  const round = simuladoState.round;
-  if (!round || round.finished) return;
-  round.finished = true;
-  simuladoState.running = false;
-  saveSimulado();
-  renderSimulado();
-  if (autoSave) saveSimuladoLog();
-}
-
-function toggleSimuladoTimer() {
-  if (!simuladoState || !simuladoRoundActive()) return;
-  const now = Date.now();
-  if (simuladoState.running) {
-    simuladoState.remaining = Math.max(0, simuladoState.remaining - Math.floor((now - simuladoState.updatedAt) / 1000));
-    simuladoState.running = false;
-    simuladoState.updatedAt = now;
-  } else {
-    simuladoState.running = true;
-    simuladoState.updatedAt = now;
-  }
-  saveSimulado();
-  renderSimulado();
-}
-
-function initSimulado(dateStr) {
-  document.getElementById('simulado-card').style.display = 'block';
-  simuladoDate = dateStr;
-  try { simuladoState = JSON.parse(localStorage.getItem(simuladoKey(dateStr)) || 'null'); } catch (e) { simuladoState = null; }
-  const now = Date.now();
-  if (!simuladoState || typeof simuladoState.remaining !== 'number') {
-    simuladoState = { ...SIMULADO_DEFAULT, remaining: SIMULADO_DEFAULT.questions * SIMULADO_DEFAULT.minutesPer * 60, running: false, updatedAt: now, round: null };
-  }
-  if (!simuladoState.round) simuladoState.round = null;
-  if (simuladoState.running) {
-    simuladoState.remaining = Math.max(0, simuladoState.remaining - Math.floor((now - simuladoState.updatedAt) / 1000));
-    simuladoState.updatedAt = now;
-    if (simuladoState.remaining === 0) {
-      simuladoState.running = false;
-      // O tempo acabou com a página fechada: encerra sem salvar sozinho;
-      // o aluno salva tocando em "Salvar simulado" no resultado.
-      if (simuladoRoundActive()) finishSimulado(false);
+  function renderRound() {
+    const round = api.state.round;
+    const roundEl = id('round');
+    const resultEl = id('result');
+    if (!round) { roundEl.style.display = 'none'; resultEl.style.display = 'none'; return; }
+    if (!round.current) round.current = { answered: false, chosen: null, correctAnswer: null, explanation: '', correct: false, feedbackHtml: '' };
+    if (round.finished) {
+      roundEl.style.display = 'none';
+      resultEl.style.display = 'block';
+      id('result-text').textContent =
+        round.answered === 0
+          ? `${cfg.doneLabel} encerrado sem respostas.`
+          : `${cfg.doneLabel} Você acertou ${round.correct} de ${round.answered}.`;
+      id('save').style.display = round.saved ? 'none' : 'inline-block';
+      return;
+    }
+    resultEl.style.display = 'none';
+    roundEl.style.display = 'block';
+    const q = round.items[round.index];
+    const total = round.items.length;
+    id('progress').textContent = `Questão ${round.index + 1} de ${total}`;
+    id('score').textContent = `${round.correct} ${round.correct === 1 ? 'certa' : 'certas'}`;
+    id('statement').textContent = q.statement;
+    const letters = qLetters(q.options.length);
+    const optionsEl = id('options');
+    optionsEl.innerHTML = q.options.map((opt, i) => `
+      <button type="button" class="q-option" data-answer="${i}" ${round.current.answered ? 'disabled' : ''}>
+        <span class="q-letter">${letters[i]})</span>${escapeHtml(opt)}
+      </button>`).join('');
+    optionsEl.querySelectorAll('.q-option').forEach((btn) => {
+      btn.addEventListener('click', () => answer(Number(btn.dataset.answer)));
+    });
+    const feedback = id('feedback');
+    const nextBtn = id('next');
+    if (round.current.answered) {
+      // Mostra de novo o gabarito da questão atual (ao recarregar a página).
+      optionsEl.querySelectorAll('.q-option').forEach((btn) => {
+        const idx = Number(btn.dataset.answer);
+        if (idx === round.current.correctAnswer) btn.classList.add('correct');
+        if (idx === round.current.chosen && !round.current.correct) btn.classList.add('wrong');
+      });
+      feedback.style.display = 'block';
+      feedback.className = 'q-feedback ' + (round.current.correct ? 'ok' : 'bad');
+      feedback.innerHTML = round.current.feedbackHtml;
+      nextBtn.style.display = 'inline-block';
+      nextBtn.textContent = round.index + 1 >= total ? 'Ver resultado' : 'Próxima';
+    } else {
+      feedback.style.display = 'none';
+      nextBtn.style.display = 'none';
     }
   }
-  saveSimulado();
-  renderSimulado();
-  bindSimuladoOnce();
-}
 
-function bindSimuladoOnce() {
-  const card = document.getElementById('simulado-card');
-  if (card.dataset.bound) return;
-  card.dataset.bound = '1';
-
-  document.querySelectorAll('#simulado-qty-row [data-qty]').forEach((btn) => {
-    btn.addEventListener('click', () => startSimuladoRound(Number(btn.dataset.qty)));
-  });
-  document.getElementById('simulado-min').addEventListener('change', (e) => {
-    const v = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 3));
-    simuladoState.minutesPer = v;
-    if (!simuladoRoundActive()) resetSimuladoTimer();
-  });
-  document.getElementById('simulado-toggle').addEventListener('click', toggleSimuladoTimer);
-  document.getElementById('simulado-next').addEventListener('click', nextSimulado);
-  document.getElementById('simulado-finish').addEventListener('click', () => finishSimulado(true));
-  document.getElementById('simulado-save').addEventListener('click', saveSimuladoLog);
-}
-
-setInterval(() => {
-  if (!simuladoDate || !simuladoState || !simuladoState.running) return;
-  const now = Date.now();
-  simuladoState.remaining = Math.max(0, simuladoState.remaining - Math.floor((now - simuladoState.updatedAt) / 1000));
-  simuladoState.updatedAt = now;
-  if (simuladoState.remaining === 0) {
-    simuladoState.running = false;
-    saveSimulado();
-    renderSimulado();
-    if (simuladoRoundActive()) finishSimulado(true); // tempo acabou: encerra e salva
-    return;
+  async function answer(answerIdx) {
+    const round = api.state.round;
+    if (!round || round.finished || round.current.answered) return;
+    const q = round.items[round.index];
+    id('options').querySelectorAll('.q-option').forEach((btn) => { btn.disabled = true; });
+    const res = await fetch(`/api/questions/${encodeURIComponent(q.id)}/answer`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answer: answerIdx }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { showError(data.error || 'Não foi possível registrar a resposta.'); render(); return; }
+    round.answered++;
+    round.current = {
+      answered: true,
+      chosen: answerIdx,
+      correctAnswer: data.correctAnswer,
+      explanation: data.explanation || '',
+      correct: data.correct,
+      feedbackHtml: data.correct
+        ? `<strong>✓ Você acertou!</strong>${data.explanation ? `<br>${escapeHtml(data.explanation)}` : ''}`
+        : `<strong>✗ Errou — a certa é a ${qLetters(q.options.length)[data.correctAnswer]}.</strong> Ela foi para o seu caderno de erros, para revisar no sábado.${data.explanation ? `<br>${escapeHtml(data.explanation)}` : ''}`,
+    };
+    if (data.correct) round.correct++;
+    else loadErrors(); // atualiza o caderno de erros com o item novo
+    save();
+    render();
   }
-  saveSimulado();
-  renderSimulado();
-}, 1000);
 
-async function saveSimuladoLog() {
-  const round = simuladoState.round;
-  if (!round || !round.finished || round.saved) return;
-  const done = round.answered;
-  const correct = round.correct;
-  if (done === 0) {
+  function next() {
+    const round = api.state.round;
+    if (!round || round.finished) return;
+    if (round.index + 1 >= round.items.length) { finish(true); return; }
+    round.index++;
+    round.current = { answered: false, chosen: null, correctAnswer: null, explanation: '', correct: false, feedbackHtml: '' };
+    save();
+    render();
+  }
+
+  function finish(autoSave) {
+    const round = api.state.round;
+    if (!round || round.finished) return;
+    round.finished = true;
+    api.state.running = false;
+    save();
+    render();
+    if (autoSave) saveLog();
+  }
+
+  function toggleTimer() {
+    if (!api.state || !roundActive()) return;
+    const now = Date.now();
+    if (api.state.running) {
+      api.state.remaining = Math.max(0, api.state.remaining - Math.floor((now - api.state.updatedAt) / 1000));
+      api.state.running = false;
+      api.state.updatedAt = now;
+    } else {
+      api.state.running = true;
+      api.state.updatedAt = now;
+    }
+    save();
+    render();
+  }
+
+  function tick() {
+    if (!api.date || !api.state || !api.state.running) return;
+    const now = Date.now();
+    api.state.remaining = Math.max(0, api.state.remaining - Math.floor((now - api.state.updatedAt) / 1000));
+    api.state.updatedAt = now;
+    if (api.state.remaining === 0) {
+      api.state.running = false;
+      save();
+      render();
+      if (roundActive()) finish(true); // tempo acabou: encerra e salva
+      return;
+    }
+    save();
+    render();
+  }
+
+  function init(dateStr) {
+    const card = id('card');
+    if (!card) return;
+    if (cfg.autoShow) card.style.display = 'block';
+    api.date = dateStr;
+    try { api.state = JSON.parse(localStorage.getItem(key(dateStr)) || 'null'); } catch (e) { api.state = null; }
+    const now = Date.now();
+    if (!api.state || typeof api.state.remaining !== 'number') {
+      api.state = { ...cfg.defaults, remaining: cfg.defaults.questions * cfg.defaults.minutesPer * 60, running: false, updatedAt: now, round: null };
+    }
+    if (!api.state.round) api.state.round = null;
+    if (api.state.running) {
+      api.state.remaining = Math.max(0, api.state.remaining - Math.floor((now - api.state.updatedAt) / 1000));
+      api.state.updatedAt = now;
+      if (api.state.remaining === 0) {
+        api.state.running = false;
+        // O tempo acabou com a página fechada: encerra sem salvar sozinho;
+        // o aluno salva tocando em "Salvar" no resultado.
+        if (roundActive()) finish(false);
+      }
+    }
+    save();
+    render();
+    bindOnce();
+  }
+
+  function bindOnce() {
+    const card = id('card');
+    if (card.dataset.bound) return;
+    card.dataset.bound = '1';
+    card.querySelectorAll(`#${cfg.prefix}-qty-row [data-qty]`).forEach((btn) => {
+      btn.addEventListener('click', () => startRound(Number(btn.dataset.qty)));
+    });
+    id('min').addEventListener('change', (e) => {
+      const v = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 3));
+      api.state.minutesPer = v;
+      if (!roundActive()) resetTimer();
+    });
+    id('toggle').addEventListener('click', toggleTimer);
+    id('next').addEventListener('click', next);
+    id('finish').addEventListener('click', () => finish(true));
+    id('save').addEventListener('click', saveLog);
+  }
+
+  async function saveLog() {
+    const round = api.state.round;
+    if (!round || !round.finished || round.saved) return;
+    const done = round.answered;
+    const correct = round.correct;
+    if (done === 0) {
+      round.saved = true;
+      save();
+      render();
+      showSuccess(`${cfg.logTopic} encerrado sem respostas — nada para salvar.`);
+      return;
+    }
+    // Um registro por dia: se já existe um registro de estudo nesse dia,
+    // avisar e pedir confirmação antes de substituir.
+    if (todayLog && todayLog.kind !== 'simulado') {
+      const dayWord = viewDate === realToday ? 'hoje' : 'nesse dia';
+      const ok = confirm(`Já existe um registro de estudo ${dayWord} (${todayLog.topic || 'sem tópico'}). Salvar o ${cfg.shortName} vai substituir o registro do dia. Continuar?`);
+      if (!ok) return;
+    }
+    hideMessages();
+    const res = await fetch('/api/log', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        date: viewDate,
+        topic: cfg.logTopic,
+        questionsDone: done,
+        questionsCorrect: correct,
+        errorsNote: '',
+        kind: 'simulado',
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) { showError(data.error || 'Não foi possível salvar.'); return; }
     round.saved = true;
-    saveSimulado();
-    renderSimulado();
-    showSuccess('Simulado encerrado sem respostas — nada para salvar.');
-    return;
+    todayLog = { ...todayLog, kind: 'simulado', topic: cfg.logTopic };
+    save();
+    render();
+    showSuccess(`${cfg.logTopic} salvo! ${done} feitas, ${correct} certas (${data.pct}%).`);
+    loadToday(viewDate);
+    loadHistory();
+    loadErrors();
   }
-  // Um registro por dia: se já existe um registro de estudo nesse dia,
-  // avisar e pedir confirmação antes de substituir.
-  if (todayLog && todayLog.kind !== 'simulado') {
-    const dayWord = viewDate === realToday ? 'hoje' : 'nesse dia';
-    const ok = confirm(`Já existe um registro de estudo ${dayWord} (${todayLog.topic || 'sem tópico'}). Salvar o simulado vai substituir o registro do dia. Continuar?`);
-    if (!ok) return;
+
+  // O mini simulado abre só pelo item do menu ☰ — não fica no corpo do app.
+  function open() {
+    const tracker = document.getElementById('tracker');
+    const card = id('card');
+    if (tracker) tracker.style.display = 'none';
+    if (card) card.style.display = 'block';
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  hideMessages();
-  const res = await fetch('/api/log', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      date: viewDate,
-      topic: 'Simulado de sábado',
-      questionsDone: done,
-      questionsCorrect: correct,
-      errorsNote: '',
-      kind: 'simulado',
-    }),
-  });
-  const data = await res.json();
-  if (!res.ok) { showError(data.error || 'Não foi possível salvar o simulado.'); return; }
-  round.saved = true;
-  todayLog = { ...todayLog, kind: 'simulado', topic: 'Simulado de sábado' };
-  saveSimulado();
-  renderSimulado();
-  showSuccess(`Simulado salvo! ${done} feitas, ${correct} certas (${data.pct}%).`);
-  loadToday(viewDate);
-  loadHistory();
-  loadErrors();
+  function close() {
+    const tracker = document.getElementById('tracker');
+    const card = id('card');
+    if (card) card.style.display = 'none';
+    if (tracker) tracker.style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  return { init, tick, open, close };
 }
+
+const satSimulado = createSimulado({
+  prefix: 'simulado',
+  storagePrefix: 'rf-simulado',
+  defaults: { questions: 20, minutesPer: 3 },
+  logTopic: 'Simulado de sábado',
+  doneLabel: 'Simulado pronto!',
+  shortName: 'simulado',
+  autoShow: true,
+});
+const miniSimulado = createSimulado({
+  prefix: 'mini',
+  storagePrefix: 'rf-mini',
+  defaults: { questions: 30, minutesPer: 3 },
+  logTopic: 'Mini simulado',
+  doneLabel: 'Mini simulado pronto!',
+  shortName: 'mini simulado',
+  autoShow: false,
+});
+
+setInterval(() => { satSimulado.tick(); miniSimulado.tick(); }, 1000);
+
+// Mini simulado — abre pelo item do menu ☰ e volta pelo botão da seção.
+window.addEventListener('menu:action', (e) => {
+  if (e.detail === 'mini-simulado') miniSimulado.open();
+});
+document.getElementById('mini-back').addEventListener('click', () => miniSimulado.close());
 
 // Desempenho — resumo, acerto por matéria e evolução por semana.
 // Usa só dados que já existem: registros diários (histórico), tentativas
