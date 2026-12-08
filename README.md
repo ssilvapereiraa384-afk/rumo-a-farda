@@ -4,7 +4,7 @@
 
 Plataforma de acompanhamento de estudos para o concurso da **Guarda Municipal de Fortaleza (GMF)**.
 
-- **Acesso:** R$ 49,90 por 1 ano, por aluno, com login (email + senha).
+- **Acesso:** R$ 99,90 por 1 ano, por aluno, com login (email + senha).
 - **Conteúdo:** plano GMF de segunda a sábado, 21h30–23h30 (domingo é descanso), com 51 tópicos organizados por matéria, direcionamento do dia, registro diário de questões, caderno de erros e meta semanal de 120 questões.
 - **Admin:** o primeiro usuário cadastrado é o administrador (dono) e vê a lista de usuários e a validade do acesso de cada um em `/admin`. Também é possível definir o admin por email com a variável `ADMIN_EMAIL`.
 
@@ -58,7 +58,7 @@ rumo-a-farda/
 ├── server.js          # Express: auth, API do rastreador, admin, placeholder Pix
 ├── db.js              # SQLite: schema + seed dos 51 tópicos do plano GMF
 ├── public/
-│   ├── index.html     # Landing page (preço R$ 49,90 / 1 ano)
+│   ├── index.html     # Landing page (preço R$ 99,90 / 1 ano)
 │   ├── auth.html      # Login e cadastro
 │   ├── app.html       # Tabela de acompanhamento (por usuário)
 │   ├── app.js         # Lógica da tabela
@@ -71,7 +71,7 @@ rumo-a-farda/
 ## Pagamento via Pix (manual — ativo)
 
 A página pública **`/pay`** mostra a chave Pix do dono (aleatória), o QR Code
-(`public/images/pix-qrcode.png`) e o código copia e cola (BR Code, R$ 49,90,
+(`public/images/pix-qrcode.png`) e o código copia e cola (BR Code, R$ 99,90,
 destinatário com o primeiro nome do dono, Fortaleza). O aluno paga no app do banco, envia o
 comprovante com o email da conta e o admin libera 1 ano de acesso no botão
 **"Liberar 1 ano"** da página `/admin` (`POST /api/admin/users/:id/grant`).
@@ -88,7 +88,7 @@ A rota `POST /api/pay/pix` hoje apenas aponta para `/pay`. Para automatizar:
 
 1. Criar uma conta no **Mercado Pago** e gerar um access token.
 2. Guardar o token em variável de ambiente (`MERCADO_PAGO_ACCESS_TOKEN`) — **nunca** colocar chaves no código.
-3. Criar o pagamento Pix de R$ 49,90 e, na confirmação (webhook), estender `access_expires_at` do usuário em 1 ano.
+3. Criar o pagamento Pix de R$ 99,90 e, na confirmação (webhook), estender `access_expires_at` do usuário em 1 ano.
 
 ## Colocar no ar (deploy)
 

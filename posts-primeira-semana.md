@@ -25,7 +25,7 @@ Então eu criei a plataforma que eu queria usar.
 
 Ela te diz o que estudar a cada dia, registra tuas questões e acertos, guarda teus erros para revisar no sábado e te ajuda a bater a meta de 120 questões por semana.
 
-R$ 49,90 por 1 ano de acesso. Cada aluno com a conta dele.
+R$ 99,90 por 1 ano de acesso. Cada aluno com a conta dele.
 
 O link está na bio. Bora pra farda. 💪
 
@@ -135,7 +135,7 @@ Link na bio. 👆
 **Legenda:**
 
 ```
-R$ 49,90. 1 ano de acesso. Menos de R$ 0,14 por dia.
+R$ 99,90. 1 ano de acesso. Menos de R$ 0,30 por dia.
 
 O que você recebe:
 ✔️ O que estudar a cada dia

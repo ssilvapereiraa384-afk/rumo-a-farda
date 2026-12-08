@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Rumo à Farda — plataforma de acompanhamento de estudos GMF Fortaleza.
- * Acesso de 1 ano por R$ 49,90. Login por email + senha, dados por usuário.
+ * Acesso de 1 ano por R$ 99,90. Login por email + senha, dados por usuário.
  *
  * Para rodar:  npm install && npm start   (http://localhost:3000)
  * Variáveis de ambiente:
@@ -623,7 +623,7 @@ app.get('/api/questions/stats', requireAuth, requireActiveAccess, async (req, re
 // continua pendente — ver TODO abaixo.
 app.post('/api/pay/pix', requireAuth, (req, res) => {
   res.status(501).json({
-    error: 'O pagamento é feito na página /pay (Pix manual). Após pagar, envie o comprovante com o email da sua conta e o acesso de 1 ano (R$ 49,90) será liberado.',
+    error: 'O pagamento é feito na página /pay (Pix manual). Após pagar, envie o comprovante com o email da sua conta e o acesso de 1 ano (R$ 99,90) será liberado.',
     redirect: '/pay',
     priceBRL: 99.9,
     years: 1,

@@ -1,0 +1,10 @@
+OFERTA DE LANÇAMENTO — R$ 49,90 pros 10 primeiros alunos (preço normal: R$ 99,90)
+
+Como funciona:
+1. O aluno cria a conta na plataforma.
+2. Ele te chama no WhatsApp dizendo que quer o valor de lançamento.
+3. Você confere na página de admin quantos alunos pagantes já tem — se ainda não chegou a 10, manda pra ele:
+   - a imagem pix-qrcode-49-90.png (QR Code de R$ 49,90), ou
+   - o código copia e cola do arquivo codigo-pix-49-90.txt
+4. Ele paga R$ 49,90, te manda o comprovante e você libera o acesso de 1 ano na página de admin.
+5. Quando o 10º aluno pagar, a oferta acaba — todo mundo depois paga R$ 99,90 na página /pay.
