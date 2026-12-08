@@ -32,7 +32,7 @@ O código fica no GitHub, no teu repositório. Cada vez que o código muda e vai
 1. O aluno abre o link: https://rumo-a-farda.onrender.com
 2. Cria a conta com email e senha.
 3. Vai na página de pagamento.
-4. Paga R$ 99,90 via Pix. Pode ser pelo QR Code ou pelo código copia e cola.
+4. Paga R$ 49,90 via Pix. Pode ser pelo QR Code ou pelo código copia e cola.
 5. Envia o comprovante no WhatsApp (85) 99278-1335, junto com o email da conta dele.
 6. Você libera o acesso dele por 1 ano no painel de admin.
 7. Ele entra com email e senha e começa a estudar.
@@ -79,7 +79,7 @@ Depois de pagar, ele te manda o comprovante no WhatsApp (85) 99278-1335, com o e
 
 Antes de liberar, confere 2 coisas:
 
-- O valor é R$ 99,90?
+- O valor é R$ 49,90?
 - O email do comprovante é o mesmo da conta dele?
 
 Se sim, libera 1 ano no painel de admin. Pronto.
