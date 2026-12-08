@@ -538,6 +538,15 @@ app.post('/api/questions/:id/answer', requireAuth, requireActiveAccess, async (r
     [req.user.id, row.id, correct, nowIso]
   );
 
+  // Histórico da tentativa (uma linha por resposta): alimenta o resumo
+  // de hoje no /api/questions/stats e o preenchimento automático do
+  // registro do dia. A data é a de Fortaleza (America/Sao_Paulo).
+  await db.run(
+    `INSERT INTO question_attempt_events (user_id, question_id, correct, log_date, answered_at)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [req.user.id, row.id, correct, spParts().date, nowIso]
+  );
+
   // Errou: o erro vai sozinho para o caderno de erros, para revisar no sábado.
   if (!correct) {
     const { date } = spParts();
@@ -573,11 +582,35 @@ app.get('/api/questions/stats', requireAuth, requireActiveAccess, async (req, re
     const c = Number(r.correct);
     return { subject: r.subject, answered: a, correct: c, pct: a > 0 ? Math.round((c / a) * 100) : 0 };
   });
+  // Resumo de hoje (Fortaleza): tentativas do dia, para o preenchimento
+  // automático do registro. Tópicos na ordem em que foram feitos.
+  const today = spParts().date;
+  const todayRow = await db.get(
+    `SELECT COUNT(*) AS answered, COALESCE(SUM(correct), 0) AS correct
+     FROM question_attempt_events WHERE user_id = $1 AND log_date = $2`,
+    [req.user.id, today]
+  );
+  const todayTopicsRows = await db.all(
+    `SELECT q.topic AS topic, MIN(e.id) AS first_id
+     FROM question_attempt_events e
+     JOIN questions q ON q.id = e.question_id
+     WHERE e.user_id = $1 AND e.log_date = $2
+     GROUP BY q.topic ORDER BY first_id`,
+    [req.user.id, today]
+  );
+  const todayAnswered = Number(todayRow.answered);
+  const todayCorrect = Number(todayRow.correct);
   res.json({
     answered,
     correct,
     pct: answered > 0 ? Math.round((correct / answered) * 100) : 0,
     bySubject,
+    today: {
+      date: today,
+      answered: todayAnswered,
+      correct: todayCorrect,
+      topics: todayTopicsRows.map((r) => r.topic),
+    },
   });
 });
 

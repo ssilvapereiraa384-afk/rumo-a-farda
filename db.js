@@ -439,6 +439,17 @@ const SCHEMA_PG = `
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, question_id)
   );
+  -- Histórico de tentativas (uma linha por resposta): alimenta o
+  -- preenchimento automático do registro do dia. question_answers guarda
+  -- só a última tentativa de cada questão, sem data por tentativa.
+  CREATE TABLE IF NOT EXISTS question_attempt_events (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    question_id TEXT NOT NULL,
+    correct INTEGER NOT NULL,
+    log_date TEXT NOT NULL,
+    answered_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
   -- Sessões de login (connect-pg-simple): a sessão fica no Postgres e
   -- sobrevive a reinícios e redeploys. Criada junto com o resto do schema.
   CREATE TABLE IF NOT EXISTS session (
@@ -521,6 +532,18 @@ const SCHEMA_SQLITE = `
     attempts INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (user_id, question_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+  -- Histórico de tentativas (uma linha por resposta): alimenta o
+  -- preenchimento automático do registro do dia. question_answers guarda
+  -- só a última tentativa de cada questão, sem data por tentativa.
+  CREATE TABLE IF NOT EXISTS question_attempt_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    question_id TEXT NOT NULL,
+    correct INTEGER NOT NULL,
+    log_date TEXT NOT NULL,
+    answered_at TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   );
 `;

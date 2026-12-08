@@ -469,6 +469,21 @@ async function loadToday(dateStr) {
     document.getElementById('correct').value = data.log.questionsCorrect;
     document.getElementById('errors-note').value = data.log.errorsNote || '';
     updateLive();
+  } else {
+    // Sem registro salvo no dia: tira os valores do preenchimento
+    // automático anterior (evita mostrar números de outro dia) e repõe
+    // os números de hoje, se já houver questões respondidas. O que o
+    // aluno digitou à mão não é apagado.
+    const prev = logAutofill || { topic: '', done: 0, correct: 0 };
+    const topicEl = document.getElementById('topic');
+    const doneEl = document.getElementById('done');
+    const correctEl = document.getElementById('correct');
+    if (topicEl.value.trim() === prev.topic) topicEl.value = '';
+    if ((parseInt(doneEl.value, 10) || 0) === prev.done) doneEl.value = 0;
+    if ((parseInt(correctEl.value, 10) || 0) === prev.correct) correctEl.value = 0;
+    logAutofill = null;
+    updateLive();
+    autofillLogForm();
   }
 
   // Título do registro e botão de salvar acompanham o dia na tela: dia
@@ -676,6 +691,8 @@ function initTimers(dateStr) {
   }
   saveTimers();
   renderAllTimers();
+  // Se já estamos no horário de uma etapa, ela começa sozinha.
+  if (autoStartTimers()) { saveTimers(); renderAllTimers(); }
 }
 
 function toggleTimer(step) {
@@ -690,6 +707,7 @@ function toggleTimer(step) {
     t.remaining = Math.max(0, t.remaining - Math.floor((now - t.updatedAt) / 1000));
     t.running = false;
     t.updatedAt = now;
+    t.manual = true; // pausou à mão: não começa sozinho de novo
   } else {
     t.running = true;
     t.updatedAt = now;
@@ -704,14 +722,54 @@ function resetTimer(step) {
   t.remaining = TIMER_MINUTES[step] * 60;
   t.running = false;
   t.updatedAt = Date.now();
+  t.manual = true; // reiniciou à mão: não começa sozinho de novo
   saveTimers();
   renderTimer(step);
+}
+
+// Janelas das etapas em minutos desde a meia-noite, a partir do início
+// da rotina do aluno (Teoria 40, pausa 10, Questões 40, Correção 30).
+const STEP_WINDOW_OFFSETS = { teoria: [0, 40], questoes: [50, 90], correcao: [90, 120] };
+function stepWindowMinutes(step) {
+  const [h, m] = String(myRoutine.studyStartTime || DEFAULT_ROUTINE.studyStartTime).split(':').map(Number);
+  const start = h * 60 + m;
+  const [from, to] = STEP_WINDOW_OFFSETS[step];
+  return { start: start + from, end: start + to };
+}
+
+// Início automático: se hoje é dia de estudo e estamos dentro do horário
+// de uma etapa, o cronômetro dela começa sozinho, com o tempo que falta
+// (ex.: abrir às 21h45 começa a Teoria com 25 min). Não dispara se o
+// aluno já pausou ou reiniciou a etapa — o toque manual manda.
+function autoStartTimers() {
+  if (!timerDate || !realToday || timerDate !== realToday) return false;
+  const [y, mo, d] = timerDate.split('-').map(Number);
+  const weekday = new Date(y, mo - 1, d).getDay();
+  const days = myRoutine.studyDays.length ? myRoutine.studyDays : DEFAULT_ROUTINE.studyDays;
+  if (!days.includes(weekday)) return false;
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  let started = false;
+  for (const step of Object.keys(TIMER_MINUTES)) {
+    const t = timerState[step];
+    if (!t || t.running || t.manual || t.remaining <= 0) continue;
+    // Só começa sozinho uma etapa "nova" (nunca iniciada hoje).
+    if (t.remaining !== TIMER_MINUTES[step] * 60) continue;
+    const w = stepWindowMinutes(step);
+    if (nowMin >= w.start && nowMin < w.end) {
+      t.remaining = Math.max(1, Math.round((w.end - nowMin) * 60));
+      t.running = true;
+      t.updatedAt = Date.now();
+      started = true;
+    }
+  }
+  return started;
 }
 
 setInterval(() => {
   if (!timerDate) return;
   const now = Date.now();
-  let changed = false;
+  let changed = autoStartTimers();
   for (const step of Object.keys(TIMER_MINUTES)) {
     const t = timerState[step];
     if (t && t.running) {
@@ -1247,6 +1305,36 @@ async function loadQuestionStats() {
     ? 'Você ainda não respondeu nenhuma questão. Bora começar?'
     : `Você já respondeu ${s.answered} ${s.answered === 1 ? 'questão' : 'questões'} • ${s.pct}% de acerto.`;
   renderDesempenho(lastHistory);
+  autofillLogForm();
+}
+
+// Registro de hoje — preenchimento automático com o que o aluno já fez
+// hoje na aba Questões (igual ao anel de Desempenho, que calcula
+// sozinho). Só preenche quando ainda não há registro salvo no dia e
+// quando o dia na tela é hoje. O aluno pode corrigir tudo antes de
+// salvar. Um campo só é sobrescrito se ainda está vazio/zero ou se
+// ainda tem o valor do último preenchimento automático — o que o aluno
+// digitou à mão nunca é apagado.
+let logAutofill = null; // { topic, done, correct } do último preenchimento
+function autofillLogForm() {
+  if (!qStats || !qStats.today || !qStats.today.answered) return;
+  if (!viewDate || !realToday || viewDate !== realToday) return;
+  if (todayLog) return; // já tem registro salvo: mostra o salvo, não mexe
+  const t = qStats.today;
+  const topicEl = document.getElementById('topic');
+  const doneEl = document.getElementById('done');
+  const correctEl = document.getElementById('correct');
+  const next = {
+    topic: (t.topics || []).join(', '),
+    done: t.answered,
+    correct: t.correct,
+  };
+  const prev = logAutofill || { topic: '', done: 0, correct: 0 };
+  if (topicEl.value.trim() === '' || topicEl.value.trim() === prev.topic) topicEl.value = next.topic;
+  if ((parseInt(doneEl.value, 10) || 0) === 0 || (parseInt(doneEl.value, 10) || 0) === prev.done) doneEl.value = next.done;
+  if ((parseInt(correctEl.value, 10) || 0) === 0 || (parseInt(correctEl.value, 10) || 0) === prev.correct) correctEl.value = next.correct;
+  logAutofill = next;
+  updateLive();
 }
 
 function qLetters(n) {
