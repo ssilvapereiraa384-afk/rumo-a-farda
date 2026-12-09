@@ -265,11 +265,12 @@
     renderReviewBox();
     var fmt = card.format || 'qa';
     var html = '<div class="fc-card" id="fc-card" style="border-top-color:' + esc(it.color) + ';">' +
+      '<span class="fc-ring" aria-hidden="true"></span>' +
       '<span class="fc-subject" style="background:' + esc(it.color) + ';">' + esc(it.subject) + '</span>' +
       (st && st.learned ? '<span class="fc-learned">✓ Aprendido</span>' : '') +
       '<br><span class="fc-format">' + esc(formatLabel(fmt)) + '</span>' +
       '<div class="fc-front">' + esc(card.front) + '</div>' +
-      '<div class="fc-back">' + esc(card.back) + '</div>' +
+      '<div class="fc-back" style="display:none;"><span class="fc-ans-tag">Resposta</span>' + esc(card.back) + '</div>' +
       '<p class="muted fc-hint" id="fc-hint">Toque no card ou em "Ver resposta" para virar.</p>' +
       '</div>' +
       '<div class="btn-row">' +
@@ -297,6 +298,10 @@
     function flip() {
       revealed = !revealed;
       cardEl.classList.toggle('flipped', revealed);
+      // A visibilidade do verso é controlada também por estilo inline, para
+      // não depender só da cascata do CSS: a resposta sempre aparece ao virar.
+      var backEl = cardEl.querySelector('.fc-back');
+      if (backEl) backEl.style.display = revealed ? 'block' : 'none';
       flipBtn.textContent = revealed ? 'Esconder resposta' : 'Ver resposta';
       document.getElementById('fc-hint').textContent = revealed
         ? 'Resposta revelada — marque Acertei ou Errei.'
@@ -304,7 +309,10 @@
       rightBtn.disabled = !revealed;
       wrongBtn.disabled = !revealed;
     }
-    cardEl.addEventListener('click', flip);
+    cardEl.addEventListener('click', function (e) {
+      if (e.target.closest('button')) return;
+      flip();
+    });
     flipBtn.addEventListener('click', flip);
     listenBtn.addEventListener('click', function () {
       speak(card.front + '. ' + card.back);

@@ -6,26 +6,55 @@
 <title>Flashcards — Rumo à Farda</title>
 <link rel="stylesheet" href="/styles.css">
 <style>
-.fc-back { display: inline-block; margin: 16px 0 0; color: var(--navy); font-weight: 700; text-decoration: none; }
+/* Flashcards — visual estilo "Guia do Flash Card": papel de caderno com
+   grade suave, títulos com marca-texto e fichas de cartolina com argola. */
+body {
+  background-color: #fffdf6;
+  background-image:
+    linear-gradient(rgba(96, 125, 180, .14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 125, 180, .14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.fc-back-link { display: inline-block; margin: 16px 0 0; color: var(--navy); font-weight: 800; text-decoration: underline; }
+#fc-title { display: inline-block; background: #ffe45e; color: #111827; padding: 2px 14px; border-radius: 4px; transform: rotate(-1deg); }
+#fc-review h2, #fc-invite h2 { display: inline-block; padding: 2px 10px; border-radius: 4px; }
+#fc-review h2 { background: #b8f1c0; transform: rotate(-.6deg); }
+#fc-invite h2 { background: #ffd6e8; transform: rotate(.6deg); }
 .fc-subject { display: inline-block; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #fff; border-radius: 999px; padding: 4px 12px; margin-bottom: 8px; }
 .fc-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 16px; }
-.fc-subj-btn { display: block; width: 100%; text-align: left; font-family: inherit; background: var(--card); border: 1px solid var(--border); border-left: 6px solid var(--navy); border-radius: 14px; padding: 14px 16px; cursor: pointer; color: var(--text); }
-.fc-subj-btn strong { display: block; font-size: 1.05rem; color: var(--navy); }
-.fc-topic-btn { display: block; width: 100%; text-align: left; font-family: inherit; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 0 0 8px; cursor: pointer; color: var(--text); }
-.fc-topic-btn strong { display: block; color: var(--navy); }
+.fc-subj-btn { display: block; width: 100%; text-align: left; font-family: inherit; background: #fff; border: 2px solid #1d2735; border-left: 10px solid var(--navy); border-radius: 14px; padding: 14px 16px; cursor: pointer; color: var(--text); box-shadow: 3px 3px 0 rgba(29,39,53,.12); }
+.fc-subj-btn strong { display: block; font-size: 1.05rem; color: #111827; }
+.fc-topic-btn { display: block; width: 100%; text-align: left; font-family: inherit; background: #fff; border: 2px solid #1d2735; border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; cursor: pointer; color: var(--text); box-shadow: 3px 3px 0 rgba(29,39,53,.10); }
+.fc-topic-btn strong { display: block; color: #111827; }
 .fc-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-.fc-progress { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.fc-progress { height: 10px; background: #e5e7eb; border: 1px solid #d1d5db; border-radius: 999px; overflow: hidden; margin-top: 8px; }
 .fc-progress > span { display: block; height: 100%; background: var(--green); }
-.fc-card { border: 2px solid var(--border); border-top: 8px solid var(--navy); border-radius: 14px; padding: 20px; background: var(--card); margin-top: 16px; cursor: pointer; min-height: 160px; }
-.fc-card .fc-front { font-size: 1.25rem; font-weight: 700; line-height: 1.5; }
-.fc-card .fc-back { display: none; font-size: 1.1rem; line-height: 1.6; margin-top: 12px; }
+/* Ficha de cartolina: branca, borda grossa, cartões coloridos empilhados
+   atrás (rosa e azul) e argola de fichário na esquerda. */
+.fc-card { position: relative; border: 2px solid #1d2735; border-top: 8px solid var(--navy); border-radius: 16px; padding: 22px 20px 22px 48px; background: #fff; margin-top: 24px; cursor: pointer; min-height: 170px; box-shadow: 5px 6px 0 rgba(29,39,53,.14); }
+.fc-card::before, .fc-card::after { content: ""; position: absolute; inset: 0; border: 2px solid #1d2735; border-radius: 16px; z-index: -1; }
+.fc-card::before { background: #ffd6e8; transform: rotate(-2.2deg); }
+.fc-card::after { background: #cfe6ff; transform: rotate(1.6deg); }
+.fc-ring { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border: 4px solid #94a3b8; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #fff, 0 1px 3px rgba(0,0,0,.25); }
+.fc-card .fc-front { font-size: 1.3rem; font-weight: 800; line-height: 1.5; color: #111827; }
+.fc-card .fc-back { display: none; font-size: 1.1rem; line-height: 1.6; margin-top: 12px; background: #fffbe6; border: 2px dashed #eab308; border-radius: 10px; padding: 12px; color: #111827; }
 .fc-card.flipped .fc-back { display: block; }
+.fc-ans-tag { display: block; width: fit-content; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; background: #b8f1c0; color: #14532d; border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; }
 .fc-card .fc-hint { margin-top: 14px; }
-.fc-format { display: inline-block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; background: var(--gold-soft, #f6e7bd); color: var(--navy); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+.fc-format { display: inline-block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; background: #e0e7ff; color: var(--navy); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
 .fc-learned { display: inline-block; font-size: 0.75rem; font-weight: 800; background: #e6f4ea; color: #14532d; border-radius: 999px; padding: 3px 10px; margin-left: 6px; }
 .fc-feedback { margin-top: 14px; line-height: 1.6; }
-.fc-review { border: 2px solid var(--gold); }
+.fc-review { border: 2px solid #1d2735; background: #fff; border-radius: 14px; box-shadow: 3px 3px 0 rgba(29,39,53,.12); }
 .fc-review .btn { display: inline-block; text-decoration: none; }
+/* Botões grandes e bem visíveis no celular. */
+.btn-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.btn-row .btn { flex: 1 1 40%; min-height: 56px; font-size: 1.1rem; font-weight: 800; border-radius: 14px; border: 2px solid #1d2735; box-shadow: 3px 3px 0 rgba(29,39,53,.18); }
+#fc-flip { background: #ffe45e; color: #111827; }
+#fc-listen { background: #fff; color: #1d2735; }
+#fc-right { background: #22c55e; color: #fff; }
+#fc-wrong { background: #ef4444; color: #fff; }
+#fc-next { background: #1d2735; color: #fff; }
+#fc-review-start { background: #ffe45e; color: #111827; min-height: 52px; font-weight: 800; border: 2px solid #1d2735; border-radius: 12px; box-shadow: 3px 3px 0 rgba(29,39,53,.18); }
 </style>
 </head>
 <body>
@@ -34,7 +63,7 @@
   <nav><a href="/app">Minha tabela</a></nav>
 </header>
 <main class="container">
-  <a class="fc-back" href="/app">← Voltar para a tabela</a>
+  <a class="fc-back-link" href="/app">← Voltar para a tabela</a>
   <h1 id="fc-title">Flashcards</h1>
   <p class="muted" id="fc-sub">5 cards por tópico, em todas as matérias — vire, ouça, marque acertei ou errei.</p>
   <p><strong>Base: Edital 01/2023 (IDECAN). O edital de 2027 pode mudar o conteúdo.</strong></p>
