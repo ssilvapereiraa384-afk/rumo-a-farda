@@ -476,6 +476,81 @@ app.post('/api/errors/:id/resolve', requireAuth, requireActiveAccess, (req, res)
 // "Ainda erro" — o erro volta (ou continua) na lista de revisão.
 app.post('/api/errors/:id/reopen', requireAuth, requireActiveAccess, (req, res) => setErrorResolved(req, res, 0));
 
+// Criar um item no caderno de erros a partir de um flashcard errado.
+// Usado pela página de Flashcards; o erro aparece para revisar no sábado.
+app.post('/api/errors', requireAuth, requireActiveAccess, async (req, res) => {
+  const note = String(req.body.note || '').trim().slice(0, 500);
+  if (!note) return res.status(400).json({ error: 'Informe o erro para guardar no caderno.' });
+  const { date } = spParts();
+  await db.run(
+    `INSERT INTO error_items (user_id, log_date, note) VALUES ($1, $2, $3)
+     ON CONFLICT(user_id, log_date, note) DO NOTHING`,
+    [req.user.id, date, note]
+  );
+  res.json({ ok: true });
+});
+
+// ---------------------------------------------------------------------------
+// Flashcards — revisão espaçada por aluno
+// ---------------------------------------------------------------------------
+// Estado por card: streak (acertos seguidos), wrongs (erros seguidos),
+// next_review (data YYYY-MM-DD) e learned (1 quando chega a 3 acertos seguidos).
+// Errou: volta em 1 dia; errou de novo, em 3 dias; depois, em 7 dias.
+// Acertou: volta no dia seguinte até completar 3 acertos seguidos — aí o card
+// sai da fila de revisão. A fila "Revisar hoje" é calculada no navegador:
+// cards não aprendidos com next_review até hoje.
+app.get('/api/flashcards/state', requireAuth, requireActiveAccess, async (req, res) => {
+  const rows = await db.all(
+    'SELECT card_id, streak, wrongs, next_review, learned FROM flashcard_reviews WHERE user_id = $1',
+    [req.user.id]
+  );
+  const state = {};
+  for (const r of rows) {
+    state[r.card_id] = {
+      streak: Number(r.streak) || 0,
+      wrongs: Number(r.wrongs) || 0,
+      nextReview: r.next_review || null,
+      learned: Number(r.learned) === 1,
+    };
+  }
+  res.json({ state });
+});
+
+app.post('/api/flashcards/review', requireAuth, requireActiveAccess, async (req, res) => {
+  const cardId = String(req.body.cardId || '').trim().slice(0, 80);
+  if (!cardId) return res.status(400).json({ error: 'Informe o card.' });
+  const correct = req.body.correct === true;
+  const today = spParts().date;
+  const prev = await db.get(
+    'SELECT streak, wrongs FROM flashcard_reviews WHERE user_id = $1 AND card_id = $2',
+    [req.user.id, cardId]
+  );
+  const prevStreak = prev ? Number(prev.streak) || 0 : 0;
+  const prevWrongs = prev ? Number(prev.wrongs) || 0 : 0;
+  let streak; let wrongs; let nextReview; let learned = 0;
+  if (correct) {
+    streak = prevStreak + 1;
+    wrongs = 0;
+    learned = streak >= 3 ? 1 : 0;
+    nextReview = learned ? null : addDays(today, 1);
+  } else {
+    streak = 0;
+    wrongs = prevWrongs + 1;
+    nextReview = addDays(today, wrongs === 1 ? 1 : wrongs === 2 ? 3 : 7);
+  }
+  const nowIso = new Date().toISOString();
+  await db.run(
+    `INSERT INTO flashcard_reviews (user_id, card_id, streak, wrongs, next_review, learned, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     ON CONFLICT(user_id, card_id) DO UPDATE SET
+       streak = EXCLUDED.streak, wrongs = EXCLUDED.wrongs,
+       next_review = EXCLUDED.next_review, learned = EXCLUDED.learned,
+       updated_at = EXCLUDED.updated_at`,
+    [req.user.id, cardId, streak, wrongs, nextReview, learned, nowIso]
+  );
+  res.json({ ok: true, state: { streak, wrongs, nextReview, learned: learned === 1 } });
+});
+
 // ---------------------------------------------------------------------------
 // Banco de questões — sorteio, resposta e estatísticas por aluno
 // ---------------------------------------------------------------------------

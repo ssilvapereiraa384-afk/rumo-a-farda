@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcards — Rumo à Farda</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+.fc-back { display: inline-block; margin: 16px 0 0; color: var(--navy); font-weight: 700; text-decoration: none; }
+.fc-subject { display: inline-block; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #fff; border-radius: 999px; padding: 4px 12px; margin-bottom: 8px; }
+.fc-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 16px; }
+.fc-subj-btn { display: block; width: 100%; text-align: left; font-family: inherit; background: var(--card); border: 1px solid var(--border); border-left: 6px solid var(--navy); border-radius: 14px; padding: 14px 16px; cursor: pointer; color: var(--text); }
+.fc-subj-btn strong { display: block; font-size: 1.05rem; color: var(--navy); }
+.fc-topic-btn { display: block; width: 100%; text-align: left; font-family: inherit; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 0 0 8px; cursor: pointer; color: var(--text); }
+.fc-topic-btn strong { display: block; color: var(--navy); }
+.fc-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.fc-progress { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.fc-progress > span { display: block; height: 100%; background: var(--green); }
+.fc-card { border: 2px solid var(--border); border-top: 8px solid var(--navy); border-radius: 14px; padding: 20px; background: var(--card); margin-top: 16px; cursor: pointer; min-height: 160px; }
+.fc-card .fc-front { font-size: 1.25rem; font-weight: 700; line-height: 1.5; }
+.fc-card .fc-back { display: none; font-size: 1.1rem; line-height: 1.6; margin-top: 12px; }
+.fc-card.flipped .fc-back { display: block; }
+.fc-card .fc-hint { margin-top: 14px; }
+.fc-format { display: inline-block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; background: var(--gold-soft, #f6e7bd); color: var(--navy); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+.fc-learned { display: inline-block; font-size: 0.75rem; font-weight: 800; background: #e6f4ea; color: #14532d; border-radius: 999px; padding: 3px 10px; margin-left: 6px; }
+.fc-feedback { margin-top: 14px; line-height: 1.6; }
+.fc-review { border: 2px solid var(--gold); }
+.fc-review .btn { display: inline-block; text-decoration: none; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Rumo à <span>Farda</span></div>
+  <nav><a href="/app">Minha tabela</a></nav>
+</header>
+<main class="container">
+  <a class="fc-back" href="/app">← Voltar para a tabela</a>
+  <h1 id="fc-title">Flashcards</h1>
+  <p class="muted" id="fc-sub">5 cards por tópico, em todas as matérias — vire, ouça, marque acertei ou errei.</p>
+  <p><strong>Base: Edital 01/2023 (IDECAN). O edital de 2027 pode mudar o conteúdo.</strong></p>
+
+  <div class="card fc-review" id="fc-review" style="display:none;">
+    <h2 style="margin-top:0;">Revisar hoje</h2>
+    <p class="muted" id="fc-review-text">Carregando…</p>
+    <button class="btn" type="button" id="fc-review-start">Começar revisão</button>
+  </div>
+
+  <div class="card" id="fc-invite" style="display:none;">
+    <h2 style="margin-top:0;">Quer estudar com direção?</h2>
+    <p class="muted">A plataforma mostra o que estudar a cada dia, registra suas questões e acertos e guarda seus erros pra revisar no sábado. Faça login para salvar seu progresso nos flashcards e mandar os erros para o caderno.</p>
+    <a class="btn" href="/auth">Entrar na plataforma</a>
+  </div>
+
+  <div id="fc-view"><p class="muted">Carregando…</p></div>
+</main>
+<script src="/flashcards.js"></script>
+</body>
+</html>

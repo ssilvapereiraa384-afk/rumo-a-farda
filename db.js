@@ -401,6 +401,16 @@ const SCHEMA_PG = `
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE(user_id, log_date, note)
   );
+  CREATE TABLE IF NOT EXISTS flashcard_reviews (
+    user_id INTEGER NOT NULL,
+    card_id TEXT NOT NULL,
+    streak INTEGER NOT NULL DEFAULT 0,
+    wrongs INTEGER NOT NULL DEFAULT 0,
+    next_review TEXT,
+    learned INTEGER NOT NULL DEFAULT 0,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, card_id)
+  );
   CREATE TABLE IF NOT EXISTS user_progress (
     user_id INTEGER NOT NULL,
     subject TEXT NOT NULL,
@@ -491,6 +501,17 @@ const SCHEMA_SQLITE = `
     resolved INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE(user_id, log_date, note),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+  CREATE TABLE IF NOT EXISTS flashcard_reviews (
+    user_id INTEGER NOT NULL,
+    card_id TEXT NOT NULL,
+    streak INTEGER NOT NULL DEFAULT 0,
+    wrongs INTEGER NOT NULL DEFAULT 0,
+    next_review TEXT,
+    learned INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, card_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   );
   CREATE TABLE IF NOT EXISTS user_progress (

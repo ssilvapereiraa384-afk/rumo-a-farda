@@ -1,0 +1,1855 @@
+{
+  "subjects": [
+    {
+      "subject": "Português",
+      "topics": [
+        {
+          "cards": [
+            {
+              "back": "A mensagem principal, que resume tudo em uma frase.",
+              "front": "O que é a ideia central de um texto?",
+              "id": "por-01-01",
+              "format": "qa"
+            },
+            {
+              "back": "A que está escrita com todas as letras no texto.",
+              "front": "O que é informação explícita?",
+              "id": "por-01-02",
+              "format": "qa"
+            },
+            {
+              "back": "A que pode ser concluída a partir do que está escrito, sem ser dita diretamente.",
+              "front": "O que é informação implícita?",
+              "id": "por-01-03",
+              "format": "qa"
+            },
+            {
+              "back": "Contraste entre as ideias do texto.",
+              "front": "'Mas', 'porém' e 'embora' indicam o quê?",
+              "id": "por-01-04",
+              "format": "qa"
+            },
+            {
+              "back": "Certo. O texto raramente afirma algo de forma tão absoluta.",
+              "front": "Certo ou errado: o texto raramente afirma algo de forma tão absoluta como 'sempre', 'nunca' e 'todos'.",
+              "id": "por-01-05",
+              "format": "tf"
+            }
+          ],
+          "topic": "Interpretação de texto"
+        },
+        {
+          "cards": [
+            {
+              "back": "Exceção. E o correto é analisar, com S.",
+              "front": "Qual é a grafia correta: exceção, excessão ou analize?",
+              "id": "por-02-01",
+              "format": "qa"
+            },
+            {
+              "back": "'Mas' indica oposição; 'mais' indica quantidade.",
+              "front": "'Mas' ou 'mais': qual indica oposição?",
+              "id": "por-02-02",
+              "format": "qa"
+            },
+            {
+              "back": "'Mau' é adjetivo, contrário de bom; 'mal' é advérbio, contrário de bem.",
+              "front": "'Mau' ou 'mal': qual é o contrário de bom?",
+              "id": "por-02-03",
+              "format": "qa"
+            },
+            {
+              "back": "Som de Z: casa, mesa, rosa.",
+              "front": "Entre vogais, o S tem som de quê?",
+              "id": "por-02-04",
+              "format": "qa"
+            },
+            {
+              "back": "Certo. Ex.: café, cipó. Os ditongos éi, ói e éu também levam acento: herói, chapéu.",
+              "front": "Certo ou errado: oxítonas terminadas em A, E e O levam acento.",
+              "id": "por-02-05",
+              "format": "tf"
+            }
+          ],
+          "topic": "Ortografia"
+        },
+        {
+          "cards": [
+            {
+              "back": "Dez: seis variáveis e quatro invariáveis.",
+              "front": "Quantas são as classes de palavras?",
+              "id": "por-03-01",
+              "format": "qa"
+            },
+            {
+              "back": "Advérbio, preposição, conjunção e interjeição.",
+              "front": "Quais são as classes invariáveis?",
+              "id": "por-03-02",
+              "format": "qa"
+            },
+            {
+              "back": "Adjetivo, porque qualifica o substantivo 'guarda'.",
+              "front": "Em 'O guarda atento observou a praça', 'atento' é o quê?",
+              "id": "por-03-03",
+              "format": "qa"
+            },
+            {
+              "back": "Adjetivo modifica substantivo; advérbio modifica verbo, adjetivo ou outro advérbio.",
+              "front": "Como distinguir adjetivo de advérbio?",
+              "id": "por-03-04",
+              "format": "qa"
+            },
+            {
+              "back": "Certo. 'Cujo' indica posse e nunca aceita artigo depois.",
+              "front": "Certo ou errado: o pronome relativo 'cujo' nunca aceita artigo depois dele.",
+              "id": "por-03-05",
+              "format": "tf"
+            }
+          ],
+          "topic": "Classes de palavras"
+        },
+        {
+          "cards": [
+            {
+              "back": "Indicativo (fatos certos), subjuntivo (dúvida ou hipótese) e imperativo (ordem ou pedido).",
+              "front": "Quais são os três modos verbais?",
+              "id": "por-04-01",
+              "format": "qa"
+            },
+            {
+              "back": "'Estudou' é ação concluída; 'estudava' é ação habitual ou em andamento no passado.",
+              "front": "Qual a diferença entre 'estudou' e 'estudava'?",
+              "id": "por-04-02",
+              "format": "qa"
+            },
+            {
+              "back": "'Quando ele vier'. Nunca 'quando ele vir'.",
+              "front": "O futuro do subjuntivo de 'vir' é 'quando ele ___'.",
+              "id": "por-04-03",
+              "format": "fill"
+            },
+            {
+              "back": "'Havia' — 'haver' no sentido de existir fica sempre no singular.",
+              "front": "'Havia muitos alunos' ou 'haviam muitos alunos'?",
+              "id": "por-04-04",
+              "format": "qa"
+            },
+            {
+              "back": "'Faz dois anos' — o verbo 'fazer' indicando tempo não varia.",
+              "front": "'Faz dois anos' ou 'fazem dois anos'?",
+              "id": "por-04-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Verbos"
+        },
+        {
+          "cards": [
+            {
+              "back": "O verbo concorda em pessoa e número com o sujeito.",
+              "front": "Qual é a regra básica da concordância verbal?",
+              "id": "por-05-01",
+              "format": "qa"
+            },
+            {
+              "back": "'Mais de um guarda chegou'. Com 'mais de um', o verbo vai para o singular.",
+              "front": "'Mais de um guarda ___' — o verbo vai para o singular.",
+              "id": "por-05-02",
+              "format": "fill"
+            },
+            {
+              "back": "'Precisa-se' — com sujeito indeterminado, o verbo fica no singular.",
+              "front": "'Precisa-se de candidatos' ou 'precisam-se'?",
+              "id": "por-05-03",
+              "format": "qa"
+            },
+            {
+              "back": "Vai para o plural e para o masculino: 'o prédio e a praça reformados'.",
+              "front": "Como concorda o adjetivo com dois substantivos de gêneros diferentes?",
+              "id": "por-05-04",
+              "format": "qa"
+            },
+            {
+              "back": "Com artigo, concorda: 'é proibida a entrada'. Sem artigo, fica no singular: 'é proibido entrada'.",
+              "front": "'É proibido entrada' ou 'é proibida a entrada'?",
+              "id": "por-05-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Concordância verbal e nominal"
+        },
+        {
+          "cards": [
+            {
+              "back": "Errado. 'Os guardas, patrulham a praça' está errado: sujeito e verbo não se separam com vírgula.",
+              "front": "Certo ou errado: pode-se separar o sujeito do verbo com vírgula.",
+              "id": "por-06-01",
+              "format": "tf"
+            },
+            {
+              "back": "Para isolá-lo: 'Fortaleza, capital do Ceará, é banhada pelo mar'.",
+              "front": "Para que serve a vírgula no aposto?",
+              "id": "por-06-02",
+              "format": "qa"
+            },
+            {
+              "back": "Não: 'Ele disse que chegaria cedo'.",
+              "front": "Usa-se vírgula antes de 'que' em oração subordinada substantiva?",
+              "id": "por-06-03",
+              "format": "qa"
+            },
+            {
+              "back": "Introduzem explicação, enumeração ou citação.",
+              "front": "Para que servem os dois-pontos?",
+              "id": "por-06-04",
+              "format": "qa"
+            },
+            {
+              "back": "Sempre antes das adversativas 'mas', 'porém' e 'contudo'.",
+              "front": "Quando se usa vírgula antes de 'mas'?",
+              "id": "por-06-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Pontuação"
+        },
+        {
+          "cards": [
+            {
+              "back": "A fusão de 'a' + 'a' = 'à'.",
+              "front": "O que é crase?",
+              "id": "por-07-01",
+              "format": "qa"
+            },
+            {
+              "back": "Sim — 'Vou à praça'. Teste: 'Vou ao parque' tem 'ao', então tem crase.",
+              "front": "Vou ___ praça. Tem crase?",
+              "id": "por-07-02",
+              "format": "qa"
+            },
+            {
+              "back": "Sim — locuções femininas de tempo, lugar e modo levam crase.",
+              "front": "Tem crase em 'às vezes' e 'à noite'?",
+              "id": "por-07-03",
+              "format": "qa"
+            },
+            {
+              "back": "Certo. Por isso, não há crase em 'a pé'.",
+              "front": "Certo ou errado: nunca há crase antes de palavra masculina.",
+              "id": "por-07-04",
+              "format": "tf"
+            },
+            {
+              "back": "Não — Fortaleza não aceita artigo, então não há crase.",
+              "front": "Tem crase em 'Vou à Fortaleza'?",
+              "id": "por-07-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Crase"
+        }
+      ],
+      "color": "#7C3AED"
+    },
+    {
+      "subject": "Atualidades",
+      "topics": [
+        {
+          "cards": [
+            {
+              "back": "Executivo, Legislativo e Judiciário, independentes e harmônicos entre si.",
+              "front": "Quais são os três Poderes?",
+              "id": "atu-01-01",
+              "format": "qa"
+            },
+            {
+              "back": "De 18 a 70 anos. É facultativo aos 16 e 17 anos, maiores de 70 e analfabetos.",
+              "front": "O voto é obrigatório de ___ a ___ anos.",
+              "id": "atu-01-02",
+              "format": "fill"
+            },
+            {
+              "back": "A soma de todos os bens e serviços finais produzidos em um país em determinado período.",
+              "front": "O que é o PIB?",
+              "id": "atu-01-03",
+              "format": "qa"
+            },
+            {
+              "back": "A taxa básica de juros da economia, referência para as demais.",
+              "front": "O que é a taxa Selic?",
+              "id": "atu-01-04",
+              "format": "qa"
+            },
+            {
+              "back": "Imposto municipal sobre imóveis urbanos.",
+              "front": "O que é o IPTU?",
+              "id": "atu-01-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Política e economia"
+        },
+        {
+          "cards": [
+            {
+              "back": "À proteção dos bens, serviços e instalações do município.",
+              "front": "A que se destinam as guardas municipais?",
+              "id": "atu-02-01",
+              "format": "qa"
+            },
+            {
+              "back": "Certo. A Polícia Militar também preserva a ordem pública.",
+              "front": "Certo ou errado: quem faz o policiamento ostensivo é a Polícia Militar.",
+              "id": "atu-02-02",
+              "format": "tf"
+            },
+            {
+              "back": "A Polícia Civil, a polícia judiciária nos estados.",
+              "front": "Quem apura as infrações penais?",
+              "id": "atu-02-03",
+              "format": "qa"
+            },
+            {
+              "back": "A Polícia Rodoviária Federal.",
+              "front": "Quem patrulha as rodovias federais?",
+              "id": "atu-02-04",
+              "format": "qa"
+            },
+            {
+              "back": "O Sistema Único de Segurança Pública, criado por lei em 2018, que organiza a atuação conjunta dos órgãos.",
+              "front": "O que é o SUSP?",
+              "id": "atu-02-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Segurança pública"
+        },
+        {
+          "cards": [
+            {
+              "back": "Pantanal. Os seis biomas: Amazônia, Cerrado, Mata Atlântica, Caatinga, Pampa e Pantanal.",
+              "front": "Os seis biomas brasileiros são Amazônia, Cerrado, Mata Atlântica, Caatinga, Pampa e ___.",
+              "id": "atu-03-01",
+              "format": "fill"
+            },
+            {
+              "back": "É o órgão federal executor da política ambiental: fiscaliza e licencia.",
+              "front": "O que faz o IBAMA?",
+              "id": "atu-03-02",
+              "format": "qa"
+            },
+            {
+              "back": "APP é a área protegida que preserva recursos hídricos e biodiversidade; Reserva Legal é a parcela do imóvel rural que deve manter vegetação nativa.",
+              "front": "Qual a diferença entre APP e Reserva Legal?",
+              "id": "atu-03-03",
+              "format": "qa"
+            },
+            {
+              "back": "O equilíbrio entre crescimento econômico, justiça social e proteção ambiental.",
+              "front": "O que é desenvolvimento sustentável?",
+              "id": "atu-03-04",
+              "format": "qa"
+            },
+            {
+              "back": "O retorno de produtos e embalagens ao fabricante após o uso.",
+              "front": "O que é logística reversa?",
+              "id": "atu-03-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Meio ambiente"
+        },
+        {
+          "cards": [
+            {
+              "back": "Liberdade de expressão, proteção da privacidade e neutralidade de rede.",
+              "front": "Quais são os pilares do Marco Civil da Internet?",
+              "id": "atu-04-01",
+              "format": "qa"
+            },
+            {
+              "back": "Qualquer informação que identifica ou torna identificável uma pessoa, como nome, CPF e e-mail.",
+              "front": "O que é dado pessoal, segundo a LGPD?",
+              "id": "atu-04-02",
+              "format": "qa"
+            },
+            {
+              "back": "Certo. É assim que o golpe funciona.",
+              "front": "Certo ou errado: phishing é o golpe em que o criminoso se passa por uma instituição confiável para roubar senhas e dados.",
+              "id": "atu-04-03",
+              "format": "tf"
+            },
+            {
+              "back": "O programa que criptografa os arquivos da vítima e exige pagamento para liberá-los.",
+              "front": "O que é ransomware?",
+              "id": "atu-04-04",
+              "format": "qa"
+            },
+            {
+              "back": "O sistema de pagamento instantâneo do Banco Central, que funciona 24 horas por dia.",
+              "front": "O que é o PIX?",
+              "id": "atu-04-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Tecnologia"
+        },
+        {
+          "cards": [
+            {
+              "back": "Certo. Foi proclamada em 7 de setembro de 1822, por D. Pedro I.",
+              "front": "Certo ou errado: a Independência do Brasil foi proclamada em 7 de setembro de 1822.",
+              "id": "atu-05-01",
+              "format": "tf"
+            },
+            {
+              "back": "Em 15 de novembro de 1889, encerrando o Império.",
+              "front": "Quando foi proclamada a República?",
+              "id": "atu-05-02",
+              "format": "qa"
+            },
+            {
+              "back": "Em 20 de novembro, em memória de Zumbi dos Palmares.",
+              "front": "Quando é o Dia Nacional da Consciência Negra?",
+              "id": "atu-05-03",
+              "format": "qa"
+            },
+            {
+              "back": "Garantido e Caprichoso, no Amazonas.",
+              "front": "Quais bois disputam o Festival de Parintins?",
+              "id": "atu-05-04",
+              "format": "qa"
+            },
+            {
+              "back": "Uma das maiores procissões católicas do Brasil, em Belém do Pará.",
+              "front": "O que é o Círio de Nazaré?",
+              "id": "atu-05-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Eventos do Brasil"
+        }
+      ],
+      "color": "#0284C7"
+    },
+    {
+      "subject": "Constitucional",
+      "topics": [
+        {
+          "cards": [
+            {
+              "back": "Soberania, cidadania, dignidade da pessoa humana, valores sociais do trabalho e da livre iniciativa e pluralismo político. Mnemônico: SO-CI-DI-VA-PLU.",
+              "front": "Quais são os fundamentos da República (art. 1º da CF)?",
+              "id": "con-01-01",
+              "format": "qa"
+            },
+            {
+              "back": "Do povo, que o exerce por meio de representantes eleitos ou diretamente, nos termos da Constituição.",
+              "front": "Todo o poder emana do ___.",
+              "id": "con-01-02",
+              "format": "fill"
+            },
+            {
+              "back": "Judiciário. São independentes e harmônicos entre si. O Ministério Público não é um Poder.",
+              "front": "Os Poderes da União são o Legislativo, o Executivo e o ___.",
+              "id": "con-01-03",
+              "format": "fill"
+            },
+            {
+              "back": "É princípio que rege as relações internacionais, no art. 4º, II. Não é fundamento do art. 1º.",
+              "front": "A prevalência dos direitos humanos é fundamento do art. 1º ou princípio do art. 4º?",
+              "id": "con-01-04",
+              "format": "qa"
+            },
+            {
+              "back": "Todos são iguais perante a lei, sem distinção de qualquer natureza, com direito à vida, à liberdade, à igualdade, à segurança e à propriedade.",
+              "front": "O que garante o art. 5º da Constituição?",
+              "id": "con-01-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "CF, art. 1º ao 5º"
+        },
+        {
+          "cards": [
+            {
+              "back": "Certo. Eles valem mesmo sem lei que os regulamente.",
+              "front": "Certo ou errado: os direitos do art. 5º têm aplicação imediata.",
+              "id": "con-02-01",
+              "format": "tf"
+            },
+            {
+              "back": "A lei não prejudicará o direito adquirido, o ato jurídico perfeito e a coisa julgada.",
+              "front": "O que diz o art. 5º, XXXVI?",
+              "id": "con-02-02",
+              "format": "qa"
+            },
+            {
+              "back": "Nenhum brasileiro será extraditado, salvo o naturalizado, em caso de crime comum antes da naturalização ou de comprovado envolvimento em tráfico ilícito de entorpecentes.",
+              "front": "Quando um brasileiro pode ser extraditado (art. 5º, LI)?",
+              "id": "con-02-03",
+              "format": "qa"
+            },
+            {
+              "back": "O registro civil de nascimento e a certidão de óbito são gratuitos aos reconhecidamente pobres, e são gratuitas as ações de habeas corpus e habeas data.",
+              "front": "O que é gratuito pelo art. 5º, LXXVI e LXXVII?",
+              "id": "con-02-04",
+              "format": "qa"
+            },
+            {
+              "back": "Quando aprovado em cada Casa do Congresso Nacional, em dois turnos, por três quintos dos votos dos respectivos membros.",
+              "front": "Quando um tratado de direitos humanos equivale a emenda constitucional (art. 5º, § 3º)?",
+              "id": "con-02-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Direitos fundamentais"
+        },
+        {
+          "cards": [
+            {
+              "back": "Educação, saúde, alimentação, trabalho, moradia, transporte, lazer, segurança, previdência social, proteção à maternidade e à infância e assistência aos desamparados.",
+              "front": "Quais são os direitos sociais do art. 6º?",
+              "id": "con-03-01",
+              "format": "qa"
+            },
+            {
+              "back": "Errado. A propriedade é direito individual do art. 5º, não direito social.",
+              "front": "Certo ou errado: a propriedade é um direito social do art. 6º.",
+              "id": "con-03-02",
+              "format": "tf"
+            },
+            {
+              "back": "Oito horas diárias, facultada a compensação de horários e a redução da jornada, mediante acordo ou convenção coletiva de trabalho.",
+              "front": "Qual é a duração do trabalho normal (art. 7º, XIII)?",
+              "id": "con-03-03",
+              "format": "qa"
+            },
+            {
+              "back": "A remuneração do serviço extraordinário é superior em, no mínimo, cinquenta por cento à do normal.",
+              "front": "Qual é o adicional mínimo da hora extra (art. 7º, XVI)?",
+              "id": "con-03-04",
+              "format": "qa"
+            },
+            {
+              "back": "Gozadas com, pelo menos, um terço a mais do que o salário normal.",
+              "front": "Como são as férias anuais remuneradas (art. 7º, XVII)?",
+              "id": "con-03-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Direitos sociais"
+        },
+        {
+          "cards": [
+            {
+              "back": "A organização político-administrativa compreende a União, os Estados, o Distrito Federal e os Municípios, todos autônomos.",
+              "front": "Como se organiza a República Federativa do Brasil (art. 18)?",
+              "id": "con-04-01",
+              "format": "qa"
+            },
+            {
+              "back": "Brasília é a Capital Federal.",
+              "front": "A Capital Federal é ___.",
+              "id": "con-04-02",
+              "format": "fill"
+            },
+            {
+              "back": "Os Territórios Federais integram a União, e sua criação, transformação em Estado ou reintegração serão reguladas em lei complementar.",
+              "front": "A quem pertencem os Territórios Federais (art. 18, § 2º)?",
+              "id": "con-04-03",
+              "format": "qa"
+            },
+            {
+              "back": "Aprovação da população diretamente interessada, por plebiscito, e do Congresso Nacional, por lei complementar.",
+              "front": "O que é preciso para criar um novo Estado (art. 18, § 3º)?",
+              "id": "con-04-04",
+              "format": "qa"
+            },
+            {
+              "back": "Estabelecer cultos religiosos ou igrejas, subvencioná-los, embaraçar-lhes o funcionamento ou manter com eles relações de dependência ou aliança.",
+              "front": "O que o art. 19, I, veda aos entes da federação?",
+              "id": "con-04-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Organização do Estado"
+        },
+        {
+          "cards": [
+            {
+              "back": "Dever do Estado, direito e responsabilidade de todos, exercida para a preservação da ordem pública e da incolumidade das pessoas e do patrimônio.",
+              "front": "O que é segurança pública, segundo o art. 144, caput?",
+              "id": "con-05-01",
+              "format": "qa"
+            },
+            {
+              "back": "Polícia federal, polícia rodoviária federal, polícias civis, polícias militares e corpos de bombeiros militares, polícias penais e polícias municipais.",
+              "front": "Quais são os órgãos de segurança pública do art. 144?",
+              "id": "con-05-02",
+              "format": "qa"
+            },
+            {
+              "back": "Certo. É o que diz o art. 144, § 8º, da CF.",
+              "front": "Certo ou errado: as guardas municipais destinam-se à proteção dos bens, serviços e instalações do município.",
+              "id": "con-05-03",
+              "format": "tf"
+            },
+            {
+              "back": "A guarda protege bens, serviços e instalações do município; a polícia municipal, de natureza civil, faz policiamento ostensivo e comunitário (art. 144, § 8º-A).",
+              "front": "Qual é a diferença entre guarda municipal e polícia municipal?",
+              "id": "con-05-04",
+              "format": "qa"
+            },
+            {
+              "back": "Subordinam-se aos Governadores dos Estados e do Distrito Federal, e não ao Presidente da República.",
+              "front": "A quem se subordinam as polícias militares e os corpos de bombeiros militares (art. 144, § 6º)?",
+              "id": "con-05-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Segurança pública — art. 144 da CF"
+        }
+      ],
+      "color": "#12284B"
+    },
+    {
+      "subject": "Direitos Humanos",
+      "topics": [
+        {
+          "cards": [
+            {
+              "back": "1948, pela Assembleia Geral das Nações Unidas, pela Resolução 217 A (III).",
+              "front": "A DUDH foi adotada em 10 de dezembro de ___.",
+              "id": "dhu-01-01",
+              "format": "fill"
+            },
+            {
+              "back": "Não. A DUDH é uma declaração: ela proclama os direitos que os Estados devem respeitar e promover, sem criar obrigações jurídicas vinculantes por si só.",
+              "front": "A DUDH é um tratado com obrigações vinculantes?",
+              "id": "dhu-01-02",
+              "format": "qa"
+            },
+            {
+              "back": "Todos os seres humanos nascem livres e iguais em dignidade e direitos e devem agir uns para com os outros com espírito de fraternidade.",
+              "front": "O que diz o art. 1º da DUDH?",
+              "id": "dhu-01-03",
+              "format": "qa"
+            },
+            {
+              "back": "O art. 4º proíbe a escravidão e o tráfico de escravos em todas as suas formas, e o art. 5º veda a tortura e qualquer tratamento cruel, desumano ou degradante, sem exceção.",
+              "front": "O que a DUDH diz sobre escravidão e tortura?",
+              "id": "dhu-01-04",
+              "format": "qa"
+            },
+            {
+              "back": "A presunção de inocência: ninguém pode ser considerado culpado até que se prove sua culpa em juízo, nem punido por fato que não era delito quando praticado.",
+              "front": "O que garante o art. 11 da DUDH?",
+              "id": "dhu-01-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Declaração Universal dos Direitos Humanos"
+        },
+        {
+          "cards": [
+            {
+              "back": "A brasileiros e estrangeiros residentes no País, a inviolabilidade do direito à vida, à liberdade, à igualdade, à segurança e à propriedade.",
+              "front": "O que garante o caput do art. 5º da CF?",
+              "id": "dhu-02-01",
+              "format": "qa"
+            },
+            {
+              "back": "Certo. A determinação judicial só autoriza a entrada durante o dia.",
+              "front": "Certo ou errado: à noite, a entrada na casa de alguém só é permitida em flagrante delito, desastre ou para prestar socorro.",
+              "id": "dhu-02-02",
+              "format": "tf"
+            },
+            {
+              "back": "O racismo é crime inafiançável e imprescritível, sujeito à pena de reclusão.",
+              "front": "Como a Constituição trata o racismo (art. 5º, XLII)?",
+              "id": "dhu-02-03",
+              "format": "qa"
+            },
+            {
+              "back": "A tortura, o tráfico ilícito de entorpecentes, o terrorismo e os crimes hediondos.",
+              "front": "Quais crimes são inafiançáveis e insuscetíveis de graça ou anistia (art. 5º, XLIII)?",
+              "id": "dhu-02-04",
+              "format": "qa"
+            },
+            {
+              "back": "Pena de morte (admitida somente em caso de guerra declarada), de caráter perpétuo, de trabalhos forçados, de banimento e cruéis.",
+              "front": "Quais penas são vedadas pelo art. 5º, XLVII?",
+              "id": "dhu-02-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "CF, art. 5º — direitos fundamentais"
+        },
+        {
+          "cards": [
+            {
+              "back": "A proteção dos direitos humanos fundamentais, do exercício da cidadania e das liberdades públicas, além da preservação da vida e do patrulhamento preventivo.",
+              "front": "Quais são os princípios mínimos da Guarda segundo a Lei nº 13.022/2014?",
+              "id": "dhu-03-01",
+              "format": "qa"
+            },
+            {
+              "back": "Acolher a vítima, garantir sua segurança e acionar os órgãos competentes.",
+              "front": "Uma mulher relata estar sendo ameaçada pelo ex-companheiro. O que o guarda deve fazer?",
+              "id": "dhu-03-02",
+              "format": "qa"
+            },
+            {
+              "back": "Errado. A igualdade e a vedação à discriminação não admitem exceções.",
+              "front": "Certo ou errado: o guarda pode tratar pessoas de forma diferente por raça, cor, sexo, religião ou origem.",
+              "id": "dhu-03-03",
+              "format": "tf"
+            },
+            {
+              "back": "Não. Filmar em local público é liberdade de expressão; o guarda deve respeitar o registro e não pode impedir o jornalista de registrar a ocorrência.",
+              "front": "Um cidadão filma a abordagem com o celular. O guarda pode impedi-lo?",
+              "id": "dhu-03-04",
+              "format": "qa"
+            },
+            {
+              "back": "Informar a pessoa de seus direitos, comunicar imediatamente ao juiz competente e à família a prisão, bem como o local onde a pessoa se encontra.",
+              "front": "O que o guarda deve fazer ao prender alguém em flagrante?",
+              "id": "dhu-03-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Direitos fundamentais na prática da Guarda"
+        },
+        {
+          "cards": [
+            {
+              "back": "O agente deve escalar a força gradualmente, começando pelo menor nível eficaz — presença e verbalização — e só avançando se a situação exigir.",
+              "front": "O que é o uso progressivo da força (Lei nº 13.022/2014)?",
+              "id": "dhu-04-01",
+              "format": "qa"
+            },
+            {
+              "back": "Legalidade, necessidade, proporcionalidade e moderação. A força só é legítima com previsão legal, quando outros meios forem insuficientes e na medida da ameaça.",
+              "front": "Quais são os quatro princípios clássicos do uso da força?",
+              "id": "dhu-04-02",
+              "format": "qa"
+            },
+            {
+              "back": "Identificando-se, explicando o motivo e pedindo os documentos. A pessoa abordada tem o direito de saber o motivo da abordagem e a identidade do agente.",
+              "front": "Como o guarda deve iniciar uma abordagem?",
+              "id": "dhu-04-03",
+              "format": "qa"
+            },
+            {
+              "back": "Perigo à integridade física própria ou alheia (Súmula Vinculante nº 11 do STF).",
+              "front": "O uso de algemas é lícito só em casos de resistência, fundado receio de fuga ou perigo à ___.",
+              "id": "dhu-04-04",
+              "format": "fill"
+            },
+            {
+              "back": "Recusar a ordem. A tortura é crime inafiançável e insuscetível de graça ou anistia, e nenhuma ordem justifica violá-la.",
+              "front": "Um superior manda agredir um detido para obter informações. O que o guarda deve fazer?",
+              "id": "dhu-04-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Uso da força e abordagem"
+        }
+      ],
+      "color": "#BE123C"
+    },
+    {
+      "subject": "Raciocínio Lógico",
+      "topics": [
+        {
+          "cards": [
+            {
+              "back": "Uma frase declarativa que pode ser julgada como verdadeira ou falsa. Basta que ela tenha um valor, mesmo que ainda não o saibamos.",
+              "front": "O que é uma proposição?",
+              "id": "rac-01-01",
+              "format": "qa"
+            },
+            {
+              "back": "Errado. Não são proposições, porque não dá para dizer se são verdadeiras ou falsas.",
+              "front": "Certo ou errado: perguntas, ordens, pedidos e exclamações são proposições.",
+              "id": "rac-01-02",
+              "format": "tf"
+            },
+            {
+              "back": "A simples tem uma só ideia e não pode ser dividida. A composta junta duas ou mais proposições simples ligadas por um conectivo, como 'e', 'ou' e 'se... então'.",
+              "front": "Proposição simples x proposição composta",
+              "id": "rac-01-03",
+              "format": "qa"
+            },
+            {
+              "back": "Identidade: uma proposição é ela mesma. Não contradição: não pode ser verdadeira e falsa ao mesmo tempo. Terceiro excluído: é verdadeira ou falsa, sem meio-termo.",
+              "front": "Quais são os três princípios básicos da lógica?",
+              "id": "rac-01-04",
+              "format": "qa"
+            },
+            {
+              "back": "Como o conectivo 'e'. O sentido de contraste do 'mas' não muda a lógica da frase.",
+              "front": "Na lógica, a palavra 'mas' funciona como qual conectivo?",
+              "id": "rac-01-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Proposições"
+        },
+        {
+          "cards": [
+            {
+              "back": "Quando as duas partes são verdadeiras. Basta uma parte falsa para o resultado ser falso.",
+              "front": "A conjunção ('e') só é verdadeira quando ___ as partes são verdadeiras.",
+              "id": "rac-02-01",
+              "format": "fill"
+            },
+            {
+              "back": "Só quando as duas partes são falsas. Basta uma parte verdadeira para o resultado ser verdadeiro.",
+              "front": "Disjunção ('ou'): quando é falsa?",
+              "id": "rac-02-02",
+              "format": "qa"
+            },
+            {
+              "back": "Só no caso verdadeiro leva a falso (V → F). Com antecedente falso, a condicional é verdadeira, qualquer que seja o consequente.",
+              "front": "Condicional ('se... então'): quando é falsa?",
+              "id": "rac-02-03",
+              "format": "qa"
+            },
+            {
+              "back": "A 'não-p ou q'. E também à contrapositiva 'se não-q, então não-p': negar as duas partes e inverter a ordem.",
+              "front": "A que equivale 'se p, então q'?",
+              "id": "rac-02-04",
+              "format": "qa"
+            },
+            {
+              "back": "'Algum guarda faltou ao serviço'. Para negar 'todo' ou 'nenhum', use 'algum' e negue o resto da frase.",
+              "front": "Qual é a negação de 'nenhum guarda faltou ao serviço'?",
+              "id": "rac-02-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Conectivos lógicos"
+        },
+        {
+          "cards": [
+            {
+              "back": "Certo. São 2 elevado ao número de proposições: 3 variáveis = 8 linhas.",
+              "front": "Certo ou errado: uma tabela-verdade com 3 variáveis tem 8 linhas.",
+              "id": "rac-03-01",
+              "format": "tf"
+            },
+            {
+              "back": "Em apenas uma linha: aquela em que as três são verdadeiras ao mesmo tempo.",
+              "front": "Em quantas linhas 'p e q e r' (3 variáveis) é verdadeira?",
+              "id": "rac-03-02",
+              "format": "qa"
+            },
+            {
+              "back": "Em apenas 1 das 4 linhas da sua tabela: o caso em que p é verdadeiro e q é falso.",
+              "front": "Em quantas linhas a condicional 'se p, então q' é falsa?",
+              "id": "rac-03-03",
+              "format": "qa"
+            },
+            {
+              "back": "Uma proposição verdadeira em todas as linhas da tabela-verdade.",
+              "front": "O que é uma tautologia?",
+              "id": "rac-03-04",
+              "format": "qa"
+            },
+            {
+              "back": "Contradição: falsa em todas as linhas. Contingência: verdadeira em algumas linhas e falsa em outras.",
+              "front": "Contradição x contingência",
+              "id": "rac-03-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Tabelas-verdade"
+        },
+        {
+          "cards": [
+            {
+              "back": "10. As diferenças entre termos vizinhos são sempre iguais a 2.",
+              "front": "Qual é o próximo termo de 2, 4, 6, 8, ...? ___",
+              "id": "rac-04-01",
+              "format": "fill"
+            },
+            {
+              "back": "22. As diferenças são 1, 2, 3, 4, 5, e a próxima diferença é 6: 16 + 6 = 22.",
+              "front": "Qual é o próximo termo de 1, 2, 4, 7, 11, 16, ...?",
+              "id": "rac-04-02",
+              "format": "qa"
+            },
+            {
+              "back": "13. É a sequência de Fibonacci: cada termo é a soma dos dois anteriores (5 + 8 = 13).",
+              "front": "Qual é o próximo termo de 1, 1, 2, 3, 5, 8, ...?",
+              "id": "rac-04-03",
+              "format": "qa"
+            },
+            {
+              "back": "37. Cada termo é o quadrado da posição mais 1: o próximo é 36 + 1 = 37.",
+              "front": "Qual é o próximo termo de 2, 5, 10, 17, 26, ...?",
+              "id": "rac-04-04",
+              "format": "qa"
+            },
+            {
+              "back": "33. Cada termo é o dobro do anterior menos 1: 17 x 2 - 1 = 33.",
+              "front": "Qual é o próximo termo de 2, 3, 5, 9, 17, ...?",
+              "id": "rac-04-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Sequências"
+        },
+        {
+          "cards": [
+            {
+              "back": "Suponha que uma afirmação é verdadeira, siga as consequências e procure uma contradição. A hipótese que sobrevive sem contradição é a resposta.",
+              "front": "Qual é o método para resolver problemas de lógica?",
+              "id": "rac-05-01",
+              "format": "qa"
+            },
+            {
+              "back": "Se p, então q; p é verdadeiro; logo, q é verdadeiro.",
+              "front": "O que é o modus ponens?",
+              "id": "rac-05-02",
+              "format": "qa"
+            },
+            {
+              "back": "Se p, então q; q é falso; logo, p é falso. Ex.: se chove, a rua fica molhada; a rua não ficou molhada; logo, não choveu.",
+              "front": "O que é o modus tollens?",
+              "id": "rac-05-03",
+              "format": "qa"
+            },
+            {
+              "back": "Errado. Afirmar o consequente para concluir o antecedente é um erro: outra coisa pode ter molhado a rua.",
+              "front": "Certo ou errado: se a rua está molhada, isso prova que choveu.",
+              "id": "rac-05-04",
+              "format": "tf"
+            },
+            {
+              "back": "Encadeie as comparações numa única fila e escreva-a no papel. Ex.: Pedro, João, Lucas, Tiago e Rafael — o mais baixo é o último da fila, Rafael.",
+              "front": "Como resolver problemas de ordem e comparação?",
+              "id": "rac-05-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Problemas de lógica"
+        }
+      ],
+      "color": "#B45309"
+    },
+    {
+      "subject": "Informática",
+      "topics": [
+        {
+          "cards": [
+            {
+              "back": "O cérebro do computador: interpreta e executa as instruções dos programas. Sua velocidade é medida em hertz, geralmente em gigahertz.",
+              "front": "O que é o processador (CPU)?",
+              "id": "inf-01-01",
+              "format": "qa"
+            },
+            {
+              "back": "A ROM guarda instruções básicas e permanentes, necessárias para iniciar a máquina.",
+              "front": "A RAM é volátil: perde todo o conteúdo ao desligar. A ___ guarda instruções básicas e permanentes.",
+              "id": "inf-01-02",
+              "format": "fill"
+            },
+            {
+              "back": "O HD usa discos e partes móveis; o SSD usa memória flash, sem partes móveis, e por isso é geralmente mais rápido para abrir programas e iniciar o sistema.",
+              "front": "HD x SSD: qual é a diferença?",
+              "id": "inf-01-03",
+              "format": "qa"
+            },
+            {
+              "back": "Teclado e mouse são de entrada: enviam informações do usuário para o computador. Monitor e impressora são de saída: apresentam o resultado do processamento.",
+              "front": "Teclado, mouse, monitor e impressora: entrada ou saída?",
+              "id": "inf-01-04",
+              "format": "qa"
+            },
+            {
+              "back": "O sistema operacional gerencia o hardware e serve de base para os outros programas. O aplicativo serve para uma tarefa específica do usuário, como editar textos.",
+              "front": "Sistema operacional x software aplicativo",
+              "id": "inf-01-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Hardware e software"
+        },
+        {
+          "cards": [
+            {
+              "back": "Os programas abertos, o botão Iniciar e a área de notificações. Ela fica geralmente na parte inferior da tela.",
+              "front": "O que a Barra de Tarefas do Windows exibe?",
+              "id": "inf-02-01",
+              "format": "qa"
+            },
+            {
+              "back": "Cola o conteúdo da área de transferência.",
+              "front": "Ctrl + C copia, Ctrl + X recorta e Ctrl + V ___.",
+              "id": "inf-02-02",
+              "format": "fill"
+            },
+            {
+              "back": "Ctrl + Z desfaz a última ação, Ctrl + S salva o arquivo atual e Alt + Tab alterna entre as janelas e os programas abertos.",
+              "front": "Ctrl + Z, Ctrl + S e Alt + Tab fazem o quê?",
+              "id": "inf-02-03",
+              "format": "qa"
+            },
+            {
+              "back": "Ela guarda temporariamente os arquivos excluídos, permitindo restaurá-los antes da exclusão definitiva.",
+              "front": "O que é a Lixeira do Windows?",
+              "id": "inf-02-04",
+              "format": "qa"
+            },
+            {
+              "back": "Uma interface de texto onde o usuário executa comandos digitados para gerenciar arquivos, programas e o sistema. O diretório raiz é representado pela barra (/).",
+              "front": "O que é o terminal do Linux?",
+              "id": "inf-02-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Windows e Linux"
+        },
+        {
+          "cards": [
+            {
+              "back": "O negrito destaca o texto, o itálico inclina as letras e o sublinhado coloca uma linha abaixo das palavras.",
+              "front": "Negrito, itálico e sublinhado fazem o quê?",
+              "id": "inf-03-01",
+              "format": "qa"
+            },
+            {
+              "back": "Ele distribui o texto de forma uniforme entre as duas margens, deixando as bordas retas dos dois lados. O centralizado é o mais usado em títulos.",
+              "front": "O que é o alinhamento justificado?",
+              "id": "inf-03-02",
+              "format": "qa"
+            },
+            {
+              "back": "Aplicam de uma só vez fonte, tamanho, cor e espaçamento, deixando o documento padronizado. É a forma certa de organizar um documento longo.",
+              "front": "Para que servem os estilos, como Título 1 e Título 2?",
+              "id": "inf-03-03",
+              "format": "qa"
+            },
+            {
+              "back": "Procura um termo em todo o texto e o troca por outro, sem precisar editar ocorrência por ocorrência.",
+              "front": "O que faz o recurso Localizar e Substituir?",
+              "id": "inf-03-04",
+              "format": "qa"
+            },
+            {
+              "back": "Ctrl + P. Copiar é Ctrl + C, salvar é Ctrl + S e desfazer é Ctrl + Z.",
+              "front": "No editor de texto, o atalho ___ abre a impressão do documento.",
+              "id": "inf-03-05",
+              "format": "fill"
+            }
+          ],
+          "topic": "Editor de texto"
+        },
+        {
+          "cards": [
+            {
+              "back": "Certo. B3 é o cruzamento da coluna B com a linha 3.",
+              "front": "Certo ou errado: a referência B3 é a célula do cruzamento da coluna B com a linha 3.",
+              "id": "inf-04-01",
+              "format": "tf"
+            },
+            {
+              "back": "Todas as células de A1 até A5. Os dois-pontos indicam um conjunto contínuo de células.",
+              "front": "O que significa o intervalo A1:A5?",
+              "id": "inf-04-02",
+              "format": "qa"
+            },
+            {
+              "back": "Com o sinal de igual. A função SOMA soma os valores de um intervalo e a MÉDIA calcula a média aritmética, como em =MÉDIA(A1:A5).",
+              "front": "Como começa toda fórmula de planilha?",
+              "id": "inf-04-03",
+              "format": "qa"
+            },
+            {
+              "back": "'Aprovado'. A função SE testa a condição e devolve um resultado se for verdadeira e outro se for falsa.",
+              "front": "Se A1 vale 8, qual é o resultado de =SE(A1>=7;\"Aprovado\";\"Reprovado\")?",
+              "id": "inf-04-04",
+              "format": "qa"
+            },
+            {
+              "back": "Fixa a coluna e a linha: nem uma nem outra muda ao copiar a fórmula. Sem cifrão, a referência se ajusta automaticamente ao copiar.",
+              "front": "O que o cifrão faz em $A$1?",
+              "id": "inf-04-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Planilhas"
+        },
+        {
+          "cards": [
+            {
+              "back": "Certo. O cadeado na barra de endereços indica a conexão segura.",
+              "front": "Certo ou errado: o HTTPS é a versão segura do HTTP, com criptografia dos dados.",
+              "id": "inf-05-01",
+              "format": "tf"
+            },
+            {
+              "back": "O CC envia uma cópia visível a todos os que recebem o e-mail. O CCO envia a cópia de forma oculta, sem que os outros destinatários vejam quem mais recebeu.",
+              "front": "CC x CCO no e-mail: qual é a diferença?",
+              "id": "inf-05-02",
+              "format": "qa"
+            },
+            {
+              "back": "O nome do usuário do domínio do provedor.",
+              "front": "O que o arroba separa num endereço de e-mail?",
+              "id": "inf-05-03",
+              "format": "qa"
+            },
+            {
+              "back": "A Caixa de Entrada guarda as mensagens recebidas e a pasta de itens Enviados guarda as mensagens que você mandou.",
+              "front": "Caixa de Entrada x pasta Enviados",
+              "id": "inf-05-04",
+              "format": "qa"
+            },
+            {
+              "back": "Não abrir links e anexos sem verificar a origem. Um único clique pode comprometer o computador ou roubar informações.",
+              "front": "E-mail de remetente desconhecido pedindo dados pessoais: o que fazer?",
+              "id": "inf-05-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Internet"
+        }
+      ],
+      "color": "#0F766E"
+    },
+    {
+      "subject": "Administrativo",
+      "topics": [
+        {
+          "cards": [
+            {
+              "back": "Eficiência. São os cinco princípios expressos do art. 37 da Constituição.",
+              "front": "LIMPE: Legalidade, Impessoalidade, Moralidade, Publicidade e ___.",
+              "id": "adm-01-01",
+              "format": "fill"
+            },
+            {
+              "back": "Somente o que a lei autoriza, ao contrário do particular, que pode fazer tudo o que a lei não proíbe.",
+              "front": "Pelo princípio da legalidade, o que o administrador público pode fazer?",
+              "id": "adm-01-02",
+              "format": "qa"
+            },
+            {
+              "back": "A supremacia do interesse público: princípio importante, mas implícito, fora da lista expressa do art. 37.",
+              "front": "Qual princípio importante NÃO está na lista expressa do art. 37?",
+              "id": "adm-01-03",
+              "format": "qa"
+            },
+            {
+              "back": "Placa com nome e foto do prefeito, paga com recursos públicos: a publicidade não pode conter promoção pessoal de autoridades.",
+              "front": "O que viola a impessoalidade e a publicidade na inauguração de uma obra?",
+              "id": "adm-01-04",
+              "format": "qa"
+            },
+            {
+              "back": "Até dois anos, prorrogável uma vez, por igual período. Descumprir as regras implica nulidade do ato e punição da autoridade responsável.",
+              "front": "Qual é o prazo de validade do concurso público?",
+              "id": "adm-01-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Princípios da Administração Pública"
+        },
+        {
+          "cards": [
+            {
+              "back": "Vinculado: a lei define tudo, sem margem de escolha. Discricionário: a lei deixa margem para decidir por conveniência e oportunidade.",
+              "front": "Qual é a diferença entre poder vinculado e poder discricionário?",
+              "id": "adm-02-01",
+              "format": "qa"
+            },
+            {
+              "back": "É a conveniência e a oportunidade da decisão. O Judiciário não pode revê-lo, só controla a legalidade do ato.",
+              "front": "O que é o mérito administrativo e quem pode revê-lo?",
+              "id": "adm-02-02",
+              "format": "qa"
+            },
+            {
+              "back": "Ordenar, fiscalizar, delegar, avocar e punir os subordinados, organizando a Administração em escala de comando.",
+              "front": "O que o poder hierárquico permite ao superior?",
+              "id": "adm-02-03",
+              "format": "qa"
+            },
+            {
+              "back": "Coercibilidade. Ele limita ou disciplina direitos em razão do interesse público.",
+              "front": "Os atributos do poder de polícia são discricionariedade, autoexecutoriedade e ___.",
+              "id": "adm-02-04",
+              "format": "fill"
+            },
+            {
+              "back": "Excesso: agir além da competência. Desvio: praticar o ato com finalidade diversa da prevista em lei, ainda que dentro da competência.",
+              "front": "Qual é a diferença entre excesso de poder e desvio de poder?",
+              "id": "adm-02-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Poderes administrativos"
+        },
+        {
+          "cards": [
+            {
+              "back": "Objeto (mnemônico C-F-F-M-O). Todos precisam estar corretos para o ato ser válido.",
+              "front": "Os cinco requisitos do ato administrativo são competência, finalidade, forma, motivo e ___.",
+              "id": "adm-03-01",
+              "format": "fill"
+            },
+            {
+              "back": "O motivo invocado vincula a validade do ato: se o motivo alegado for falso ou inexistente, o ato é inválido.",
+              "front": "O que diz a teoria dos motivos determinantes?",
+              "id": "adm-03-02",
+              "format": "qa"
+            },
+            {
+              "back": "O ato presume-se válido até prova em contrário, e o ônus da prova é de quem alega a invalidade. A presunção é relativa.",
+              "front": "O que é a presunção de legitimidade do ato administrativo?",
+              "id": "adm-03-03",
+              "format": "qa"
+            },
+            {
+              "back": "Anulação: ato ilegal, efeitos retroativos, feita pela Administração ou pelo Judiciário. Revogação: ato legal e inconveniente, só para o futuro, só pela Administração.",
+              "front": "Qual é a diferença entre anulação e revogação do ato administrativo?",
+              "id": "adm-03-04",
+              "format": "qa"
+            },
+            {
+              "back": "Em cinco anos, contados da data em que o ato foi praticado, salvo comprovada má-fé.",
+              "front": "Em quanto tempo decai o direito de anular atos com efeitos favoráveis?",
+              "id": "adm-03-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Atos administrativos"
+        },
+        {
+          "cards": [
+            {
+              "back": "A pessoa legalmente investida em cargo público, criado por lei, com denominação própria e vencimento pago pelos cofres públicos.",
+              "front": "Segundo a Lei 8.112/1990, o que é servidor público?",
+              "id": "adm-04-01",
+              "format": "qa"
+            },
+            {
+              "back": "Nomeação, promoção, readaptação, reversão, aproveitamento, reintegração e recondução. Ascensão não está na lista.",
+              "front": "Quais são as formas de provimento de cargo público?",
+              "id": "adm-04-02",
+              "format": "qa"
+            },
+            {
+              "back": "Posse em 30 dias; depois da posse, 15 dias para entrar em exercício.",
+              "front": "Posse em ___ dias, contados da publicação do ato de provimento; depois da posse, 15 dias para entrar em exercício.",
+              "id": "adm-04-03",
+              "format": "fill"
+            },
+            {
+              "back": "36 meses, avaliando assiduidade, disciplina, capacidade de iniciativa, produtividade e responsabilidade.",
+              "front": "Quanto dura o estágio probatório e o que ele avalia?",
+              "id": "adm-04-04",
+              "format": "qa"
+            },
+            {
+              "back": "Após três anos de efetivo exercício. Só perde o cargo por sentença judicial transitada em julgado, processo administrativo com ampla defesa ou avaliação de desempenho.",
+              "front": "Quando o servidor se torna estável e como ele perde o cargo?",
+              "id": "adm-04-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Servidores públicos"
+        }
+      ],
+      "color": "#4D7C0F"
+    },
+    {
+      "subject": "Penal",
+      "topics": [
+        {
+          "cards": [
+            {
+              "back": "Fato típico, ilícito e culpável. Faltando um dos três elementos, não há crime nesse sentido.",
+              "front": "Pelo conceito analítico, o que é crime?",
+              "id": "pen-01-01",
+              "format": "qa"
+            },
+            {
+              "back": "Certo. É o princípio da legalidade (art. 1º do Código Penal).",
+              "front": "Certo ou errado: não há crime sem lei anterior que o defina, nem pena sem prévia cominação legal.",
+              "id": "pen-01-02",
+              "format": "tf"
+            },
+            {
+              "back": "Consumado: reúne todos os elementos da definição legal. Tentado: começa a executar, mas não consuma por circunstâncias alheias à vontade; pena reduzida de 1/3 a 2/3.",
+              "front": "Quando o crime é consumado e quando é tentado?",
+              "id": "pen-01-03",
+              "format": "qa"
+            },
+            {
+              "back": "Comum: pode ser praticado por qualquer pessoa. Próprio: exige qualidade especial do agente, como ser funcionário público.",
+              "front": "Qual é a diferença entre crime comum e crime próprio?",
+              "id": "pen-01-04",
+              "format": "qa"
+            },
+            {
+              "back": "É o crime que se prolonga no tempo, como o sequestro. Enquanto durar a permanência, o agente pode ser preso em flagrante.",
+              "front": "O que é crime permanente e o que ele permite?",
+              "id": "pen-01-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Crimes — conceito e classificação"
+        },
+        {
+          "cards": [
+            {
+              "back": "O agente quer o resultado e age para alcançá-lo, como apontar a arma e disparar com a intenção de matar.",
+              "front": "O que é dolo direto?",
+              "id": "pen-02-01",
+              "format": "qa"
+            },
+            {
+              "back": "O agente não quer o resultado, mas prevê o risco e aceita que ele se produza, como avançar o sinal vermelho em alta velocidade.",
+              "front": "O que é dolo eventual?",
+              "id": "pen-02-02",
+              "format": "qa"
+            },
+            {
+              "back": "Imperícia (falta de habilidade técnica). Imprudência é ação precipitada sem cautela; negligência é deixar de fazer o que deveria.",
+              "front": "As três modalidades da culpa são imprudência, negligência e ___.",
+              "id": "pen-02-03",
+              "format": "fill"
+            },
+            {
+              "back": "Culpa consciente: prevê o resultado e confia que não vai acontecer. Dolo eventual: prevê e aceita que pode dar errado.",
+              "front": "Qual é a diferença entre culpa consciente e dolo eventual?",
+              "id": "pen-02-04",
+              "format": "qa"
+            },
+            {
+              "back": "Só quando a lei prevê expressamente. A regra é que o crime só é punido quando praticado com dolo (art. 18, parágrafo único, do Código Penal).",
+              "front": "Quando a culpa é punível?",
+              "id": "pen-02-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Dolo e culpa"
+        },
+        {
+          "cards": [
+            {
+              "back": "Certo. Homicídio simples (art. 121, caput): reclusão de seis a vinte anos.",
+              "front": "Certo ou errado: a pena do homicídio simples é reclusão de seis a vinte anos.",
+              "id": "pen-03-01",
+              "format": "tf"
+            },
+            {
+              "back": "Quando o agente age por motivo de relevante valor moral ou sob violenta emoção após injusta provocação da vítima; o juiz pode reduzir a pena de um sexto a um terço.",
+              "front": "O que é o homicídio privilegiado?",
+              "id": "pen-03-02",
+              "format": "qa"
+            },
+            {
+              "back": "Reclusão de doze a trinta anos. Motivo torpe é abjeto e repugnante, como matar por pagamento; fútil é banal e desproporcional.",
+              "front": "Qual é a pena do homicídio qualificado e o que são motivo torpe e fútil?",
+              "id": "pen-03-03",
+              "format": "qa"
+            },
+            {
+              "back": "Detenção de um a três anos.",
+              "front": "Qual é a pena do homicídio culposo (art. 121, § 3º)?",
+              "id": "pen-03-04",
+              "format": "qa"
+            },
+            {
+              "back": "Grave: +30 dias incapaz, perigo de vida, debilidade permanente ou aceleração de parto. Gravíssima: incapacidade permanente, enfermidade incurável, perda de membro, deformidade permanente ou aborto.",
+              "front": "Quando a lesão corporal é grave e quando é gravíssima?",
+              "id": "pen-03-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Tipos de crime"
+        }
+      ],
+      "color": "#B91C1C"
+    },
+    {
+      "subject": "Processo Penal",
+      "topics": [
+        {
+          "cards": [
+            {
+              "back": "Procedimento administrativo da polícia judiciária para apurar infrações penais e sua autoria. Não é um processo e nele não há contraditório pleno.",
+              "front": "O que é o inquérito policial?",
+              "id": "ppe-01-01",
+              "format": "qa"
+            },
+            {
+              "back": "Trinta dias, podendo o prazo ser prorrogado.",
+              "front": "O inquérito policial deve ser concluído em dez dias com o investigado preso e ___ dias com ele solto.",
+              "id": "ppe-01-02",
+              "format": "fill"
+            },
+            {
+              "back": "Nos crimes de ação pública incondicionada. Na ação condicionada, depende da representação do ofendido.",
+              "front": "Quando o inquérito pode ser iniciado de ofício?",
+              "id": "ppe-01-03",
+              "format": "qa"
+            },
+            {
+              "back": "Pública: o Ministério Público, por denúncia. Privada: o próprio ofendido, por queixa-crime.",
+              "front": "Quem promove a ação penal pública e a ação penal privada?",
+              "id": "ppe-01-04",
+              "format": "qa"
+            },
+            {
+              "back": "Preservar o local, conduzir o autor à delegacia e entregar a ocorrência à autoridade policial, que dará início ao inquérito.",
+              "front": "Qual é o papel do guarda municipal diante de um flagrante?",
+              "id": "ppe-01-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Processo Penal — inquérito e ação penal"
+        },
+        {
+          "cards": [
+            {
+              "back": "Certo. É o art. 5º, LXI, da Constituição.",
+              "front": "Certo ou errado: alguém só pode ser preso em flagrante delito ou por ordem escrita e fundamentada de autoridade judiciária.",
+              "id": "ppe-02-01",
+              "format": "tf"
+            },
+            {
+              "back": "Qualquer pessoa do povo pode prender; as autoridades policiais e seus agentes devem fazê-lo (art. 301 do CPP).",
+              "front": "Quem pode prender em flagrante delito?",
+              "id": "ppe-02-02",
+              "format": "qa"
+            },
+            {
+              "back": "Próprio: cometendo ou acabou de cometer. Impróprio: perseguido logo após. Presumido: encontrado logo depois com objetos do crime, sem perseguição.",
+              "front": "Qual é a diferença entre flagrante próprio, impróprio e presumido?",
+              "id": "ppe-02-03",
+              "format": "qa"
+            },
+            {
+              "back": "O agente está em flagrante enquanto não cessar a permanência, como no tráfico mantido em depósito (art. 303 do CPP).",
+              "front": "O que acontece com o flagrante nas infrações permanentes?",
+              "id": "ppe-02-04",
+              "format": "qa"
+            },
+            {
+              "back": "Ao juiz competente, ao Ministério Público e à família do preso ou à pessoa por ele indicada (art. 306 do CPP).",
+              "front": "A quem a prisão deve ser comunicada imediatamente?",
+              "id": "ppe-02-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Prisão e flagrante"
+        },
+        {
+          "cards": [
+            {
+              "back": "Errado. Ele forma a convicção pela prova produzida em contraditório judicial (art. 155 do CPP).",
+              "front": "Certo ou errado: o juiz pode condenar com base apenas no inquérito.",
+              "id": "ppe-03-01",
+              "format": "tf"
+            },
+            {
+              "back": "São as obtidas em violação a normas constitucionais ou legais. São inadmissíveis e devem ser desentranhadas do processo (art. 157 do CPP).",
+              "front": "O que são provas ilícitas e o que acontece com elas?",
+              "id": "ppe-03-02",
+              "format": "qa"
+            },
+            {
+              "back": "Também são inadmissíveis, salvo se não houver nexo de causalidade ou se puderem ser obtidas por fonte independente.",
+              "front": "O que acontece com as provas derivadas das ilícitas?",
+              "id": "ppe-03-03",
+              "format": "qa"
+            },
+            {
+              "back": "Quando a infração deixar vestígios; a confissão não pode supri-lo (art. 158 do CPP).",
+              "front": "Quando o exame de corpo de delito é indispensável?",
+              "id": "ppe-03-04",
+              "format": "qa"
+            },
+            {
+              "back": "O conjunto de procedimentos que mantém e documenta a história cronológica da prova, do reconhecimento até o descarte (art. 158-A do CPP).",
+              "front": "O que é a cadeia de custódia?",
+              "id": "ppe-03-05",
+              "format": "qa"
+            }
+          ],
+          "topic": "Processo Penal — provas e procedimentos"
+        }
+      ],
+      "color": "#9A3412"
+    },
+    {
+      "subject": "Legislação Específica",
+      "topics": [
+        {
+          "cards": [
+            {
+              "back": "Instituições de caráter civil, uniformizadas e armadas conforme previsto em lei, com função de proteção municipal preventiva.",
+              "format": "qa",
+              "front": "O que são as guardas municipais, segundo o art. 2º da Lei 13.022/2014?",
+              "id": "leg-01-01"
+            },
+            {
+              "back": "A competência geral da guarda municipal é a proteção de bens, serviços, logradouros públicos municipais e instalações do Município.",
+              "format": "fill",
+              "front": "A competência geral da guarda municipal é a proteção de ___, serviços, logradouros públicos municipais e instalações do Município.",
+              "id": "leg-01-02"
+            },
+            {
+              "back": "Errado. O guarda protege, detém em flagrante e encaminha o autor ao delegado de polícia, preservando o local do crime; ele não investiga nem julga.",
+              "format": "tf",
+              "front": "Certo ou errado: o guarda municipal investiga o crime e julga o autor do flagrante.",
+              "id": "leg-01-03"
+            },
+            {
+              "back": "A força deve ser usada com gradação e proporcionalidade, tentando antes o diálogo e as medidas mais brandas.",
+              "format": "qa",
+              "front": "O que é o uso progressivo da força (art. 3º)?",
+              "id": "leg-01-04"
+            },
+            {
+              "back": "Nível médio completo de escolaridade e idade mínima de 18 anos. O telefone destinado à guarda municipal é o 153.",
+              "format": "qa",
+              "front": "Quais os requisitos de ingresso (art. 10) e o número de telefone da guarda (art. 17)?",
+              "id": "leg-01-05"
+            }
+          ],
+          "topic": "Lei 13.022/2014 — Estatuto das Guardas Municipais"
+        },
+        {
+          "cards": [
+            {
+              "back": "A preservação da ordem pública e da incolumidade das pessoas e do patrimônio, com atuação conjunta, coordenada, sistêmica e integrada.",
+              "format": "qa",
+              "front": "Qual é a finalidade do Susp, segundo o art. 1º da Lei 13.675/2018?",
+              "id": "leg-02-01"
+            },
+            {
+              "back": "A segurança pública é dever do Estado e responsabilidade de todos, compreendendo a União, os Estados, o Distrito Federal e os Municípios.",
+              "format": "fill",
+              "front": "A segurança pública é dever do ___ e responsabilidade de todos.",
+              "id": "leg-02-02"
+            },
+            {
+              "back": "Certo. As guardas municipais são integrantes operacionais do Susp, conforme o art. 9º, § 2º, VII, da Lei 13.675/2018.",
+              "format": "tf",
+              "front": "Certo ou errado: as guardas municipais são integrantes operacionais do Susp.",
+              "id": "leg-02-03"
+            },
+            {
+              "back": "Por meio de operações conjuntas, compartilhamento de informações e planejamento articulado.",
+              "format": "qa",
+              "front": "Como se dá a integração entre os órgãos do Susp?",
+              "id": "leg-02-04"
+            },
+            {
+              "back": "Dez anos, a contar da sua publicação (art. 22, § 2º, da Lei 13.675/2018).",
+              "format": "qa",
+              "front": "Qual é a duração do Plano Nacional de Segurança Pública e Defesa Social?",
+              "id": "leg-02-05"
+            }
+          ],
+          "topic": "Lei 13.675/2018 — SUSP"
+        },
+        {
+          "cards": [
+            {
+              "back": "Certo. O trânsito em condições seguras é direito de todos e dever dos órgãos e entidades do Sistema Nacional de Trânsito.",
+              "format": "tf",
+              "front": "Certo ou errado: o trânsito, em condições seguras, é um direito de todos.",
+              "id": "leg-03-01"
+            },
+            {
+              "back": "Quem já estiver circulando pela rotatória (art. 29, III, b, do CTB).",
+              "format": "qa",
+              "front": "Quem tem preferência na rotatória sem sinalização?",
+              "id": "leg-03-02"
+            },
+            {
+              "back": "Onde não há sinalização, a velocidade máxima na via coletora urbana é de 40 km/h (art. 61, § 1º, I, c, do CTB).",
+              "format": "fill",
+              "front": "Onde não há sinalização, a velocidade máxima na via coletora urbana é de ___ km/h.",
+              "id": "leg-03-03"
+            },
+            {
+              "back": "A infração gravíssima soma 7 pontos, a grave soma 5, a média soma 4 e a leve soma 3.",
+              "format": "fill",
+              "front": "Na CNH, a infração gravíssima soma ___ pontos, a grave 5, a média 4 e a leve 3.",
+              "id": "leg-03-04"
+            },
+            {
+              "back": "Infração de natureza gravíssima, com multa e suspensão do direito de dirigir.",
+              "format": "qa",
+              "front": "Dirigir sob a influência de álcool é que tipo de infração (art. 165)?",
+              "id": "leg-03-05"
+            }
+          ],
+          "topic": "CTB — Código de Trânsito Brasileiro"
+        },
+        {
+          "cards": [
+            {
+              "back": "Advertência sobre os efeitos das drogas, prestação de serviços à comunidade e medida educativa. Não há pena privativa de liberdade.",
+              "format": "qa",
+              "front": "Quais são as penas do usuário de drogas (art. 28)?",
+              "id": "leg-04-01"
+            },
+            {
+              "back": "O tráfico de drogas é punido com reclusão de 5 a 15 anos e pagamento de 500 a 1.500 dias-multa.",
+              "format": "fill",
+              "front": "O tráfico de drogas é punido com reclusão de ___ a ___ anos e pagamento de 500 a 1.500 dias-multa.",
+              "id": "leg-04-02"
+            },
+            {
+              "back": "A natureza e a quantidade da droga, o local e as condições da ação, as circunstâncias sociais e pessoais e a conduta e os antecedentes do agente.",
+              "format": "qa",
+              "front": "O que o juiz considera para distinguir consumo pessoal de tráfico?",
+              "id": "leg-04-03"
+            },
+            {
+              "back": "Certo. As penas do art. 28 duram no máximo cinco meses e, em caso de reincidência, no máximo dez meses.",
+              "format": "tf",
+              "front": "Certo ou errado: as penas do art. 28 duram no máximo cinco meses, ou dez meses em caso de reincidência.",
+              "id": "leg-04-04"
+            },
+            {
+              "back": "A pena é aumentada de um sexto a dois terços quando a infração é cometida nas dependências ou imediações de estabelecimento de ensino.",
+              "format": "qa",
+              "front": "O que acontece com a pena do tráfico cometido perto de escola (art. 40, III)?",
+              "id": "leg-04-05"
+            }
+          ],
+          "topic": "Lei de Drogas — Lei 11.343/2006"
+        },
+        {
+          "cards": [
+            {
+              "back": "Qualquer ação ou omissão baseada no gênero que cause morte, lesão, sofrimento físico, sexual ou psicológico e dano moral ou patrimonial.",
+              "format": "qa",
+              "front": "O que é violência doméstica e familiar contra a mulher (art. 5º)?",
+              "id": "leg-05-01"
+            },
+            {
+              "back": "A proteção da Lei Maria da Penha abrange a unidade doméstica, a família e qualquer relação íntima de afeto, com ou sem coabitação.",
+              "format": "fill",
+              "front": "A proteção da Lei Maria da Penha abrange a unidade doméstica, a família e qualquer relação íntima de ___, com ou sem coabitação.",
+              "id": "leg-05-02"
+            },
+            {
+              "back": "Física, psicológica, sexual, patrimonial e moral.",
+              "format": "qa",
+              "front": "Quais são as cinco formas de violência doméstica (art. 7º)?",
+              "id": "leg-05-03"
+            },
+            {
+              "back": "Certo. A violência patrimonial é a retenção ou destruição de bens, documentos e dinheiro da mulher.",
+              "format": "tf",
+              "front": "Certo ou errado: a violência patrimonial é uma forma de violência doméstica reconhecida pela Lei Maria da Penha.",
+              "id": "leg-05-04"
+            },
+            {
+              "back": "O afastamento do agressor do lar, domicílio ou local de convivência com a ofendida, entre outras medidas.",
+              "format": "qa",
+              "front": "Qual é uma medida protetiva de urgência prevista no art. 22, II?",
+              "id": "leg-05-05"
+            }
+          ],
+          "topic": "Maria da Penha — Lei 11.340/2006"
+        },
+        {
+          "cards": [
+            {
+              "back": "Pelo ECA, criança é a pessoa até 12 anos incompletos, e adolescente é aquela entre 12 e 18 anos de idade.",
+              "format": "fill",
+              "front": "Pelo ECA, criança é a pessoa até ___ anos incompletos, e adolescente é aquela entre 12 e 18 anos de idade.",
+              "id": "leg-06-01"
+            },
+            {
+              "back": "É dever da família, da comunidade, da sociedade e do poder público assegurar, com absoluta prioridade, os direitos da criança e do adolescente.",
+              "format": "qa",
+              "front": "O que é a prioridade absoluta (art. 4º do ECA)?",
+              "id": "leg-06-02"
+            },
+            {
+              "back": "Errado. A comunicação é obrigatória: os casos de suspeita ou confirmação de maus-tratos devem ser comunicados ao Conselho Tutelar.",
+              "format": "tf",
+              "front": "Certo ou errado: comunicar suspeita de maus-tratos contra criança ao Conselho Tutelar é opcional.",
+              "id": "leg-06-03"
+            },
+            {
+              "back": "O encaminhamento da criança ou do adolescente aos pais ou responsável, mediante termo de responsabilidade.",
+              "format": "qa",
+              "front": "Qual é uma medida de proteção prevista no art. 101 do ECA?",
+              "id": "leg-06-04"
+            },
+            {
+              "back": "Com medidas socioeducativas, da advertência à internação. A internação é a mais grave e só cabe em infração com violência ou grave ameaça, reiteração ou descumprimento de medida anterior.",
+              "format": "qa",
+              "front": "Quando o adolescente pratica ato infracional, como ele responde?",
+              "id": "leg-06-05"
+            }
+          ],
+          "topic": "ECA — Lei 8.069/1990"
+        }
+      ],
+      "color": "#1D4ED8"
+    },
+    {
+      "subject": "Conhecimentos sobre Fortaleza",
+      "topics": [
+        {
+          "cards": [
+            {
+              "back": "Fortalezense, conforme o IBGE.",
+              "format": "qa",
+              "front": "Qual é o gentílico de quem nasce em Fortaleza?",
+              "id": "for-01-01"
+            },
+            {
+              "back": "O IDH Municipal de Fortaleza (PNUD, dados de 2010) é de 0,754, na faixa de alto desenvolvimento humano, que vai de 0,700 a 0,799.",
+              "format": "fill",
+              "front": "O IDH Municipal de Fortaleza (PNUD, dados de 2010) é de ___, na faixa de alto desenvolvimento humano.",
+              "id": "for-01-02"
+            },
+            {
+              "back": "O comércio, os serviços e o turismo.",
+              "format": "qa",
+              "front": "Quais setores empregam grande parte da população de Fortaleza?",
+              "id": "for-01-03"
+            },
+            {
+              "back": "Certo. Os cartões-postais mais conhecidos de Fortaleza são a Beira Mar, a Praia do Futuro e a Praia de Iracema.",
+              "format": "tf",
+              "front": "Certo ou errado: os cartões-postais mais conhecidos de Fortaleza são a Beira Mar, a Praia do Futuro e a Praia de Iracema.",
+              "id": "for-01-04"
+            },
+            {
+              "back": "A Praia do Futuro é famosa pelas grandes barracas de praia e pelo caranguejo. A feira de artesanato fica na Avenida Beira Mar, em frente ao Náutico, na Praia de Meireles.",
+              "format": "qa",
+              "front": "O que a Praia do Futuro tem de famoso e onde fica a feira de artesanato?",
+              "id": "for-01-05"
+            }
+          ],
+          "topic": "Aspectos sociais de Fortaleza"
+        },
+        {
+          "cards": [
+            {
+              "back": "A área territorial de Fortaleza é de aproximadamente 312,353 km², segundo o IBGE.",
+              "format": "fill",
+              "front": "A área territorial de Fortaleza é de aproximadamente ___ km², segundo o IBGE.",
+              "id": "for-02-01"
+            },
+            {
+              "back": "2.428.708 habitantes: a 4ª cidade mais populosa do Brasil e a maior das regiões Norte e Nordeste.",
+              "format": "qa",
+              "front": "Qual é a população de Fortaleza e sua posição no Brasil (Censo 2022)?",
+              "id": "for-02-02"
+            },
+            {
+              "back": "Certo. Fortaleza tem a maior densidade demográfica entre as capitais brasileiras, com cerca de 7.775,52 habitantes por km².",
+              "format": "tf",
+              "front": "Certo ou errado: Fortaleza tem a maior densidade demográfica entre as capitais brasileiras.",
+              "id": "for-02-03"
+            },
+            {
+              "back": "Caucaia, Maracanaú, Pacatuba, Itaitinga, Eusébio e Aquiraz.",
+              "format": "qa",
+              "front": "Quais são os municípios vizinhos de Fortaleza?",
+              "id": "for-02-04"
+            },
+            {
+              "back": "O Rio Cocó nasce na Serra da Aratanha, percorre cerca de 50 km e deságua no Atlântico. O Rio Ceará deságua na Barra do Ceará e marca a divisa com Caucaia.",
+              "format": "qa",
+              "front": "O que a prova cobra sobre o Rio Cocó e o Rio Ceará?",
+              "id": "for-02-05"
+            }
+          ],
+          "topic": "Geografia de Fortaleza"
+        },
+        {
+          "cards": [
+            {
+              "back": "O Forte de São Tiago, fundado por Pero Coelho de Souza na foz do Rio Ceará, na Barra do Ceará.",
+              "format": "qa",
+              "front": "Qual foi a primeira fortificação portuguesa no litoral de Fortaleza (1603)?",
+              "id": "for-03-01"
+            },
+            {
+              "back": "Em 1649, os holandeses, comandados por Matias Beck, ergueram o Forte Schoonenborch às margens do riacho Pajeú.",
+              "format": "fill",
+              "front": "Em 1649, os holandeses, comandados por ___, ergueram o Forte Schoonenborch às margens do riacho Pajeú.",
+              "id": "for-03-02"
+            },
+            {
+              "back": "Os portugueses retomaram o forte e o renomearam Fortaleza de Nossa Senhora da Assunção.",
+              "format": "qa",
+              "front": "O que aconteceu em 1654 em Fortaleza?",
+              "id": "for-03-03"
+            },
+            {
+              "back": "Certo. Em 13 de abril de 1726 a povoação foi elevada à condição de vila, data adotada como aniversário oficial da cidade.",
+              "format": "tf",
+              "front": "Certo ou errado: o aniversário oficial de Fortaleza é 13 de abril porque, em 1726, a povoação foi elevada a vila.",
+              "id": "for-03-04"
+            },
+            {
+              "back": "Firmou-se como capital do Ceará em 1799 e foi elevada a cidade em 1823, por decreto de D. Pedro I.",
+              "format": "qa",
+              "front": "Quando Fortaleza virou capital do Ceará e quando virou cidade?",
+              "id": "for-03-05"
+            }
+          ],
+          "topic": "História de Fortaleza"
+        },
+        {
+          "cards": [
+            {
+              "back": "Promulgada em 1990, após a Constituição Federal de 1988. Pelo art. 1º, Fortaleza é pessoa jurídica de direito público interno, autônoma em seu peculiar interesse.",
+              "format": "qa",
+              "front": "Quando foi promulgada a Lei Orgânica do Município de Fortaleza e o que diz seu art. 1º?",
+              "id": "for-04-01"
+            },
+            {
+              "back": "O mandato do Prefeito dura 4 anos, com possibilidade de uma reeleição. O Poder Legislativo é exercido pela Câmara Municipal.",
+              "format": "fill",
+              "front": "O mandato do Prefeito de Fortaleza dura ___ anos, com possibilidade de uma reeleição.",
+              "id": "for-04-02"
+            },
+            {
+              "back": "O Plano Diretor (LC nº 062/2009) é o instrumento básico da política urbana. O Estatuto da Cidade (Lei nº 10.257/2001) exige sua revisão pelo menos a cada dez anos.",
+              "format": "qa",
+              "front": "O que é o Plano Diretor Participativo de Fortaleza e o que é o Estatuto da Cidade?",
+              "id": "for-04-03"
+            },
+            {
+              "back": "Certo. São princípios da política urbana de Fortaleza, conforme o art. 3º do Plano Diretor.",
+              "format": "tf",
+              "front": "Certo ou errado: as funções socioambientais da cidade, a função social da propriedade, a gestão democrática e a equidade são princípios da política urbana de Fortaleza.",
+              "id": "for-04-04"
+            },
+            {
+              "back": "A LC Municipal nº 004, de 16 de julho de 1991. Sua finalidade é a proteção preventiva e ostensiva dos bens e instalações municipais, a garantia dos serviços públicos e a Defesa Civil.",
+              "format": "qa",
+              "front": "Qual lei organizou a Guarda Municipal de Fortaleza e qual é sua finalidade (art. 2º)?",
+              "id": "for-04-05"
+            }
+          ],
+          "topic": "Legislação municipal de Fortaleza"
+        }
+      ],
+      "color": "#0E7490"
+    }
+  ]
+}
