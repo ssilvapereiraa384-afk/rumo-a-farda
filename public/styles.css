@@ -331,7 +331,7 @@ select {
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
 th { color: var(--muted); }
-input[type="time"] {
+input[type="time"], input[type="date"] {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--border);
@@ -405,6 +405,19 @@ ul.features li { margin-bottom: 6px; }
 }
 .ranking-sep { text-align: center; color: var(--muted); letter-spacing: 0.4em; padding: 6px 0 2px; }
 
+/* Reta final — contagem regressiva, fases e card na frente do app. */
+.reta-countdown { text-align: left; }
+.reta-days { font-size: 2rem; font-weight: 800; color: var(--navy); margin: 14px 0 4px; line-height: 1.15; }
+.reta-phase { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.reta-phase:last-child { border-bottom: none; padding-bottom: 0; }
+.reta-phase-current { background: var(--surface-alt); border: 2px solid var(--accent); border-radius: 10px; padding: 12px; margin: 8px 0; }
+.reta-phase-head { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.reta-steps { padding-left: 22px; margin: 0; }
+.reta-steps li { margin-bottom: 8px; }
+#reta-final-card { cursor: pointer; }
+#reta-final-card .reta-card-days { font-size: 1.5rem; font-weight: 800; color: var(--navy); margin: 10px 0 2px; line-height: 1.2; }
+#reta-final-card .reta-card-link { font-weight: 800; color: var(--navy); margin: 10px 0 0; }
+
 /* Modo escuro — ESTE BLOCO FICA NO FIM DO ARQUIVO DE PROPÓSITO: as regras
    dele têm a mesma especificidade das regras-base, então só valem se
    vierem depois delas. (Antes ele ficava no topo e as regras-base — h2
@@ -419,13 +432,15 @@ ul.features li { margin-bottom: 6px; }
   .timer-display { color: var(--text); }
   .perf-num { color: var(--text); }
   .stat { color: var(--text); }
+  .reta-days { color: var(--text); }
+  #reta-final-card .reta-card-days, #reta-final-card .reta-card-link { color: var(--text); }
   .q-option .q-letter { color: #9fc0ff; }
   a { color: #9fc0ff; }
   .articles-list a { color: #9fc0ff; }
   #menu-modal-close { color: var(--text); }
   .btn.secondary { background: transparent; color: var(--on-navy); border-color: var(--accent); }
   select, .q-option { background: var(--card); color: var(--text); }
-  input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="time"], textarea { background: var(--card); color: var(--text); }
+  input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="time"], input[type="date"], textarea { background: var(--card); color: var(--text); }
   .q-option:hover:not(:disabled) { border-color: var(--accent); }
   .error { color: #b3372f; }
   .success { color: #1b7a4d; }

@@ -471,6 +471,13 @@ const SCHEMA_PG = `
     answered_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, log_date)
   );
+  -- Configurações gerais da plataforma (chave/valor). Hoje guarda a data
+  -- da prova da "Reta final" (exam_date, YYYY-MM-DD); sem linha = edital
+  -- ainda não saiu e a reta final fica em modo de espera.
+  CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT
+  );
   -- Sessões de login (connect-pg-simple): a sessão fica no Postgres e
   -- sobrevive a reinícios e redeploys. Criada junto com o resto do schema.
   CREATE TABLE IF NOT EXISTS session (
@@ -589,6 +596,13 @@ const SCHEMA_SQLITE = `
     answered_at TEXT NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (user_id, log_date),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+  -- Configurações gerais da plataforma (chave/valor). Hoje guarda a data
+  -- da prova da "Reta final" (exam_date, YYYY-MM-DD); sem linha = edital
+  -- ainda não saiu e a reta final fica em modo de espera.
+  CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT
   );
 `;
 

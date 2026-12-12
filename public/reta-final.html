@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reta final — Rumo à Farda</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Rumo à <span>Farda</span></div>
+  <nav><a href="/app">Minha tabela</a></nav>
+</header>
+<main class="container">
+  <h1>Reta final</h1>
+  <p class="muted">A contagem regressiva até o dia da prova e o plano de cada fase da preparação.</p>
+
+  <div class="card" id="login-needed" style="display:none;">
+    <h2 style="margin-top:0;">Faça login para ver a reta final</h2>
+    <p class="muted">A reta final é só para alunos — entre com a sua conta para ver a contagem e o seu plano.</p>
+    <a class="btn" href="/auth">Entrar</a>
+  </div>
+
+  <div id="reta-page" style="display:none;">
+    <section class="card" id="reta-standby" style="display:none;">
+      <p class="mission-seal">Modo de espera</p>
+      <h2 style="margin:12px 0 8px;">O edital ainda não saiu</h2>
+      <p style="margin:0;">Quando sair, aqui aparece a contagem regressiva e o teu plano até o dia da prova.</p>
+      <p class="muted" style="margin:10px 0 0;">Enquanto isso, o caminho é o de sempre: Missão de hoje, questões todos os dias de estudo e revisão dos erros no sábado. Quem chega no edital com a base pronta só precisa ajustar o ritmo.</p>
+    </section>
+
+    <section class="card reta-countdown" id="reta-countdown" style="display:none;">
+      <p class="mission-seal" id="reta-phase-seal">Reta final</p>
+      <p class="reta-days" id="reta-days">—</p>
+      <p class="muted" id="reta-date" style="margin:0;"></p>
+      <h2 id="reta-phase-title" style="margin:16px 0 6px;"></h2>
+      <p id="reta-phase-plan" style="margin:0;"></p>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;">Como funciona cada fase</h2>
+      <div id="reta-phases"><p class="muted">Carregando…</p></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;">Depois da prova escrita</h2>
+      <p style="margin:0 0 10px;">Passar na prova objetiva é só a primeira fase. Depois dela, o concurso continua:</p>
+      <ol class="reta-steps">
+        <li><strong>Inspeção de saúde e exame toxicológico</strong> — exames médicos e toxicológico.</li>
+        <li><strong>Teste de aptidão física (TAF)</strong> — barra fixa, flexões, abdominais e corrida de 12 minutos.</li>
+        <li><strong>Avaliação psicológica</strong> — testes de perfil para a função.</li>
+        <li><strong>Investigação social</strong> — conferência da vida pregressa do candidato.</li>
+        <li><strong>Curso de formação</strong> — formação de 400 horas antes de entrar em serviço.</li>
+      </ol>
+      <p class="muted" style="margin:12px 0 0;">Fases baseadas no Edital 01/2023, o último concurso da Guarda Municipal de Fortaleza. O edital de 2027 ainda não saiu e pode mudar as fases, as regras e as datas — quando ele sair, vale o que estiver no edital novo.</p>
+    </section>
+  </div>
+
+  <p style="margin-top:28px;"><a href="/app">Voltar para a tabela</a></p>
+</main>
+<script src="/reta-final.js"></script>
+</body>
+</html>

@@ -1571,12 +1571,42 @@ async function answerDailyQuestion(answerIdx) {
   loadQuestionStats(); // meta da semana / registro do dia acompanham
 }
 
+// Reta final — card abaixo da Questão do dia, SÓ quando a data da prova
+// estiver definida (edital saiu). Sem data, nenhum card novo na frente:
+// a abertura aprovada fica intacta e a reta final espera no menu ☰.
+async function loadRetaFinal() {
+  const card = document.getElementById('reta-final-card');
+  let res;
+  try {
+    res = await fetch('/api/reta-final');
+  } catch (e) {
+    card.style.display = 'none';
+    return;
+  }
+  if (!res.ok) { card.style.display = 'none'; return; }
+  const data = await res.json();
+  if (data.standby || !data.examDate) { card.style.display = 'none'; return; }
+  const daysEl = document.getElementById('reta-card-days');
+  if (data.daysLeft > 1) daysEl.textContent = `Faltam ${data.daysLeft} dias pra prova`;
+  else if (data.daysLeft === 1) daysEl.textContent = 'Falta 1 dia pra prova';
+  else if (data.daysLeft === 0) daysEl.textContent = 'É hoje. Boa prova!';
+  else daysEl.textContent = 'Prova encerrada';
+  document.getElementById('reta-card-phase').textContent = data.phase ? data.phase.title : '';
+  card.style.display = '';
+  const go = () => { window.location.href = '/reta-final.html'; };
+  card.addEventListener('click', go);
+  card.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+  });
+}
+
 (async () => {
   const user = await loadMe();
   if (!user) return;
   if (user.accessActive) {
     await loadToday();
     await loadDailyQuestion();
+    await loadRetaFinal();
     await loadHistory();
     await loadErrors();
     await loadSubjects();

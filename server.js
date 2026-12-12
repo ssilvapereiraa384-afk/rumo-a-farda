@@ -1016,6 +1016,72 @@ app.get('/api/ranking', requireAuth, requireActiveAccess, async (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
+// Reta final — contagem regressiva até a prova e plano por fase.
+// O edital de 2027 ainda não saiu: sem data definida pelo admin, fica em
+// modo de espera (standby). Quando o edital sair, o admin define a data
+// da prova na página /admin e a contagem aparece para todos os alunos.
+// Nenhuma data é inventada: sem o admin definir, não há contagem.
+// ---------------------------------------------------------------------------
+const RETA_FINAL_PHASES = [
+  { key: 'conteudo', min: 61, title: 'Fase de conteúdo',
+    plan: 'Termine os tópicos na Missão de hoje, um dia de cada vez, e mantenha a sua meta de questões da semana.' },
+  { key: 'revisao', min: 31, title: 'Fase de revisão e simulados',
+    plan: 'Um simulado por semana, no ritmo da prova, e reforço nas matérias mais fracas do seu Desempenho.' },
+  { key: 'reta-final', min: 8, title: 'Reta final',
+    plan: 'Questões todos os dias, caderno de erros aberto e flashcards para fixar o que mais cai.' },
+  { key: 'semana', min: 1, title: 'Semana da prova',
+    plan: 'Revisão leve: só o caderno de erros e os flashcards. Durma bem e chegue descansado no dia da prova.' },
+  { key: 'hoje', min: 0, title: 'É hoje. Boa prova!',
+    plan: 'Chegue cedo, leve documento com foto e confie no que você estudou.' },
+  { key: 'encerrado', min: -Infinity, title: 'Prova encerrada',
+    plan: 'A data da prova já passou. Quando sair o próximo edital, a contagem recomeça aqui.' },
+];
+
+function retaFinalPhase(daysLeft) {
+  const phase = RETA_FINAL_PHASES.find((p) => daysLeft >= p.min);
+  return { key: phase.key, title: phase.title, plan: phase.plan };
+}
+
+async function retaFinalState() {
+  const row = await db.get("SELECT value FROM settings WHERE key = 'exam_date'");
+  const examDate = row && row.value ? row.value : null;
+  if (!examDate) return { examDate: null, standby: true, daysLeft: null, phase: null };
+  const today = spParts().date;
+  const daysLeft = Math.round(
+    (new Date(`${examDate}T12:00:00Z`) - new Date(`${today}T12:00:00Z`)) / 86400000
+  );
+  return { examDate, standby: false, daysLeft, phase: retaFinalPhase(daysLeft) };
+}
+
+app.get('/api/reta-final', requireAuth, requireActiveAccess, async (req, res) => {
+  res.json(await retaFinalState());
+});
+
+// Só o admin define/limpa a data da prova (quando o edital sair).
+// examDate: 'YYYY-MM-DD' para definir, null (ou vazio) para limpar e
+// voltar ao modo de espera.
+app.post('/api/admin/reta-final', requireAuth, requireAdmin, async (req, res) => {
+  const examDate = req.body ? req.body.examDate : undefined;
+  if (examDate === null || examDate === '') {
+    await db.run("DELETE FROM settings WHERE key = 'exam_date'");
+    return res.json(await retaFinalState());
+  }
+  if (typeof examDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(examDate)) {
+    return res.status(400).json({ error: 'Informe a data da prova no formato AAAA-MM-DD.' });
+  }
+  const parsed = new Date(`${examDate}T12:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== examDate) {
+    return res.status(400).json({ error: 'Essa data não existe. Confira o dia, o mês e o ano.' });
+  }
+  await db.run(
+    `INSERT INTO settings (key, value) VALUES ('exam_date', $1)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+    [examDate]
+  );
+  res.json(await retaFinalState());
+});
+
+// ---------------------------------------------------------------------------
 // Pagamento (PLACEHOLDER — integração futura com Pix via Mercado Pago)
 // ---------------------------------------------------------------------------
 // Pagamento manual via Pix: a chave e o QR Code estão na página /pay.

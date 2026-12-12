@@ -12,7 +12,7 @@
   <nav>
     <a href="/app">Minha tabela</a> <a href="#" id="logout-link">Sair</a>
     <div class="menu-wrap">
-      <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menu: seu desempenho, ranking da semana, matérias de peso, artigos importantes, apostilas, flashcards e Vade Mecum" aria-expanded="false">☰</button>
+      <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menu: seu desempenho, ranking da semana, reta final, matérias de peso, artigos importantes, apostilas, flashcards e Vade Mecum" aria-expanded="false">☰</button>
       <div class="menu-drop" id="menu-drop" style="display:none;">
         <button type="button" data-menu-link="/desempenho.html">
           <span class="menu-item-title">Seu desempenho</span>
@@ -21,6 +21,10 @@
         <button type="button" data-menu-link="/ranking.html">
           <span class="menu-item-title">Ranking da semana</span>
           <span class="menu-item-sub">Quem mais respondeu questões esta semana</span>
+        </button>
+        <button type="button" data-menu-link="/reta-final.html">
+          <span class="menu-item-title">Reta final</span>
+          <span class="menu-item-sub">Contagem regressiva e plano até o dia da prova</span>
         </button>
         <button type="button" data-menu-panel="pesos">
           <span class="menu-item-title">Matérias que mais caem na prova</span>
@@ -57,6 +61,18 @@
 </div>
 <main class="container">
   <div class="error" id="error"></div>
+  <section class="card">
+    <h2>Reta final — data da prova</h2>
+    <p class="muted">O edital de 2027 ainda não saiu, então a reta final fica em modo de espera para os alunos. Quando o edital sair, defina aqui a data da prova: a contagem regressiva e o plano por fase aparecem para todos. Limpar a data volta ao modo de espera.</p>
+    <p id="reta-status" style="margin:0 0 12px;"><strong>Carregando…</strong></p>
+    <label for="reta-date">Data da prova</label>
+    <input type="date" id="reta-date" style="max-width:220px;">
+    <div class="btn-row">
+      <button class="btn" type="button" id="reta-save">Salvar data</button>
+      <button class="btn secondary" type="button" id="reta-clear">Limpar data (modo de espera)</button>
+    </div>
+    <p class="muted" id="reta-feedback" style="margin:10px 0 0;display:none;"></p>
+  </section>
   <section class="card">
     <h2>Usuários da plataforma</h2>
     <p class="muted">Lista de contas, validade do acesso, quem é administrador e o progresso de cada aluno.</p>
@@ -179,6 +195,77 @@ document.getElementById('copy-reset').addEventListener('click', async (e) => {
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+// Reta final — o admin define/limpa a data da prova quando o edital sair.
+// Sem data, os alunos veem o modo de espera; com data, a contagem aparece.
+const retaStatus = document.getElementById('reta-status');
+const retaDateInput = document.getElementById('reta-date');
+const retaFeedback = document.getElementById('reta-feedback');
+
+function showRetaState(data) {
+  if (!data || data.standby || !data.examDate) {
+    retaStatus.innerHTML = '<strong>Modo de espera:</strong> nenhuma data definida — os alunos veem que o edital ainda não saiu.';
+    retaDateInput.value = '';
+    return;
+  }
+  const fmt = new Date(data.examDate + 'T12:00:00').toLocaleDateString('pt-BR');
+  const days = data.daysLeft > 1 ? `faltam ${data.daysLeft} dias`
+    : data.daysLeft === 1 ? 'falta 1 dia'
+    : data.daysLeft === 0 ? 'é hoje'
+    : 'a data já passou';
+  retaStatus.innerHTML = `<strong>Data definida:</strong> prova em ${fmt} (${days}) — fase atual: ${escapeHtml(data.phase ? data.phase.title : '')}.`;
+  retaDateInput.value = data.examDate;
+}
+
+async function loadRetaFinal() {
+  const res = await fetch('/api/reta-final');
+  if (!res.ok) {
+    retaStatus.textContent = 'Não foi possível carregar o estado da reta final.';
+    return;
+  }
+  showRetaState(await res.json());
+}
+
+async function saveRetaFinal(examDate) {
+  const saveBtn = document.getElementById('reta-save');
+  const clearBtn = document.getElementById('reta-clear');
+  saveBtn.disabled = true;
+  clearBtn.disabled = true;
+  retaFeedback.style.display = 'none';
+  try {
+    const res = await fetch('/api/admin/reta-final', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ examDate }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      errorBox.textContent = data.error || 'Não foi possível salvar a data da prova.';
+      errorBox.style.display = 'block';
+      return;
+    }
+    errorBox.style.display = 'none';
+    showRetaState(data);
+    retaFeedback.textContent = data.standby
+      ? 'Data limpa. A reta final voltou ao modo de espera.'
+      : 'Data salva. A contagem já está aparecendo para os alunos.';
+    retaFeedback.style.display = 'block';
+  } finally {
+    saveBtn.disabled = false;
+    clearBtn.disabled = false;
+  }
+}
+
+document.getElementById('reta-save').addEventListener('click', () => {
+  if (!retaDateInput.value) {
+    errorBox.textContent = 'Escolha a data da prova no calendário antes de salvar.';
+    errorBox.style.display = 'block';
+    return;
+  }
+  saveRetaFinal(retaDateInput.value);
+});
+document.getElementById('reta-clear').addEventListener('click', () => saveRetaFinal(null));
+loadRetaFinal();
 </script>
 <script src="/menu.js"></script>
 </body>

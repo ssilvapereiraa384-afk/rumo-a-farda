@@ -16,7 +16,7 @@
     <a href="/admin" id="admin-link" style="display:none;">Admin</a>
     <a href="#" id="logout-link">Sair</a>
     <div class="menu-wrap">
-      <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menu: seu desempenho, ranking da semana, mini simulado, matérias de peso, artigos importantes, apostilas, flashcards e Vade Mecum" aria-expanded="false">☰</button>
+      <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menu: seu desempenho, ranking da semana, reta final, mini simulado, matérias de peso, artigos importantes, apostilas, flashcards e Vade Mecum" aria-expanded="false">☰</button>
       <div class="menu-drop" id="menu-drop" style="display:none;">
         <button type="button" data-menu-link="/desempenho.html">
           <span class="menu-item-title">Seu desempenho</span>
@@ -25,6 +25,10 @@
         <button type="button" data-menu-link="/ranking.html">
           <span class="menu-item-title">Ranking da semana</span>
           <span class="menu-item-sub">Quem mais respondeu questões esta semana</span>
+        </button>
+        <button type="button" data-menu-link="/reta-final.html">
+          <span class="menu-item-title">Reta final</span>
+          <span class="menu-item-sub">Contagem regressiva e plano até o dia da prova</span>
         </button>
         <button type="button" data-menu-action="mini-simulado">
           <span class="menu-item-title">Mini simulado</span>
@@ -149,6 +153,13 @@
       <p class="muted daily-q-sub">Uma questão nova todo dia, a mesma para todos os alunos. Vale para a sua meta da semana.</p>
       <div id="daily-question-body"><p class="muted">Carregando a questão de hoje…</p></div>
       <div id="daily-question-feedback" class="q-feedback" style="display:none;"></div>
+    </section>
+
+    <section class="card" id="reta-final-card" data-tab-section="tabela" style="display:none;" role="link" tabindex="0" aria-label="Abrir a reta final: contagem regressiva e plano até o dia da prova">
+      <p class="mission-seal">Reta final</p>
+      <p class="reta-card-days" id="reta-card-days"></p>
+      <p class="muted" id="reta-card-phase" style="margin:0;"></p>
+      <p class="reta-card-link">Ver o plano até a prova →</p>
     </section>
 
     <section class="card" id="routine-form-card" style="display:none;" data-tab-section="tabela">
