@@ -17,6 +17,7 @@ const express = require('express');
 const session = require('express-session');
 const bcrypt = require('bcryptjs');
 const crypto = require('node:crypto');
+const fs = require('node:fs');
 const path = require('node:path');
 const { db, TOPICS, WEEK_PLAN, nextTopicFor, topicLinksFor, advanceTopic, ready, parseRoutine, USE_PG, pgPool } = require('./db');
 
@@ -710,14 +711,19 @@ const DAILY_QUESTION_EXCLUDED = new Set([
   'for-126', 'leg-018', 'leg-086',
 ]);
 
-function dailyQuestionIndex(dateStr, count) {
-  const seed = `questao-do-dia:${dateStr}`;
+// Hash FNV-1a de 32 bits sobre uma seed textual → índice em [0, count).
+// Usado pela Questão do dia e pela página pública de demonstração.
+function hashIndex(seed, count) {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) {
     h ^= seed.charCodeAt(i);
     h = Math.imul(h, 16777619) >>> 0;
   }
   return h % count;
+}
+
+function dailyQuestionIndex(dateStr, count) {
+  return hashIndex(`questao-do-dia:${dateStr}`, count);
 }
 
 async function dailyQuestionFor(dateStr) {
@@ -827,6 +833,105 @@ app.post('/api/questao-do-dia/responder', requireAuth, requireActiveAccess, asyn
 
   res.json({
     correct: correct === 1,
+    chosen,
+    correctAnswer: row.answer,
+    explanation: row.explanation || '',
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Página pública de demonstração (/conhecer) — um "gostinho" da plataforma
+// sem login e sem gravar nada: a Questão do dia real, 1 questão de treino
+// que roda por dia e 1 flashcard que roda por dia. A conferência da
+// resposta é feita no servidor SOMENTE para as 2 questões de demonstração
+// daquele dia — qualquer outro qid é rejeitado, para a rota não virar um
+// oráculo de gabarito do banco inteiro.
+// ---------------------------------------------------------------------------
+
+// Flashcards achatados (255) a partir do JSON público, ordenados por id.
+const DEMO_FLASHCARDS = (() => {
+  try {
+    const data = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'data', 'flashcards.json'), 'utf8'));
+    const cards = [];
+    for (const subj of data.subjects || []) {
+      for (const topic of subj.topics || []) {
+        for (const card of topic.cards || []) {
+          cards.push({
+            id: card.id,
+            subject: subj.subject,
+            topic: topic.topic,
+            color: subj.color || '#12284B',
+            front: card.front,
+            back: card.back,
+          });
+        }
+      }
+    }
+    return cards.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  } catch (e) {
+    console.warn('[AVISO] Não foi possível carregar os flashcards da demonstração:', e.message);
+    return [];
+  }
+})();
+
+function demoFlashcardFor(dateStr) {
+  if (!DEMO_FLASHCARDS.length) return null;
+  return DEMO_FLASHCARDS[hashIndex(`conhecer-flashcard:${dateStr}`, DEMO_FLASHCARDS.length)];
+}
+
+// Questão de treino da demonstração: determinística pela data (seed
+// própria), mesmas exclusões da Questão do dia e, quando possível, de
+// matéria diferente da questão do dia (avança no índice até trocar).
+async function demoTrainingQuestionFor(dateStr, dailyRow) {
+  const rows = await db.all('SELECT id, subject FROM questions');
+  const eligible = rows
+    .filter((r) => !DAILY_QUESTION_EXCLUDED.has(r.id))
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  if (!eligible.length) return null;
+  let idx = hashIndex(`conhecer-treino:${dateStr}`, eligible.length);
+  for (let step = 0; step < eligible.length; step++) {
+    const cand = eligible[(idx + step) % eligible.length];
+    if (!dailyRow || (cand.id !== dailyRow.id && cand.subject !== dailyRow.subject)) {
+      return db.get('SELECT * FROM questions WHERE id = $1', [cand.id]);
+    }
+  }
+  return db.get('SELECT * FROM questions WHERE id = $1', [eligible[idx].id]);
+}
+
+async function demoQuestionsFor(dateStr) {
+  const daily = await dailyQuestionFor(dateStr);
+  const training = await demoTrainingQuestionFor(dateStr, daily);
+  return { daily, training };
+}
+
+app.get('/api/conhecer', async (req, res) => {
+  const date = spParts().date;
+  const { daily, training } = await demoQuestionsFor(date);
+  if (!daily || !training) return res.status(404).json({ error: 'Demonstração indisponível no momento.' });
+  res.json({
+    date,
+    daily: dailyQuestionPayload(daily),
+    training: dailyQuestionPayload(training),
+    flashcard: demoFlashcardFor(date),
+  });
+});
+
+app.post('/api/conhecer/responder', async (req, res) => {
+  const date = spParts().date;
+  const { daily, training } = await demoQuestionsFor(date);
+  const qid = req.body && req.body.qid;
+  const row = [daily, training].find((r) => r && r.id === qid);
+  if (!row) {
+    return res.status(404).json({ error: 'Essa questão não faz parte da demonstração de hoje.' });
+  }
+  const options = parseOptions(row);
+  const chosen = Number(req.body.option !== undefined ? req.body.option : req.body.answer);
+  if (!Number.isInteger(chosen) || chosen < 0 || chosen >= options.length) {
+    return res.status(400).json({ error: 'Resposta inválida. Escolha uma das alternativas.' });
+  }
+  // Visitante sem conta: confere e devolve o gabarito, sem gravar nada.
+  res.json({
+    correct: chosen === row.answer,
     chosen,
     correctAnswer: row.answer,
     explanation: row.explanation || '',
@@ -1029,6 +1134,7 @@ app.get('/app', (req, res) => res.sendFile(path.join(__dirname, 'public', 'app.h
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 app.get('/auth', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth.html')));
 app.get('/pay', (req, res) => res.sendFile(path.join(__dirname, 'public', 'pay.html')));
+app.get('/conhecer', (req, res) => res.sendFile(path.join(__dirname, 'public', 'conhecer.html')));
 
 // Só começa a ouvir depois que o banco está pronto (schema + 51 tópicos).
 ready

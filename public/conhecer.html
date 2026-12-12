@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Conheça o Rumo à Farda por dentro, sem cadastro: responda a questão do dia, treine uma questão do banco de 1.502 e vire um flashcard. Plataforma de organização de estudos para o concurso da Guarda Municipal de Fortaleza (GMF).">
+<meta property="og:title" content="Conheça a plataforma — Rumo à Farda">
+<meta property="og:description" content="Um gostinho da plataforma, sem cadastro: questão do dia, questão de treino e flashcard. Estudos para o concurso da Guarda Municipal de Fortaleza.">
+<meta property="og:type" content="website">
+<title>Conheça a plataforma — Rumo à Farda</title>
+<link rel="icon" href="/images/logo-rumo-a-farda.png">
+<meta name="theme-color" content="#12284B">
+<link rel="stylesheet" href="/styles.css">
+<style>
+/* Página pública de demonstração (/conhecer) — gostinho sem login. */
+.demo-head { text-align: center; padding: 10px 0 4px; }
+.demo-eyebrow { font-weight: 800; letter-spacing: 0.14em; font-size: 0.8rem; color: var(--navy); }
+.demo-head h1 { margin: 8px 0 6px; }
+.demo-head .muted { margin: 0 0 6px; font-size: 1.05rem; }
+.demo-card h2 { margin-top: 0; }
+.demo-cta {
+  display: block; width: 100%; text-align: center;
+  background: var(--accent); color: var(--accent-text);
+  border-radius: 12px; padding: 18px 22px;
+  font-size: 1.15rem; font-weight: 800; text-decoration: none;
+  min-height: 60px;
+}
+.demo-cta:hover { background: var(--navy); color: var(--on-navy); }
+.demo-note { text-align: center; margin: 12px 0 0; }
+/* Flashcard da demonstração — mesma ficha de cartolina dos flashcards:
+   branca, borda grossa, cartões coloridos empilhados atrás e argola. */
+.demo-fc {
+  position: relative; border: 2px solid #1d2735; border-top: 8px solid var(--navy);
+  border-radius: 16px; padding: 22px 20px 22px 48px; background: #fff;
+  margin-top: 20px; cursor: pointer; min-height: 170px;
+  box-shadow: 5px 6px 0 rgba(29,39,53,.14);
+}
+.demo-fc::before, .demo-fc::after {
+  content: ""; position: absolute; inset: 0;
+  border: 2px solid #1d2735; border-radius: 16px; z-index: -1;
+}
+.demo-fc::before { background: #ffd6e8; transform: rotate(-2.2deg); }
+.demo-fc::after { background: #cfe6ff; transform: rotate(1.6deg); }
+.demo-fc-ring {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  width: 20px; height: 20px; border: 4px solid #94a3b8; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 0 2px #fff, 0 1px 3px rgba(0,0,0,.25);
+}
+.demo-fc-subject {
+  display: inline-block; font-size: 0.8rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.05em; color: #fff;
+  border-radius: 999px; padding: 4px 12px; margin-bottom: 10px;
+}
+.demo-fc-front { font-size: 1.3rem; font-weight: 800; line-height: 1.5; color: #111827; }
+.demo-fc-back {
+  display: none; font-size: 1.1rem; line-height: 1.6; margin-top: 12px;
+  background: #fffbe6; border: 2px dashed #eab308; border-radius: 10px;
+  padding: 12px; color: #111827;
+}
+.demo-fc.flipped .demo-fc-back { display: block; }
+.demo-fc-ans-tag {
+  display: block; width: fit-content; font-size: 0.75rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.05em; background: #b8f1c0;
+  color: #14532d; border-radius: 999px; padding: 3px 10px; margin-bottom: 8px;
+}
+.demo-fc-hint { margin-top: 14px; color: #66707e; }
+.demo-fc-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.demo-fc-actions .btn {
+  flex: 1 1 40%; min-height: 56px; font-size: 1.05rem; font-weight: 800;
+  border-radius: 14px; border: 2px solid #1d2735;
+  box-shadow: 3px 3px 0 rgba(29,39,53,.18);
+}
+#demo-fc-flip { background: #ffe45e; color: #111827; }
+#demo-fc-listen { background: #fff; color: #1d2735; }
+@media (prefers-color-scheme: dark) {
+  .demo-eyebrow { color: var(--accent); }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Rumo à <span>Farda</span></div>
+  <nav>
+    <a href="/auth">Entrar</a>
+    <a href="/auth#cadastro">Criar conta</a>
+  </nav>
+</header>
+<main class="container">
+  <div class="demo-head">
+    <div class="demo-eyebrow">RUMO À FARDA • GMF FORTALEZA</div>
+    <h1>Conheça a plataforma por dentro</h1>
+    <p class="muted">Sem cadastro. Responde aí embaixo e sente como é estudar com direção.</p>
+  </div>
+
+  <section class="card demo-card">
+    <h2>🎯 Questão do dia</h2>
+    <p class="muted" style="margin-top:0;">Uma questão nova todo dia, a mesma para todos os alunos. Esta é a de hoje:</p>
+    <div id="demo-daily"><p class="muted">Carregando…</p></div>
+    <div id="demo-daily-feedback" style="display:none;"></div>
+  </section>
+
+  <section class="card demo-card">
+    <h2>📚 Treine 1.502 questões</h2>
+    <p class="muted" style="margin-top:0;">O banco tem 1.502 questões das 11 matérias, com gabarito e explicação na hora. Tenta esta:</p>
+    <div id="demo-training"><p class="muted">Carregando…</p></div>
+    <div id="demo-training-feedback" style="display:none;"></div>
+  </section>
+
+  <section class="card demo-card">
+    <h2>🃏 Flashcards</h2>
+    <p class="muted" style="margin-top:0;">255 cards, 5 por tópico, com áudio e revisão espaçada. Vira o card de hoje:</p>
+    <div id="demo-flashcard"><p class="muted">Carregando…</p></div>
+  </section>
+
+  <section class="card demo-card">
+    <h2>Dentro da plataforma</h2>
+    <ul class="features">
+      <li><strong>Missão de hoje:</strong> o que estudar a cada dia, com o tópico exato da noite.</li>
+      <li><strong>51 apostilas e 255 flashcards:</strong> a teoria de cada tópico, direto na plataforma.</li>
+      <li><strong>Caderno de erros automático:</strong> errou, guardou — pra revisar no sábado.</li>
+      <li><strong>Simulados e ranking da semana:</strong> treino cronometrado e disputa saudável com os outros alunos.</li>
+    </ul>
+    <p class="muted">Ferramenta de organização e direcionamento de estudos para o concurso da Guarda Municipal de Fortaleza — sem promessa de aprovação: o resultado vem do seu esforço todos os dias.</p>
+  </section>
+
+  <a class="demo-cta" href="/auth#cadastro">Quero entrar na plataforma</a>
+  <p class="muted demo-note">Crie sua conta e comece a estudar com direção.</p>
+</main>
+<footer>Rumo à Farda — Guarda Municipal de Fortaleza</footer>
+<script src="/conhecer.js"></script>
+</body>
+</html>
