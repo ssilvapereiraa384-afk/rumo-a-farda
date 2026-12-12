@@ -690,6 +690,150 @@ app.get('/api/questions/stats', requireAuth, requireActiveAccess, async (req, re
 });
 
 // ---------------------------------------------------------------------------
+// Questão do dia — uma questão por dia, a MESMA para todos os alunos,
+// escolhida de forma determinística pela data (Fortaleza). O mesmo
+// algoritmo roda na Tabela pessoal, então lá cai a mesma questão no
+// mesmo dia. Algoritmo:
+//   1. Elegíveis: todos os ids do banco exceto os com ressalva de
+//      qualidade conhecida (DAILY_QUESTION_EXCLUDED), ordenados em
+//      ordem crescente lexicográfica.
+//   2. Seed: "questao-do-dia:YYYY-MM-DD" (data de Fortaleza).
+//   3. Hash FNV-1a de 32 bits sobre a seed.
+//   4. Índice = hash % nº de elegíveis.
+// Responder registra a tentativa em question_attempt_events (conta para
+// a meta da semana e para o Ranking), uma vez por aluno por dia; erro
+// vai para o caderno de erros, igual à aba Questões.
+// ---------------------------------------------------------------------------
+const DAILY_QUESTION_EXCLUDED = new Set([
+  'con-026', 'con-101', 'con-102', 'con-103', 'con-104',
+  'con-105', 'con-106', 'con-107', 'con-108',
+  'for-126', 'leg-018', 'leg-086',
+]);
+
+function dailyQuestionIndex(dateStr, count) {
+  const seed = `questao-do-dia:${dateStr}`;
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h % count;
+}
+
+async function dailyQuestionFor(dateStr) {
+  const rows = await db.all('SELECT id FROM questions');
+  const eligible = rows.map((r) => r.id).filter((id) => !DAILY_QUESTION_EXCLUDED.has(id)).sort();
+  if (!eligible.length) return null;
+  const id = eligible[dailyQuestionIndex(dateStr, eligible.length)];
+  return db.get('SELECT * FROM questions WHERE id = $1', [id]);
+}
+
+function parseOptions(row) {
+  try { return JSON.parse(row.options || '[]'); } catch (e) { return []; }
+}
+
+function dailyQuestionPayload(row) {
+  return {
+    id: row.id,
+    subject: row.subject,
+    topic: row.topic,
+    type: row.type,
+    statement: row.statement,
+    options: parseOptions(row),
+  };
+}
+
+app.get('/api/questao-do-dia', requireAuth, requireActiveAccess, async (req, res) => {
+  const date = spParts().date;
+  const row = await dailyQuestionFor(date);
+  if (!row) return res.status(404).json({ error: 'Questão do dia não encontrada.' });
+  const mine = await db.get(
+    'SELECT chosen, correct FROM daily_question_answers WHERE user_id = $1 AND log_date = $2',
+    [req.user.id, date]
+  );
+  const payload = { date, question: dailyQuestionPayload(row), answered: !!mine };
+  if (mine) {
+    payload.result = {
+      chosen: Number(mine.chosen),
+      correct: Number(mine.correct) === 1,
+      correctAnswer: row.answer,
+      explanation: row.explanation || '',
+    };
+  }
+  res.json(payload);
+});
+
+app.post('/api/questao-do-dia/responder', requireAuth, requireActiveAccess, async (req, res) => {
+  const date = spParts().date;
+  const row = await dailyQuestionFor(date);
+  if (!row) return res.status(404).json({ error: 'Questão do dia não encontrada.' });
+
+  const options = parseOptions(row);
+  const chosen = Number(req.body.option !== undefined ? req.body.option : req.body.answer);
+  if (!Number.isInteger(chosen) || chosen < 0 || chosen >= options.length) {
+    return res.status(400).json({ error: 'Resposta inválida. Escolha uma das alternativas.' });
+  }
+
+  const correct = chosen === row.answer ? 1 : 0;
+  const nowIso = new Date().toISOString();
+  // Uma resposta por dia: a chave (user_id, log_date) barra a segunda.
+  const inserted = await db.run(
+    `INSERT INTO daily_question_answers (user_id, log_date, question_id, chosen, correct, answered_at)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     ON CONFLICT(user_id, log_date) DO NOTHING`,
+    [req.user.id, date, row.id, chosen, correct, nowIso]
+  );
+  if (!inserted.changes) {
+    const mine = await db.get(
+      'SELECT chosen, correct FROM daily_question_answers WHERE user_id = $1 AND log_date = $2',
+      [req.user.id, date]
+    );
+    return res.status(409).json({
+      error: 'Você já respondeu a questão de hoje. Amanhã tem uma nova!',
+      alreadyAnswered: true,
+      result: mine ? {
+        chosen: Number(mine.chosen),
+        correct: Number(mine.correct) === 1,
+        correctAnswer: row.answer,
+        explanation: row.explanation || '',
+      } : null,
+    });
+  }
+
+  // Mesmo registro de uma resposta na aba Questões: última tentativa,
+  // histórico do dia (meta da semana + Ranking) e caderno de erros.
+  await db.run(
+    `INSERT INTO question_answers (user_id, question_id, correct, attempts, updated_at)
+     VALUES ($1, $2, $3, 1, $4)
+     ON CONFLICT(user_id, question_id) DO UPDATE SET
+       correct = EXCLUDED.correct,
+       attempts = question_answers.attempts + 1,
+       updated_at = EXCLUDED.updated_at`,
+    [req.user.id, row.id, correct, nowIso]
+  );
+  await db.run(
+    `INSERT INTO question_attempt_events (user_id, question_id, correct, log_date, answered_at)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [req.user.id, row.id, correct, date, nowIso]
+  );
+  if (!correct) {
+    const note = `${row.topic} — ${row.statement}`.slice(0, 500);
+    await db.run(
+      `INSERT INTO error_items (user_id, log_date, note) VALUES ($1, $2, $3)
+       ON CONFLICT(user_id, log_date, note) DO NOTHING`,
+      [req.user.id, date, note]
+    );
+  }
+
+  res.json({
+    correct: correct === 1,
+    chosen,
+    correctAnswer: row.answer,
+    explanation: row.explanation || '',
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Ranking da semana — top 10 alunos por questões respondidas na semana
 // atual (segunda a domingo, data de Fortaleza). Conta as tentativas de
 // question_attempt_events (uma linha por resposta). Desempate: mais

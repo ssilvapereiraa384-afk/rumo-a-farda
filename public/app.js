@@ -1498,11 +1498,85 @@ document.getElementById('q-errors-link').addEventListener('click', () => {
   document.getElementById('review-card').scrollIntoView({ behavior: 'smooth' });
 });
 
+// Questão do dia — card logo abaixo da Missão de hoje. Uma questão por
+// dia, a mesma para todos os alunos; responde no próprio card, com o
+// mesmo feedback da aba Questões. Depois de responder, o card mostra o
+// estado respondido e só libera de novo no dia seguinte.
+let dailyQuestion = null;
+
+function renderDailyQuestion(result) {
+  const q = dailyQuestion;
+  const letters = qLetters(q.options.length);
+  const body = document.getElementById('daily-question-body');
+  body.innerHTML = `
+    <p style="margin:12px 0 0;"><span class="badge gold">${escapeHtml(q.subject)}</span> <span class="muted">${escapeHtml(q.topic)}</span></p>
+    <p class="q-statement">${escapeHtml(q.statement)}</p>
+    ${q.options.map((opt, i) => `
+      <button type="button" class="q-option" data-answer="${i}" ${result ? 'disabled' : ''}>
+        <span class="q-letter">${letters[i]})</span>${escapeHtml(opt)}
+      </button>`).join('')}`;
+
+  const feedback = document.getElementById('daily-question-feedback');
+  if (!result) {
+    feedback.style.display = 'none';
+    body.querySelectorAll('.q-option').forEach((btn) => {
+      btn.addEventListener('click', () => answerDailyQuestion(Number(btn.dataset.answer)));
+    });
+    return;
+  }
+
+  body.querySelectorAll('.q-option').forEach((btn) => {
+    const idx = Number(btn.dataset.answer);
+    if (idx === result.correctAnswer) btn.classList.add('correct');
+    if (idx === result.chosen && !result.correct) btn.classList.add('wrong');
+  });
+  feedback.style.display = 'block';
+  if (result.correct) {
+    feedback.className = 'q-feedback ok';
+    feedback.innerHTML = `<strong>✓ Você acertou!</strong> Amanhã tem uma questão nova.${result.explanation ? `<br>${escapeHtml(result.explanation)}` : ''}`;
+  } else {
+    feedback.className = 'q-feedback bad';
+    feedback.innerHTML = `<strong>✗ Errou — a certa é a ${letters[result.correctAnswer]}.</strong> Ela foi para o seu caderno de erros, para revisar no sábado. Amanhã tem uma questão nova.${result.explanation ? `<br>${escapeHtml(result.explanation)}` : ''}`;
+  }
+}
+
+async function loadDailyQuestion() {
+  const card = document.getElementById('daily-question-card');
+  const res = await fetch('/api/questao-do-dia');
+  if (!res.ok) { card.style.display = 'none'; return; }
+  const data = await res.json();
+  dailyQuestion = data.question;
+  card.style.display = '';
+  renderDailyQuestion(data.answered ? data.result : null);
+}
+
+async function answerDailyQuestion(answerIdx) {
+  const body = document.getElementById('daily-question-body');
+  body.querySelectorAll('.q-option').forEach((btn) => { btn.disabled = true; });
+  const res = await fetch('/api/questao-do-dia/responder', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ option: answerIdx }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    // Já respondeu hoje (ex.: em outro aparelho): mostra o estado salvo.
+    if (data.alreadyAnswered && data.result) { renderDailyQuestion(data.result); return; }
+    showError(data.error || 'Não foi possível registrar a resposta.');
+    loadDailyQuestion();
+    return;
+  }
+  renderDailyQuestion(data);
+  if (!data.correct) loadErrors(); // atualiza o caderno de erros com o item novo
+  loadQuestionStats(); // meta da semana / registro do dia acompanham
+}
+
 (async () => {
   const user = await loadMe();
   if (!user) return;
   if (user.accessActive) {
     await loadToday();
+    await loadDailyQuestion();
     await loadHistory();
     await loadErrors();
     await loadSubjects();

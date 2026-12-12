@@ -380,6 +380,10 @@ footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 2
 ul.features { padding-left: 20px; }
 ul.features li { margin-bottom: 6px; }
 
+/* Questão do dia — card logo abaixo da Missão de hoje. */
+.daily-q-sub { margin: 8px 0 0; }
+#daily-question-card .q-statement { margin-top: 10px; }
+
 /* Ranking da semana */
 .ranking-row {
   display: flex; align-items: center; gap: 12px;

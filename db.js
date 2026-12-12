@@ -460,6 +460,17 @@ const SCHEMA_PG = `
     log_date TEXT NOT NULL,
     answered_at TIMESTAMPTZ NOT NULL DEFAULT now()
   );
+  -- Questão do dia: uma resposta por aluno por dia (a alternativa
+  -- escolhida fica guardada para mostrar o estado respondido ao reabrir).
+  CREATE TABLE IF NOT EXISTS daily_question_answers (
+    user_id INTEGER NOT NULL,
+    log_date TEXT NOT NULL,
+    question_id TEXT NOT NULL,
+    chosen INTEGER NOT NULL,
+    correct INTEGER NOT NULL,
+    answered_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, log_date)
+  );
   -- Sessões de login (connect-pg-simple): a sessão fica no Postgres e
   -- sobrevive a reinícios e redeploys. Criada junto com o resto do schema.
   CREATE TABLE IF NOT EXISTS session (
@@ -565,6 +576,18 @@ const SCHEMA_SQLITE = `
     correct INTEGER NOT NULL,
     log_date TEXT NOT NULL,
     answered_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+  -- Questão do dia: uma resposta por aluno por dia (a alternativa
+  -- escolhida fica guardada para mostrar o estado respondido ao reabrir).
+  CREATE TABLE IF NOT EXISTS daily_question_answers (
+    user_id INTEGER NOT NULL,
+    log_date TEXT NOT NULL,
+    question_id TEXT NOT NULL,
+    chosen INTEGER NOT NULL,
+    correct INTEGER NOT NULL,
+    answered_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, log_date),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   );
 `;
