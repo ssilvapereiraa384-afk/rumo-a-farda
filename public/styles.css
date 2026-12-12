@@ -380,6 +380,27 @@ footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 2
 ul.features { padding-left: 20px; }
 ul.features li { margin-bottom: 6px; }
 
+/* Ranking da semana */
+.ranking-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 10px; border-bottom: 1px solid var(--border);
+  border-radius: 10px; flex-wrap: wrap;
+}
+.ranking-row:last-child { border-bottom: none; }
+.ranking-pos {
+  min-width: 44px; text-align: center;
+  font-size: 1.15rem; font-weight: 800; color: var(--muted);
+}
+.ranking-podium .ranking-pos { font-size: 1.5rem; }
+.ranking-name { flex: 1; min-width: 120px; font-weight: 700; font-size: 1.05rem; }
+.ranking-nums { font-size: 0.95rem; white-space: nowrap; }
+.ranking-me-row {
+  background: var(--surface-alt);
+  border: 2px solid var(--accent);
+  padding: 10px;
+}
+.ranking-sep { text-align: center; color: var(--muted); letter-spacing: 0.4em; padding: 6px 0 2px; }
+
 /* Modo escuro — ESTE BLOCO FICA NO FIM DO ARQUIVO DE PROPÓSITO: as regras
    dele têm a mesma especificidade das regras-base, então só valem se
    vierem depois delas. (Antes ele ficava no topo e as regras-base — h2

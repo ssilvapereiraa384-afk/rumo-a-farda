@@ -690,6 +690,83 @@ app.get('/api/questions/stats', requireAuth, requireActiveAccess, async (req, re
 });
 
 // ---------------------------------------------------------------------------
+// Ranking da semana — top 10 alunos por questões respondidas na semana
+// atual (segunda a domingo, data de Fortaleza). Conta as tentativas de
+// question_attempt_events (uma linha por resposta). Desempate: mais
+// acertos, depois quem respondeu primeiro na semana. O admin não entra.
+// Só o primeiro nome aparece — nunca email nem nome completo.
+// ---------------------------------------------------------------------------
+app.get('/api/ranking', requireAuth, requireActiveAccess, async (req, res) => {
+  const { date, weekday } = spParts(); // weekday: 0 = domingo ... 6 = sábado
+  const monday = new Date(`${date}T12:00:00Z`);
+  monday.setUTCDate(monday.getUTCDate() - ((weekday + 6) % 7));
+  const sunday = new Date(monday);
+  sunday.setUTCDate(sunday.getUTCDate() + 6);
+  const weekStart = monday.toISOString().slice(0, 10);
+  const weekEnd = sunday.toISOString().slice(0, 10);
+
+  const rows = await db.all(
+    `SELECT u.id AS user_id, u.name AS name,
+            COUNT(*) AS answered,
+            COALESCE(SUM(e.correct), 0) AS correct,
+            MIN(e.answered_at) AS first_at
+     FROM question_attempt_events e
+     JOIN users u ON u.id = e.user_id
+     WHERE u.is_admin = 0 AND e.log_date >= $1 AND e.log_date <= $2
+     GROUP BY u.id, u.name
+     ORDER BY answered DESC, correct DESC, first_at ASC, u.id ASC`,
+    [weekStart, weekEnd]
+  );
+
+  const firstName = (name) => String(name || '').trim().split(/\s+/)[0] || 'Aluno';
+  const ranked = rows.map((r, i) => {
+    const answered = Number(r.answered);
+    const correct = Number(r.correct);
+    return {
+      position: i + 1,
+      userId: Number(r.user_id),
+      name: firstName(r.name),
+      answered,
+      correct,
+      pct: answered > 0 ? Math.round((correct / answered) * 100) : 0,
+      isMe: Number(r.user_id) === req.user.id,
+    };
+  });
+
+  const mine = ranked.find((r) => r.isMe);
+  let me;
+  if (mine) {
+    me = { ...mine, isAdmin: false };
+  } else {
+    // Fora do ranking: admin (não entra) ou aluno sem questões na semana.
+    const own = await db.get(
+      `SELECT COUNT(*) AS answered, COALESCE(SUM(correct), 0) AS correct
+       FROM question_attempt_events
+       WHERE user_id = $1 AND log_date >= $2 AND log_date <= $3`,
+      [req.user.id, weekStart, weekEnd]
+    );
+    const answered = Number(own.answered);
+    const correct = Number(own.correct);
+    me = {
+      position: null,
+      name: firstName(req.user.name),
+      answered,
+      correct,
+      pct: answered > 0 ? Math.round((correct / answered) * 100) : 0,
+      isMe: true,
+      isAdmin: req.user.is_admin === 1,
+    };
+  }
+
+  res.json({
+    week: { start: weekStart, end: weekEnd },
+    top: ranked.slice(0, 10).map(({ userId, ...rest }) => rest),
+    me: (({ userId, ...rest }) => rest)(me),
+    totalStudents: ranked.length,
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Pagamento (PLACEHOLDER — integração futura com Pix via Mercado Pago)
 // ---------------------------------------------------------------------------
 // Pagamento manual via Pix: a chave e o QR Code estão na página /pay.

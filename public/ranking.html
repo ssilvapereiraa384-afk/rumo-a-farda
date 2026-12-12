@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ranking da semana — Rumo à Farda</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Rumo à <span>Farda</span></div>
+  <nav><a href="/app">Minha tabela</a></nav>
+</header>
+<main class="container">
+  <h1>Ranking da semana</h1>
+  <p class="muted">Quem mais respondeu questões esta semana, de segunda a domingo. <span id="ranking-week"></span></p>
+
+  <div class="card" id="login-needed" style="display:none;">
+    <h2 style="margin-top:0;">Faça login para ver o ranking</h2>
+    <p class="muted">O ranking é só para alunos — entre com a sua conta para ver a sua posição.</p>
+    <a class="btn" href="/auth">Entrar</a>
+  </div>
+
+  <div id="ranking-page" style="display:none;">
+    <section class="card">
+      <h2 style="margin-top:0;">Top 10 da semana</h2>
+      <div id="ranking-list"><p class="muted">Carregando…</p></div>
+      <div id="ranking-me"></div>
+      <p class="muted" style="margin:14px 0 0;">Contam as questões respondidas na plataforma na semana atual. Em caso de empate, fica na frente quem acertou mais — e depois quem começou primeiro.</p>
+    </section>
+  </div>
+
+  <p style="margin-top:28px;"><a href="/app">Voltar para a tabela</a></p>
+</main>
+<script src="/ranking.js"></script>
+</body>
+</html>
