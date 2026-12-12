@@ -27,6 +27,18 @@
 }
 .demo-cta:hover { background: var(--navy); color: var(--on-navy); }
 .demo-note { text-align: center; margin: 12px 0 0; }
+/* Amostra de desempenho — mesmos anel/barras/selos da página
+   "Seu desempenho" (classes .perf-* do styles.css), dados fictícios. */
+.demo-perf-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.demo-perf-head h2 { margin: 0; }
+.demo-perf-sub { font-weight: 800; margin: 22px 0 4px; }
+.demo-perf-goal-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 10px; flex-wrap: wrap;
+}
+.demo-perf-goal .progress {
+  height: 16px; border: 1px solid var(--border); border-radius: 8px;
+}
 /* Flashcard da demonstração — mesma ficha de cartolina dos flashcards:
    branca, borda grossa, cartões coloridos empilhados atrás e argola. */
 .demo-fc {
@@ -110,6 +122,68 @@
     <h2>🃏 Flashcards</h2>
     <p class="muted" style="margin-top:0;">255 cards, 5 por tópico, com áudio e revisão espaçada. Vira o card de hoje:</p>
     <div id="demo-flashcard"><p class="muted">Carregando…</p></div>
+  </section>
+
+  <section class="card demo-card">
+    <div class="demo-perf-head">
+      <h2>📈 Acompanhe seu desempenho</h2>
+      <span class="badge gold">Exemplo</span>
+    </div>
+    <p class="muted">É assim que fica o acompanhamento dentro da plataforma. Os números abaixo são fictícios, de um aluno de exemplo:</p>
+
+    <div class="perf-ring-wrap">
+      <div class="perf-ring">
+        <svg viewBox="0 0 200 200" role="img" aria-label="Exemplo: 340 questões resolvidas, 238 acertos e 102 erros">
+          <circle cx="100" cy="100" r="80" fill="none" stroke="var(--border)" stroke-width="22" />
+          <circle cx="100" cy="100" r="80" fill="none" stroke="var(--green)" stroke-width="22" stroke-linecap="round" stroke-dasharray="351.9 150.8" transform="rotate(-90 100 100)" />
+          <circle cx="100" cy="100" r="80" fill="none" stroke="var(--red)" stroke-width="22" stroke-linecap="round" stroke-dasharray="150.8 351.9" stroke-dashoffset="-351.9" transform="rotate(-90 100 100)" />
+        </svg>
+        <div class="perf-ring-center">
+          <span class="perf-ring-total">340</span>
+          <span class="perf-ring-label">Questões<br>resolvidas</span>
+        </div>
+      </div>
+      <div class="perf-legend">
+        <span><span class="dot green"></span> 238 acertos</span>
+        <span><span class="dot red"></span> 102 erros</span>
+      </div>
+      <p><span class="badge gold">70% de desempenho</span></p>
+    </div>
+
+    <p style="margin:14px 0 0;"><span class="badge gold">12 dias seguidos</span> <span class="muted">Sem falhar de segunda a sábado.</span></p>
+
+    <p class="demo-perf-sub">Desempenho por matéria</p>
+    <div class="perf-row">
+      <span class="perf-subject">Português</span>
+      <span class="perf-track"><span class="perf-fill" style="width:78%"></span></span>
+      <span class="perf-pct"><strong>78%</strong> de acerto</span>
+    </div>
+    <div class="perf-row">
+      <span class="perf-subject">Constitucional</span>
+      <span class="perf-track"><span class="perf-fill" style="width:72%"></span></span>
+      <span class="perf-pct"><strong>72%</strong> de acerto</span>
+    </div>
+    <div class="perf-row">
+      <span class="perf-subject">Penal</span>
+      <span class="perf-track"><span class="perf-fill" style="width:65%"></span></span>
+      <span class="perf-pct"><strong>65%</strong> de acerto</span>
+    </div>
+    <div class="perf-row">
+      <span class="perf-subject">Raciocínio Lógico <span class="badge red">Reforçar</span></span>
+      <span class="perf-track"><span class="perf-fill" style="width:44%;background:var(--red)"></span></span>
+      <span class="perf-pct"><strong>44%</strong> de acerto</span>
+    </div>
+    <p class="muted" style="margin:10px 0 0;">Matéria com menos de 50% de acerto ganha o selo <strong>Reforçar</strong> — é a primeira da revisão.</p>
+
+    <div class="demo-perf-goal">
+      <div class="demo-perf-goal-head">
+        <span class="demo-perf-sub" style="margin:0;">Meta da semana</span>
+        <span class="muted"><strong>96 de 120</strong> questões (80%)</span>
+      </div>
+      <div class="progress" role="img" aria-label="Exemplo de meta semanal: 96 de 120 questões, 80%"><div style="width:80%"></div></div>
+    </div>
+
+    <p style="margin:16px 0 0;">A plataforma mostra onde você está forte e o que precisa reforçar — pra sua revisão ir direto ao ponto.</p>
   </section>
 
   <section class="card demo-card">
