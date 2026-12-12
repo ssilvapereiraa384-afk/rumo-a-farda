@@ -6,55 +6,150 @@
 <title>Flashcards — Rumo à Farda</title>
 <link rel="stylesheet" href="/styles.css">
 <style>
-/* Flashcards — visual estilo "Guia do Flash Card": papel de caderno com
-   grade suave, títulos com marca-texto e fichas de cartolina com argola. */
+/* Flashcards — visual do infográfico "Guia do Flash Card": papel
+   quadriculado, título grande azul/amarelo, seções em blocos pastel com
+   faixa de marca-texto guiando passo a passo (1 matéria, 2 tópico,
+   3 vire e responda), ficha com argola e cartões coloridos atrás. */
 body {
   background-color: #fffdf6;
   background-image:
-    linear-gradient(rgba(96, 125, 180, .14) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(96, 125, 180, .14) 1px, transparent 1px);
+    linear-gradient(rgba(96, 125, 180, .15) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 125, 180, .15) 1px, transparent 1px);
   background-size: 28px 28px;
 }
-.fc-back-link { display: inline-block; margin: 16px 0 0; color: var(--navy); font-weight: 800; text-decoration: underline; }
-#fc-title { display: inline-block; background: #ffe45e; color: #111827; padding: 2px 14px; border-radius: 4px; transform: rotate(-1deg); }
-#fc-review h2, #fc-invite h2 { display: inline-block; padding: 2px 10px; border-radius: 4px; }
-#fc-review h2 { background: #b8f1c0; transform: rotate(-.6deg); }
-#fc-invite h2 { background: #ffd6e8; transform: rotate(.6deg); }
+.fc-back-link { display: inline-block; margin: 4px 0 10px; color: var(--navy); font-weight: 800; text-decoration: underline; }
+
+/* Título estilo guia: letras grandes coloridas com contorno */
+.fc-hero { text-align: center; padding: 10px 0 4px; position: relative; }
+.fc-hero-title {
+  font-size: clamp(2.6rem, 11vw, 4.2rem); font-weight: 800; letter-spacing: .01em;
+  line-height: 1.05; margin: 0; text-transform: uppercase;
+}
+.fc-hero-title .w-blue { color: #38a3d1; text-shadow: 2px 2px 0 #123a52, -1px -1px 0 #123a52, 1px -1px 0 #123a52, -1px 1px 0 #123a52; }
+.fc-hero-title .w-yellow { color: #ffd23e; text-shadow: 2px 2px 0 #6b4e00, -1px -1px 0 #6b4e00, 1px -1px 0 #6b4e00, -1px 1px 0 #6b4e00; }
+.fc-hero-sub { font-size: clamp(1.05rem, 4.5vw, 1.35rem); font-weight: 800; color: #111827; margin: 10px auto 6px; max-width: 34ch; line-height: 1.35; }
+.fc-hl-pink { background: linear-gradient(transparent 55%, #ffb7d5 55%, #ffb7d5 92%, transparent 92%); padding: 0 4px; }
+.fc-hl-green { background: linear-gradient(transparent 55%, #a7e8b0 55%, #a7e8b0 92%, transparent 92%); padding: 0 4px; }
+.fc-hero-note { color: #475569; font-weight: 700; margin: 8px 0 0; }
+.fc-spark { position: absolute; width: 26px; height: 26px; color: #f5b301; }
+.fc-spark.s1 { left: 2%; top: 6px; transform: rotate(-12deg); }
+.fc-spark.s2 { right: 2%; top: 46px; transform: rotate(14deg); }
+.fc-edital { text-align: center; font-size: .85rem; color: #475569; margin: 10px 0 18px; }
+
+/* Faixa de marca-texto dos títulos de seção */
+.fc-band {
+  display: inline-block; font-size: 1.3rem; font-weight: 800; color: #111827;
+  padding: 3px 16px 5px; border-radius: 6px 14px 8px 16px; margin: 0 0 14px;
+  transform: rotate(-.7deg); text-transform: uppercase; letter-spacing: .02em;
+}
+.fc-band-green { background: #8fe3a0; }
+.fc-band-blue { background: #8fd3f4; }
+.fc-band-yellow { background: #ffe45e; }
+.fc-band-purple { background: #d9b8f5; }
+.fc-band-pink { background: #ffb7d5; }
+
+/* Blocos pastel arredondados de cada passo */
+.fc-block { border-radius: 20px; padding: 18px 16px 16px; margin: 0 0 18px; border: 2px solid rgba(17,24,39,.08); }
+.fc-block-green { background: #e7f9e9; }
+.fc-block-blue { background: #e3f3fd; }
+.fc-block-yellow { background: #fff7d6; }
+.fc-block-purple { background: #f3eafd; }
+.fc-block-pink { background: #ffeef6; }
+.fc-step-hint { margin: 0 0 12px; color: #334155; font-weight: 700; }
+.fc-arrow { display: inline-block; font-weight: 800; color: #111827; }
+
+#fc-sub { margin: 0 0 14px; font-weight: 700; color: #334155; }
+#fc-sub a { color: var(--navy); }
+
 .fc-subject { display: inline-block; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #fff; border-radius: 999px; padding: 4px 12px; margin-bottom: 8px; }
-.fc-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 16px; }
-.fc-subj-btn { display: block; width: 100%; text-align: left; font-family: inherit; background: #fff; border: 2px solid #1d2735; border-left: 10px solid var(--navy); border-radius: 14px; padding: 14px 16px; cursor: pointer; color: var(--text); box-shadow: 3px 3px 0 rgba(29,39,53,.12); }
-.fc-subj-btn strong { display: block; font-size: 1.05rem; color: #111827; }
-.fc-topic-btn { display: block; width: 100%; text-align: left; font-family: inherit; background: #fff; border: 2px solid #1d2735; border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; cursor: pointer; color: var(--text); box-shadow: 3px 3px 0 rgba(29,39,53,.10); }
+.fc-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 640px) { .fc-grid { grid-template-columns: 1fr 1fr; } }
+.fc-subj-btn { display: block; width: 100%; text-align: left; font-family: inherit; background: #fff; border: 2px solid #1d2735; border-left: 12px solid var(--navy); border-radius: 16px; padding: 14px 16px; cursor: pointer; color: var(--text); box-shadow: 3px 3px 0 rgba(29,39,53,.15); transition: transform .08s ease, box-shadow .08s ease; }
+.fc-subj-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 rgba(29,39,53,.15); }
+.fc-subj-btn strong { display: block; font-size: 1.08rem; color: #111827; }
+.fc-topic-btn { display: block; width: 100%; text-align: left; font-family: inherit; background: #fff; border: 2px solid #1d2735; border-radius: 14px; padding: 12px 14px; margin: 0 0 10px; cursor: pointer; color: var(--text); box-shadow: 3px 3px 0 rgba(29,39,53,.12); transition: transform .08s ease, box-shadow .08s ease; }
+.fc-topic-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 rgba(29,39,53,.12); }
 .fc-topic-btn strong { display: block; color: #111827; }
-.fc-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-.fc-progress { height: 10px; background: #e5e7eb; border: 1px solid #d1d5db; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.fc-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; vertical-align: middle; border: 2px solid #1d2735; }
+.fc-progress { display: block; height: 11px; background: #fff; border: 2px solid #1d2735; border-radius: 999px; overflow: hidden; margin-top: 9px; }
 .fc-progress > span { display: block; height: 100%; background: var(--green); }
-/* Ficha de cartolina: branca, borda grossa, cartões coloridos empilhados
-   atrás (rosa e azul) e argola de fichário na esquerda. */
-.fc-card { position: relative; border: 2px solid #1d2735; border-top: 8px solid var(--navy); border-radius: 16px; padding: 22px 20px 22px 48px; background: #fff; margin-top: 24px; cursor: pointer; min-height: 170px; box-shadow: 5px 6px 0 rgba(29,39,53,.14); }
-.fc-card::before, .fc-card::after { content: ""; position: absolute; inset: 0; border: 2px solid #1d2735; border-radius: 16px; z-index: -1; }
-.fc-card::before { background: #ffd6e8; transform: rotate(-2.2deg); }
-.fc-card::after { background: #cfe6ff; transform: rotate(1.6deg); }
-.fc-ring { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border: 4px solid #94a3b8; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #fff, 0 1px 3px rgba(0,0,0,.25); }
-.fc-card .fc-front { font-size: 1.3rem; font-weight: 800; line-height: 1.5; color: #111827; }
-.fc-card .fc-back { display: none; font-size: 1.1rem; line-height: 1.6; margin-top: 12px; background: #fffbe6; border: 2px dashed #eab308; border-radius: 10px; padding: 12px; color: #111827; }
+
+/* Ficha de cartolina: branca pautada, borda grossa, três cartões coloridos
+   empilhados atrás (rosa, azul e amarelo) e argola de fichário à esquerda. */
+.fc-wrap { position: relative; margin-top: 8px; }
+.fc-stack { position: absolute; inset: 0; border: 2px solid #1d2735; border-radius: 18px; }
+.fc-stack.st-yellow { background: #ffe98a; transform: rotate(3.2deg); }
+.fc-card { position: relative; border: 2.5px solid #1d2735; border-top: 10px solid var(--navy); border-radius: 18px; padding: 24px 20px 24px 52px; cursor: pointer; min-height: 190px; box-shadow: 5px 6px 0 rgba(29,39,53,.16);
+  background-color: #fff;
+  background-image: repeating-linear-gradient(transparent, transparent 33px, rgba(96,125,180,.18) 34px);
+}
+.fc-card::before, .fc-card::after { content: ""; position: absolute; inset: 0; border: 2px solid #1d2735; border-radius: 18px; z-index: -1; }
+.fc-card::before { background: #ffd6e8; transform: rotate(-2.4deg); }
+.fc-card::after { background: #bfe3ff; transform: rotate(1.7deg); }
+@keyframes fc-pop { 0% { transform: scale(.97) rotate(-.6deg); } 60% { transform: scale(1.015) rotate(.4deg); } 100% { transform: scale(1) rotate(0); } }
+.fc-card.flipped { animation: fc-pop .28s ease; }
+.fc-ring { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border: 5px solid #64748b; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #fff, 0 1px 3px rgba(0,0,0,.3); }
+.fc-card .fc-front { font-size: 1.32rem; font-weight: 800; line-height: 1.5; color: #111827; }
+.fc-card .fc-back { display: none; font-size: 1.12rem; line-height: 1.6; margin-top: 14px; background: #fffbe6; border: 2px dashed #eab308; border-radius: 12px; padding: 12px 14px; color: #111827; }
 .fc-card.flipped .fc-back { display: block; }
-.fc-ans-tag { display: block; width: fit-content; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; background: #b8f1c0; color: #14532d; border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; }
-.fc-card .fc-hint { margin-top: 14px; }
-.fc-format { display: inline-block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; background: #e0e7ff; color: var(--navy); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
-.fc-learned { display: inline-block; font-size: 0.75rem; font-weight: 800; background: #e6f4ea; color: #14532d; border-radius: 999px; padding: 3px 10px; margin-left: 6px; }
-.fc-feedback { margin-top: 14px; line-height: 1.6; }
-.fc-review { border: 2px solid #1d2735; background: #fff; border-radius: 14px; box-shadow: 3px 3px 0 rgba(29,39,53,.12); }
-.fc-review .btn { display: inline-block; text-decoration: none; }
+.fc-ans-tag { display: block; width: fit-content; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; background: #8fe3a0; color: #14532d; border-radius: 999px; padding: 3px 11px; margin-bottom: 8px; border: 1.5px solid #14532d; }
+.fc-card .fc-hint { margin-top: 14px; font-weight: 700; }
+.fc-format { display: inline-block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; background: #dbeafe; color: var(--navy); border-radius: 999px; padding: 3px 11px; margin-bottom: 10px; border: 1.5px solid var(--navy); }
+.fc-learned { display: inline-block; font-size: 0.75rem; font-weight: 800; background: #e6f4ea; color: #14532d; border-radius: 999px; padding: 3px 11px; margin-left: 6px; border: 1.5px solid #14532d; }
+.fc-feedback { margin-top: 14px; line-height: 1.6; font-size: 1.02rem; }
+.fc-end-card { background: #e7f9e9; border: 2px solid rgba(17,24,39,.08); border-radius: 20px; padding: 20px 18px; margin-top: 4px; text-align: center; }
+.fc-end-card .fc-end-big { font-size: 1.35rem; font-weight: 800; color: #111827; margin: 0 0 6px; }
+
+/* Dicas extras (roxo, como no guia) */
+.fc-tips { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 640px) { .fc-tips { grid-template-columns: 1fr 1fr 1fr; } }
+.fc-tip { background: rgba(255,255,255,.65); border-radius: 14px; padding: 12px 14px; color: #1e293b; font-weight: 600; line-height: 1.45; }
+.fc-tip strong { display: block; color: #111827; margin-bottom: 3px; }
+.fc-closing { text-align: center; font-size: 1.12rem; font-weight: 800; color: #111827; margin: 4px 0 0; }
+
 /* Botões grandes e bem visíveis no celular. */
-.btn-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-.btn-row .btn { flex: 1 1 40%; min-height: 56px; font-size: 1.1rem; font-weight: 800; border-radius: 14px; border: 2px solid #1d2735; box-shadow: 3px 3px 0 rgba(29,39,53,.18); }
+.btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.btn-row .btn { flex: 1 1 40%; min-height: 58px; font-size: 1.12rem; font-weight: 800; border-radius: 15px; border: 2px solid #1d2735; box-shadow: 3px 3px 0 rgba(29,39,53,.2); }
+.btn-row .btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 rgba(29,39,53,.2); }
+.btn-row .btn:disabled { opacity: .45; box-shadow: none; }
 #fc-flip { background: #ffe45e; color: #111827; }
 #fc-listen { background: #fff; color: #1d2735; }
 #fc-right { background: #22c55e; color: #fff; }
-#fc-wrong { background: #ef4444; color: #fff; }
+#fc-wrong { background: #f43f5e; color: #fff; }
 #fc-next { background: #1d2735; color: #fff; }
-#fc-review-start { background: #ffe45e; color: #111827; min-height: 52px; font-weight: 800; border: 2px solid #1d2735; border-radius: 12px; box-shadow: 3px 3px 0 rgba(29,39,53,.18); }
+#fc-review-start { background: #ffe45e; color: #111827; min-height: 54px; font-size: 1.05rem; font-weight: 800; border: 2px solid #1d2735; border-radius: 13px; box-shadow: 3px 3px 0 rgba(29,39,53,.2); padding: 10px 20px; cursor: pointer; font-family: inherit; }
+#fc-review-start:disabled { opacity: .5; box-shadow: none; cursor: default; }
+#fc-invite .btn { background: #ffd6e8; color: #111827; border: 2px solid #1d2735; border-radius: 13px; font-weight: 800; box-shadow: 3px 3px 0 rgba(29,39,53,.2); display: inline-block; text-decoration: none; padding: 12px 20px; }
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: #101623;
+    background-image:
+      linear-gradient(rgba(148, 180, 230, .09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 180, 230, .09) 1px, transparent 1px);
+  }
+  .fc-back-link { color: #9ec5ff; }
+  .fc-hero-sub, .fc-closing { color: #f0ede4; }
+  .fc-hero-note, .fc-edital { color: #aebbd2; }
+  .fc-block-green { background: #17301f; }
+  .fc-block-blue { background: #16304a; }
+  .fc-block-yellow { background: #3a3112; }
+  .fc-block-purple { background: #2c2145; }
+  .fc-block-pink { background: #3d1f30; }
+  .fc-step-hint, #fc-sub { color: #dbe4f3; }
+  .fc-arrow { color: #f0ede4; }
+  #fc-sub a { color: #9ec5ff; }
+  .fc-subj-btn, .fc-topic-btn { border-color: #0a0f1c; box-shadow: 3px 3px 0 rgba(0,0,0,.4); }
+  .fc-subj-btn strong, .fc-topic-btn strong { color: #111827; }
+  .fc-subj-btn .muted, .fc-topic-btn .muted { color: #475569; }
+  .fc-progress { background: #101623; border-color: #0a0f1c; }
+  .fc-card { background-color: #fdfcf7; }
+  .fc-end-card { background: #17301f; }
+  .fc-end-card .fc-end-big { color: #f0ede4; }
+  .fc-tip { background: rgba(255,255,255,.08); color: #dbe4f3; }
+  .fc-tip strong { color: #f0ede4; }
+  .fc-feedback { color: #f0ede4; }
+}
 </style>
 </head>
 <body>
@@ -64,23 +159,42 @@ body {
 </header>
 <main class="container">
   <a class="fc-back-link" href="/app">← Voltar para a tabela</a>
-  <h1 id="fc-title">Flashcards</h1>
-  <p class="muted" id="fc-sub">5 cards por tópico, em todas as matérias — vire, ouça, marque acertei ou errei.</p>
-  <p><strong>Base: Edital 01/2023 (IDECAN). O edital de 2027 pode mudar o conteúdo.</strong></p>
 
-  <div class="card fc-review" id="fc-review" style="display:none;">
-    <h2 style="margin-top:0;">Revisar hoje</h2>
-    <p class="muted" id="fc-review-text">Carregando…</p>
-    <button class="btn" type="button" id="fc-review-start">Começar revisão</button>
+  <div class="fc-hero">
+    <svg class="fc-spark s1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.4 8.2L24 12l-9.6 3.8L12 24l-2.4-8.2L0 12l9.6-3.8z"/></svg>
+    <svg class="fc-spark s2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.4 8.2L24 12l-9.6 3.8L12 24l-2.4-8.2L0 12l9.6-3.8z"/></svg>
+    <p class="fc-hero-title"><span class="w-blue">Flash</span><span class="w-yellow">cards</span></p>
+    <p class="fc-hero-sub">Aprenda mais, memorize melhor e <span class="fc-hl-pink">estude de forma ativa!</span></p>
+    <p class="fc-hero-note">Pergunta de um lado, resposta do outro. Simples, prático e super eficiente!</p>
   </div>
+  <p class="fc-edital"><strong>Base: Edital 01/2023 (IDECAN). O edital de 2027 pode mudar o conteúdo.</strong></p>
 
-  <div class="card" id="fc-invite" style="display:none;">
-    <h2 style="margin-top:0;">Quer estudar com direção?</h2>
-    <p class="muted">A plataforma mostra o que estudar a cada dia, registra suas questões e acertos e guarda seus erros pra revisar no sábado. Faça login para salvar seu progresso nos flashcards e mandar os erros para o caderno.</p>
+  <section class="fc-block fc-block-yellow" id="fc-review" style="display:none;">
+    <h2 class="fc-band fc-band-yellow">Revisar hoje</h2>
+    <p class="fc-step-hint" id="fc-review-text">Carregando…</p>
+    <button type="button" id="fc-review-start">Começar revisão</button>
+  </section>
+
+  <section class="fc-block fc-block-pink" id="fc-invite" style="display:none;">
+    <h2 class="fc-band fc-band-pink">Quer estudar com direção?</h2>
+    <p class="fc-step-hint">A plataforma mostra o que estudar a cada dia, registra suas questões e acertos e guarda seus erros pra revisar no sábado. Faça login para salvar seu progresso nos flashcards e mandar os erros para o caderno.</p>
     <a class="btn" href="/auth">Entrar na plataforma</a>
-  </div>
+  </section>
+
+  <h1 class="fc-band fc-band-green" id="fc-title">Flashcards</h1>
+  <p id="fc-sub">5 cards por tópico, em todas as matérias — vire, ouça, marque acertei ou errei.</p>
 
   <div id="fc-view"><p class="muted">Carregando…</p></div>
+
+  <section class="fc-block fc-block-purple" style="margin-top:22px;">
+    <h2 class="fc-band fc-band-purple">Dicas extras</h2>
+    <div class="fc-tips">
+      <div class="fc-tip"><strong>Uma cor por matéria</strong>Cada matéria tem sua cor — você bate o olho e já sabe onde está.</div>
+      <div class="fc-tip"><strong>Formatos variados</strong>Pergunta e resposta, completar a frase e certo ou errado.</div>
+      <div class="fc-tip"><strong>Revisão espaçada</strong>Errou, o card volta em 1 dia; depois em 3, depois em 7. Acertou 3 vezes seguidas, aprendeu!</div>
+    </div>
+  </section>
+  <p class="fc-closing">Pequenos cartões, <span class="fc-hl-green">grandes resultados!</span></p>
 </main>
 <script src="/flashcards.js"></script>
 </body>

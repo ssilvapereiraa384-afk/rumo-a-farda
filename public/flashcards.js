@@ -175,16 +175,21 @@
     reviewStart.textContent = due.length === 0 ? 'Nada para revisar hoje' : 'Começar revisão (' + due.length + ')';
   }
 
+  function setBand(text, colorClass) {
+    title.textContent = text;
+    title.className = 'fc-band ' + colorClass;
+  }
+
   function renderSubjects() {
     queue = null;
-    title.textContent = 'Flashcards';
-    sub.textContent = '5 cards por tópico, em todas as matérias — vire, ouça, marque acertei ou errei.';
+    setBand('1 · Escolha a matéria', 'fc-band-green');
+    sub.innerHTML = 'São 255 cards — 5 por tópico, em todas as matérias. <span class="fc-arrow">Toque numa matéria para começar →</span>';
     renderReviewBox();
-    var html = '<div class="fc-grid">';
+    var html = '<section class="fc-block fc-block-green"><div class="fc-grid">';
     (data.subjects || []).forEach(function (s) {
       var p = subjectProgress(s.subject);
       var color = s.color || '#12284b';
-      html += '<button type="button" class="fc-subj-btn" data-subject="' + esc(s.subject) + '" style="border-left-color:' + esc(color) + ';">' +
+      html += '<button type="button" class="fc-subj-btn" data-subject="' + esc(s.subject) + '" style="border-left-color:' + esc(color) + ';background:color-mix(in srgb, ' + esc(color) + ' 10%, #fff);">' +
         '<strong>' + esc(s.subject) + '</strong>' +
         '<span class="muted">' + (s.topics || []).length + ' tópicos · ' + p.seen + '/' + p.total + ' vistos' +
         (p.seen > 0 ? ' · ' + p.pct + '% de acerto' : '') +
@@ -192,7 +197,7 @@
         '<span class="fc-progress"><span style="width:' + (p.total ? Math.round((p.seen / p.total) * 100) : 0) + '%;background:' + esc(color) + ';"></span></span>' +
         '</button>';
     });
-    html += '</div>';
+    html += '</div></section>';
     view.innerHTML = html;
     view.querySelectorAll('[data-subject]').forEach(function (btn) {
       btn.addEventListener('click', function () { renderTopics(btn.dataset.subject); });
@@ -204,15 +209,15 @@
     var s = null;
     (data.subjects || []).forEach(function (x) { if (x.subject === subject) s = x; });
     if (!s) { renderSubjects(); return; }
-    title.textContent = subject;
-    sub.innerHTML = '<a href="#" id="fc-back-subjects">← Todas as matérias</a>';
+    setBand('2 · Escolha o tópico', 'fc-band-blue');
+    sub.innerHTML = '<a href="#" id="fc-back-subjects">← Todas as matérias</a> · <strong>' + esc(subject) + '</strong> — <span class="fc-arrow">toque num tópico →</span>';
     document.getElementById('fc-back-subjects').addEventListener('click', function (e) { e.preventDefault(); renderSubjects(); });
     renderReviewBox();
     var color = s.color || '#12284b';
-    var html = '<div style="margin-top:16px;">';
+    var html = '<section class="fc-block fc-block-blue">';
     (s.topics || []).forEach(function (t) {
       var p = topicProgress(subject, t.topic);
-      html += '<button type="button" class="fc-topic-btn" data-topic="' + esc(t.topic) + '">' +
+      html += '<button type="button" class="fc-topic-btn" data-topic="' + esc(t.topic) + '" style="background:color-mix(in srgb, ' + esc(color) + ' 7%, #fff);">' +
         '<strong><span class="fc-dot" style="background:' + esc(color) + ';"></span>' + esc(t.topic) + '</strong>' +
         '<span class="muted">' + p.seen + '/' + p.total + ' vistos' +
         (p.seen > 0 ? ' · ' + p.pct + '% de acerto' : '') +
@@ -220,7 +225,7 @@
         '<span class="fc-progress"><span style="width:' + (p.total ? Math.round((p.seen / p.total) * 100) : 0) + '%;background:' + esc(color) + ';"></span></span>' +
         '</button>';
     });
-    html += '</div>';
+    html += '</section>';
     view.innerHTML = html;
     view.querySelectorAll('[data-topic]').forEach(function (btn) {
       btn.addEventListener('click', function () { startTopic(subject, btn.dataset.topic); });
@@ -253,10 +258,10 @@
     var card = it.card;
     var st = state[card.id];
     revealed = false;
-    title.textContent = queue.kind === 'review' ? 'Revisar hoje' : it.topic;
+    setBand(queue.kind === 'review' ? 'Revisar hoje' : '3 · Vire e responda', 'fc-band-yellow');
     sub.innerHTML = queue.kind === 'review'
       ? '<a href="#" id="fc-back-list">← Voltar</a> · Card ' + (queue.index + 1) + ' de ' + queue.cards.length
-      : '<a href="#" id="fc-back-list">← ' + esc(it.subject) + '</a> · Card ' + (queue.index + 1) + ' de ' + queue.cards.length;
+      : '<a href="#" id="fc-back-list">← ' + esc(it.subject) + '</a> · ' + esc(it.topic) + ' · Card ' + (queue.index + 1) + ' de ' + queue.cards.length;
     document.getElementById('fc-back-list').addEventListener('click', function (e) {
       e.preventDefault();
       window.speechSynthesis && window.speechSynthesis.cancel();
@@ -264,7 +269,8 @@
     });
     renderReviewBox();
     var fmt = card.format || 'qa';
-    var html = '<div class="fc-card" id="fc-card" style="border-top-color:' + esc(it.color) + ';">' +
+    var html = '<div class="fc-wrap"><span class="fc-stack st-yellow" aria-hidden="true"></span>' +
+      '<div class="fc-card" id="fc-card" style="border-top-color:' + esc(it.color) + ';">' +
       '<span class="fc-ring" aria-hidden="true"></span>' +
       '<span class="fc-subject" style="background:' + esc(it.color) + ';">' + esc(it.subject) + '</span>' +
       (st && st.learned ? '<span class="fc-learned">✓ Aprendido</span>' : '') +
@@ -272,7 +278,7 @@
       '<div class="fc-front">' + esc(card.front) + '</div>' +
       '<div class="fc-back" style="display:none;"><span class="fc-ans-tag">Resposta</span>' + esc(card.back) + '</div>' +
       '<p class="muted fc-hint" id="fc-hint">Toque no card ou em "Ver resposta" para virar.</p>' +
-      '</div>' +
+      '</div></div>' +
       '<div class="btn-row">' +
       '<button class="btn secondary" type="button" id="fc-flip">Ver resposta</button>' +
       '<button class="btn secondary" type="button" id="fc-listen">🔊 Ouvir</button>' +
@@ -345,12 +351,12 @@
 
   function renderStudyEnd() {
     var label = queue.kind === 'review' ? 'Revisão de hoje concluída!' : 'Tópico concluído!';
-    title.textContent = label;
+    setBand(label, 'fc-band-green');
     sub.textContent = queue.kind === 'review'
       ? 'Você revisou todos os cards devidos por hoje.'
       : queue.topic + ' — ' + queue.subject;
     var p = queue.kind === 'review' ? null : topicProgress(queue.subject, queue.topic);
-    var html = '<div class="card" style="margin-top:16px;"><p style="font-size:1.1rem;"><strong>' + esc(label) + '</strong></p>';
+    var html = '<div class="fc-end-card"><p class="fc-end-big">✓ ' + esc(label) + '</p>';
     if (p) {
       html += '<p class="muted">' + p.seen + '/' + p.total + ' vistos · ' + p.pct + '% de acerto · ' + p.learned + ' aprendidos.</p>';
     }
